@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com; connect-src 'self' https://ypdnhlezyyjcdmtkgera.supabase.co wss://ypdnhlezyyjcdmtkgera.supabase.co; media-src 'self' data: blob:; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>مِداد</title>
+<meta name="description" content="مِداد: حوّل أي كتاب إلى رحلة قصة أو دورة قصيرة، بعشر دقائق في اليوم.">
+<meta name="theme-color" content="#3B1E8F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مِداد">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&family=Amiri:wght@700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+ <div id="scr"></div>
+ <nav id="tabs" hidden>
+  <button data-a="tab" data-tab="home"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 10l8-6 8 6v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg></span>الرئيسية</button>
+  <button data-a="tab" data-tab="lib"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.5-1 3 15-3.5 1z"/></svg></span>مكتبتي</button>
+  <button class="fab" data-a="add" aria-label="أضف كتابا"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></button>
+  <button data-a="tab" data-tab="prog"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/></svg></span>تقدّمي</button>
+  <button data-a="tab" data-tab="set"><span class="i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span>الإعدادات</button>
+ </nav>
+ <div id="splash">
+  <svg class="sp-book" viewBox="0 0 120 120" fill="none"><path d="M60 34c-12-8-28-10-40-8v62c12-2 28 0 40 8 12-8 28-10 40-8V26c-12-2-28 0-40 8z" fill="#FBF3E0"/><path d="M60 34v62" stroke="#3B1E8F" stroke-width="3"/><path d="M30 44c8 0 15 2 22 5M30 56c8 0 15 2 22 5M30 68c8 0 15 2 22 5M68 49c7-3 14-5 22-5M68 61c7-3 14-5 22-5" stroke="#7C5CFF" stroke-width="3" stroke-linecap="round"/><path d="M84 8l4 9 10 1-7.5 6.5L93 35l-9-5.5-9 5.5 2.5-10.5L70 18l10-1z" fill="#E9B949"/></svg>
+  <div class="sp-name">مِداد</div>
+  <div class="sp-sl">كل كتاب، رحلة قصيرة</div>
+  <div class="sp-dots"><i></i><i></i><i></i></div>
+ </div>
+</div>
+<input type="file" id="file" accept=".pdf,.epub,.txt,.md,application/pdf,application/epub+zip,text/plain" hidden>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

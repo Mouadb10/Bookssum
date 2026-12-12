@@ -1,0 +1,1406 @@
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paras=t=>String(t||'').split(/\n{1,}/).map(x=>x.trim()).filter(Boolean).map(x=>`<p>${esc(x)}</p>`).join('');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const IC={
+ back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg>',
+ chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 6c-2-1.5-5-2-8-1.6v13c3-.4 6 .1 8 1.6 2-1.5 5-2 8-1.6v-13c-3-.4-6 .1-8 1.6zM12 6v13"/></svg>',
+ cap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg>',
+ users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M17 14.5c2.4 0 4 1.6 4.6 4.5"/></svg>',
+ chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+ rew:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/><path d="M12 8v4l3 2"/></svg>',
+ cards:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="6" width="13" height="15" rx="2.5"/><path d="M8 3h10.5A2.5 2.5 0 0 1 21 5.5V18"/></svg>',
+ sliders:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>',
+ ear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 4L3 11l7 2 2 7z" transform="scale(-1,1) translate(-24,0)"/></svg>',
+ x:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ star:'<svg width="14" height="14" viewBox="0 0 24 24"><path fill="#E9B949" d="M12 1l3 6.4 7 .6-5.3 4.6L18.4 20 12 16.3 5.6 20l1.7-7.4L2 8l7-.6z"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>'
+};
+const UILANGS=[["ar","العربية","واجهة التطبيق بالعربية"],["fr","Français","Interface en français"],["en","English","App in English"]];
+const LANGS=[["ar","العربية","Modern Standard Arabic, clear and simple","ar"],["fr","Français","French","fr"],["en","English","English","en"]];
+const DEPTHS=[["simple","مبسّط","الأفكار الكبرى في دقائق","Very short and simple: 120 to 180 words, plain words, only the essentials."],["medium","متوسط","الأفكار مع أمثلة وتفاصيل مهمة","Balanced: 250 to 400 words, with one concrete example or vivid detail."],["deep","مفصّل","قريب من الكتاب، فصلا بفصل","Detailed: 600 to 900 words, close to the original, with details, explanations and memorable lines."]];
+const langOf=k=>LANGS.find(l=>l[0]===k)||LANGS[0];
+const depthOf=k=>DEPTHS.find(d=>d[0]===k)||DEPTHS[1];
+const COLORS=[["#7C5CFF","#24125E"],["#FF7A59","#7A1F0E"],["#14B8A6","#064E48"],["#3A6FC4","#13295C"],["#23B07F","#0A4A37"],["#E4405C","#55091B"],["#8C6BD9","#2E1F5E"],["#D9A43A","#5A3B08"]];
+const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
+const _lum=h=>{const n=parseInt(h.slice(1),16),f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(n>>16)+.7152*f(n>>8&255)+.0722*f(n&255)};
+const _dk=(h,k)=>'#'+[16,8,0].map(b=>Math.round(((parseInt(h.slice(1),16)>>b)&255)*k).toString(16).padStart(2,'0')).join('');
+const _CF={};const readable=h=>{if(_CF[h])return _CF[h];let c=h,k=1;while(1.05/(_lum(c)+.05)<5.1&&k>.3){k-=.03;c=_dk(h,k)}return _CF[h]=c};
+const coverCol=t=>{const L=typeof LIBS!=='undefined'&&LIBS.find(x=>x.title===t);const c=(L&&L.cc)||COLORS[hash(t)%COLORS.length];return [readable(c[0]),c[1]]};
+const coverStyle=t=>{const c=coverCol(t);return `--c1:${c[0]};--c2:${c[1]}`};
+const initial=t=>(String(t||'؟').trim()[0]||'؟');
+const BI={
+clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',
+sprout:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 10c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
+heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+sword:'<path d="M14 4h6v6L9 21l-3-3L17 7"/><path d="M5 15l4 4M3 21l2-2"/>',
+wave:'<path d="M2 9c3 0 3-2 5-2s2 2 5 2 3-2 5-2 2 2 5 2M2 15c3 0 3-2 5-2s2 2 5 2 3-2 5-2 2 2 5 2"/>',
+rocket:'<path d="M12 3c3 2 5 6 4 11l-2 3h-4l-2-3c-1-5 1-9 4-11z"/><circle cx="12" cy="9" r="1.6"/><path d="M8 14l-3 3 1 3 3-2M16 14l3 3-1 3-3-2"/>',
+search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+coin:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3 3 7 3s7-1.3 7-3v-5"/>',
+brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/>',
+columns:'<path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',
+apple:'<path d="M12 8c-2-2-7-1-7 4 0 4 3 8 5 8 1 0 1-.5 2-.5s1 .5 2 .5c2 0 5-4 5-8 0-5-5-6-7-4z"/><path d="M12 8c0-2 1-4 3-5"/>',
+chart:'<path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',
+code:'<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+star:'<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>',
+moon:'<path d="M20 14A8 8 0 1 1 10 4a6.5 6.5 0 0 0 10 10z"/>',
+flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/>',
+feather:'<path d="M20 4C11 4 6 9 6 18v2M6 14h7M9 10h8"/><path d="M20 4c0 8-5 12-11 12"/>',
+mask:'<path d="M4 6c5-2 11-2 16 0v5c0 5-4 8-8 8s-8-3-8-8z"/><path d="M8 11h2M14 11h2M9 15c2 1.5 4 1.5 6 0"/>',
+bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+book:'<path d="M12 6c-2-1.5-5-2-8-1.5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-13c-3-.5-6 0-8 1.5zM12 6v13"/>',
+house:'<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 20v-5h4v5"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
+Object.assign(BI,{fire:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z"/>',lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',medal:'<circle cx="12" cy="15" r="5"/><path d="M8 3l2.5 7.5M16 3l-2.5 7.5M8 3h8"/><path d="M12 13v4"/>',trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4"/>',pen:'<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 7l3 3"/>',hand:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/><path d="M12 8v6M9 11h6"/>',spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>'});
+const U=new Proxy({},{get:(_,k)=>`<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${BI[k]||''}</svg>`});
+const BKEYS=Object.keys(BI).join('|');
+const ICONMAP=[[/ساعة|وقت|زمن|time|clock|temps/i,'clock'],[/عاد|habit|habitude|نمو|grow/i,'sprout'],[/حب|love|amour|قلب/i,'heart'],[/حرب|war|guerre|معرك/i,'sword'],[/بحر|sea|mer|سفين|ship/i,'wave'],[/فضاء|space|كوكب|planet/i,'rocket'],[/جريم|قتل|crime|murder|محقق|detective|لغز|mystery/i,'search'],[/مال|ثرو|money|rich|invest|استثمار|argent/i,'coin'],[/نفس|عقل|mind|psych|brain/i,'brain'],[/تاريخ|history|histoire/i,'columns'],[/صح|health|santé|طعام|food/i,'apple'],[/قياد|lead|business|شرك|مشروع/i,'chart'],[/برمج|code|program|tech/i,'code'],[/سفر|رحل|travel|voyage/i,'compass'],[/ليل|night|nuit|حلم|dream/i,'moon'],[/علم|science/i,'flask'],[/شعر|poem|poésie|أدب/i,'feather'],[/رعب|horror|خوف|مسرح|theatre/i,'mask'],[/عائل|family|بيت|home/i,'house'],[/عالم|world|monde/i,'globe']];
+const bookIcon=b=>{const k=(b.icon&&BI[b.icon])?b.icon:(ICONMAP.find(([r])=>r.test((b.title||'')+' '+(b.genre||'')))?.[1])||(b.type==='course'?'bulb':'book');return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${BI[k]}</svg>`};
+
+/* ---------- state ---------- */
+const KEY='midad.v1';
+let S={books:[],set:{lang:'ar',depth:'medium',engine:'claude'},used:0,month:''};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.books)S=Object.assign(S,d)}catch(e){}
+const mon=new Date().getFullYear()+'-'+(new Date().getMonth()+1);
+if(S.month!==mon){S.month=mon;S.used=0}
+if(!S.set.engine)S.set.engine='claude';
+if(S.set.theme)document.documentElement.dataset.theme=S.set.theme;
+const save=()=>{if(typeof scheduleSync==='function')scheduleSync();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){try{for(const b of S.books)for(const s of b.sections||[])s.excerpt=(s.excerpt||'').slice(0,600);localStorage.setItem(KEY,JSON.stringify(S))}catch(e2){}}};
+const RAW={}; // bookId -> full section texts (memory only)
+let V={name:'home'};let pending=null;let busy=false;
+
+/* ---------- Claude ---------- */
+let SAMPLE=null,TTS=null,sampleReady=true;
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdf.worker.min.js';
+/* ---------- cloud: Google sign-in, sync, Claude through the server ---------- */
+var CFG=window.MIDAD_CONFIG||{};
+var sb=null,USER=null,syncTimer=null,syncing=false,syncAgain=false,syncState='off';
+var SY={};try{SY=JSON.parse(localStorage.getItem('midad.sync')||'{}')}catch(e){}
+SY.h=SY.h||{};
+const saveSY=()=>{try{localStorage.setItem('midad.sync',JSON.stringify(SY))}catch(e){}};
+const hsh=s=>{let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return String(h)};
+function scheduleSync(){if(!sb||!USER)return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,1500)}
+function localRecs(){const r={};for(const b of S.books)r['b_'+b.id]={type:'book',data:b};r.state={type:'state',data:{g:S.g,set:S.set,used:S.used,month:S.month}};return r}
+function mergeState(d){if(!d)return;const g=d.g||{};G.xp=Math.max(G.xp||0,g.xp||0);G.quiz=Math.max(G.quiz||0,g.quiz||0);
+ for(const[k,v]of Object.entries(g.days||{}))G.days[k]=Math.max(G.days[k]||0,v);
+ G.badges=[...new Set([...(G.badges||[]),...(g.badges||[])])];G.ex=Object.assign({},g.ex||{},G.ex||{});
+ if(!G.onb&&g.onb){for(const k of ['onb','goal','rate','plan'])if(g[k]!=null)G[k]=g[k]}
+ if(!SY.h.state&&d.set)Object.assign(S.set,d.set);
+ if(d.month===S.month)S.used=Math.max(S.used||0,d.used||0)}
+async function sync(){
+ if(!sb||!USER)return;if(syncing){syncAgain=true;return}
+ if(!navigator.onLine){syncState='off';return}
+ syncing=true;syncState='busy';let changed=false;
+ try{
+  let from=0,maxTs=SY.last||null;
+  for(;;){
+   let q=sb.from('midad_records').select('id,type,data,updated_at,deleted,server_ts').order('server_ts',{ascending:true}).range(from,from+199);
+   if(SY.last)q=q.gt('server_ts',SY.last);
+   const {data,error}=await q;if(error)throw error;
+   const loc=localRecs();
+   for(const r of data){
+    maxTs=r.server_ts;
+    if(r.type==='state'){mergeState(r.data);changed=true;continue}
+    const l=loc[r.id];const lchanged=l&&hsh(JSON.stringify(l.data))!==SY.h[r.id];
+    if(lchanged)continue; // local edit wins, it will be pushed below
+    if(r.deleted){if(l){S.books=S.books.filter(b=>'b_'+b.id!==r.id);changed=true}delete SY.h[r.id];continue}
+    const i=S.books.findIndex(b=>'b_'+b.id===r.id);
+    if(i>=0)S.books[i]=r.data;else S.books.push(r.data);
+    SY.h[r.id]=hsh(JSON.stringify(r.data));changed=true;
+   }
+   if(data.length<200)break;from+=200;
+  }
+  if(changed){const at=x=>parseInt(String(x.id).slice(1),36)||0;S.books.sort((a,b)=>at(b)-at(a));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  const loc=localRecs(),rows=[],now=Date.now();
+  for(const[id,r]of Object.entries(loc)){const h=hsh(JSON.stringify(r.data));if(h!==SY.h[id])rows.push({id,type:r.type,data:r.data,updated_at:now,deleted:false,_h:h})}
+  for(const id of Object.keys(SY.h))if(!loc[id])rows.push({id,type:'book',data:{},updated_at:now,deleted:true,_h:null});
+  for(let i=0;i<rows.length;i+=20){
+   const part=rows.slice(i,i+20);
+   const {error}=await sb.from('midad_records').upsert(part.map(({_h,...x})=>x),{onConflict:'user_id,id'});if(error)throw error;
+   part.forEach(r=>{if(r._h)SY.h[r.id]=r._h;else delete SY.h[r.id]});
+  }
+  SY.last=maxTs;saveSY();syncState='ok';
+  if(changed&&!$('#sh')&&['home','lib','prog','set'].includes(V.name))render();
+ }catch(e){console.error('sync',e);syncState='err'}
+ finally{syncing=false;if(syncAgain){syncAgain=false;scheduleSync()}}
+}
+async function signIn(){
+ if(!sb){toast('تسجيل الدخول غير متاح الآن');return}
+ const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+ if(error)toast(error.message);
+}
+async function signOut(){try{await sb.auth.signOut()}catch(e){}USER=null;SAMPLE=null;render()}
+function b64(x){if(typeof x==='string')return Promise.resolve(x.replace(/^data:[^,]+,/,''));
+ return x.arrayBuffer().then(buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)})}
+async function serverSample(prompt,opts={}){
+ if(!USER)throw {code:'login'};
+ const images=opts.images?await Promise.all(opts.images.map(async im=>({media_type:(im&&im.type)||'image/jpeg',data:await b64(im)}))):undefined;
+ const {data,error}=await sb.functions.invoke('midad-ai',{body:{prompt,tier:opts.modelTier==='quick'?'quick':'default',images}});
+ if(error){let code='server';try{const j=await error.context.json();if(j&&j.code)code=j.code}catch(e){}if(code==='server'&&error.context&&error.context.status===429)code='rate_limited';throw {code}}
+ if(!data||typeof data.text!=='string')throw {code:'server'};
+ if(opts.onText)try{opts.onText(data.text)}catch(e){}
+ return {text:data.text};
+}
+serverSample.limits=async()=>({images:true});
+function initCloud(){
+ if(!window.supabase||!CFG.SUPABASE_URL)return;
+ sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'midad-auth'}});
+ sb.auth.onAuthStateChange((ev,session)=>{
+  const was=USER&&USER.id;USER=session?session.user:null;SAMPLE=USER?serverSample:null;
+  if(USER&&USER.id!==was){if(SY.owner!==USER.id){SY={owner:USER.id,h:{},last:null};saveSY()}setTimeout(sync,50)}
+  if(USER?.id!==was&&['home','set','add'].includes(V.name)&&!busy)render();
+ });
+ const errp=new URLSearchParams(location.hash.slice(1)).get('error_description')||new URLSearchParams(location.search).get('error_description');
+ if(errp)setTimeout(()=>toast(errp),600);
+ window.addEventListener('online',scheduleSync);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sync()});
+}
+const userName=()=>USER?(USER.user_metadata?.full_name||USER.user_metadata?.name||USER.email||'حسابي'):'';
+function donateHTML(){const D=CFG.DONATE||{},rib=String(D.rib||'').replace(/\s/g,''),ribF=rib.replace(/(\d{3})(\d{3})(\d{16})(\d{2})/,'$1 $2 $3 $4');
+ const cp=v=>`<button class="lk" data-a="cpy" data-v="${esc(v)}">نسخ</button>`;
+ return `<p class="mute sm" style="text-align:center">مِداد بلا إعلانات. أي مبلغ يساعدنا على تغطية تكلفة الذكاء الاصطناعي. اختر الطريقة الأسهل لك.</p>
+ <div class="dm"><b>تحويل بنكي (RIB)</b><small>${esc(D.bank||'')}</small><div class="cpx"><span dir="ltr">${esc(ribF)}</span>${cp(rib)}</div>${D.cihAccount?`<small>زبناء CIH: رقم الحساب <span dir="ltr">${esc(D.cihAccount)}</span> ${cp(D.cihAccount)}</small>`:''}</div>
+ ${D.cashplus?`<div class="dm"><b>Cash Plus</b><div class="cpx"><span dir="ltr">${esc(D.cashplus.replace(/(\d{2})(?=\d)/g,'$1 '))}</span>${cp(D.cashplus)}</div></div>`:''}
+ ${D.paypal?`<details class="oth"><summary>طرق أخرى</summary><div class="dm"><b>PayPal</b><div class="cpx"><span dir="ltr">${esc(D.paypal)}</span>${cp(D.paypal)}</div></div></details>`:''}
+ <p class="mute sm" style="text-align:center">نفس النافذة في ميقات ودين وحب</p>`}
+
+let speaking=false;
+function parseJSON(t){t=String(t||'').replace(/```json|```/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('json');return JSON.parse(t.slice(a,b+1))}
+async function ask(prompt,{tier='default',json=true,images,onText}={}){
+ if(!SAMPLE)throw {code:'no_claude'};
+ let last;
+ for(let i=0;i<3;i++){
+  try{
+   const opts={modelTier:tier,cache:false};if(images)opts.images=images;if(onText)opts.onText=onText;
+   const r=await SAMPLE(prompt,opts);
+   return json?parseJSON(r.text):r.text;
+  }catch(e){last=e;if(e&&e.code==='not_granted')throw e;if(e&&e.code==='rate_limited'){await sleep(4000*(i+1));continue}if(e&&e.message==='json'){continue}if(i<1){await sleep(1500);continue}throw e}
+ }
+ throw last;
+}
+async function pool(items,n,fn){let i=0;const run=async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}};await Promise.all(Array.from({length:Math.min(n,items.length)},run))}
+const errText=e=>{const c=e&&e.code;if(c==='no_claude'||c==='login')return 'سجّل الدخول بـ Google من الإعدادات لتستعمل Claude، أو اختر «مجاني».';if(c==='quota')return 'وصلت إلى حدّ Claude لهذا الشهر. يمكنك المتابعة بالمحرك المجاني.';if(c==='budget')return 'Claude متوقف مؤقتا هذا الشهر. استعمل المحرك المجاني وسنعود قريبا.';if(c==='nokey')return 'Claude غير مفعّل في الخادم بعد. استعمل المحرك المجاني.';if(c==='refused')return 'Claude لم يستطع معالجة هذا الجزء من الكتاب.';if(c==='too_big')return 'هذا الجزء كبير جدا. جرّب كتابا أصغر.';if(c==='not_granted')return 'يجب أن تسمح لـ Claude بالعمل في هذه الصفحة. اضغط مجددا واقبل الطلب.';if(c==='rate_limited')return 'Claude مشغول قليلا. انتظر دقيقة وأعد المحاولة.';return 'حدث خطأ بسيط مع Claude. عاود المحاولة.'};
+
+/* ---------- reading files ---------- */
+async function readFile(f){
+ const name=f.name.replace(/\.[^.]+$/,'');const ext=(f.name.split('.').pop()||'').toLowerCase();
+ if(ext==='pdf'||f.type==='application/pdf')return readPDF(f,name);
+ if(ext==='epub')return readEPUB(f,name);
+ const text=await f.text();return {title:name,author:'',text,pages:null,kind:'txt'};
+}
+async function readPDF(f,name){
+ const lib=window.pdfjsLib;if(!lib)throw {code:'lib'};
+ const doc=await lib.getDocument({data:await f.arrayBuffer()}).promise;
+ let text='',starts=[];
+ for(let p=1;p<=doc.numPages;p++){
+  const pg=await doc.getPage(p);const c=await pg.getTextContent();
+  starts.push(text.length);
+  let line='',lastY=null;
+  for(const it of c.items){const y=it.transform?it.transform[5]:0;if(lastY!==null&&Math.abs(y-lastY)>4){text+=line.trim()+'\n';line=''}line+=it.str+(it.hasEOL?'\n':' ');lastY=y}
+  text+=line.trim()+'\n\n';
+  if(p%10===0)setStep('read',`أقرأ الصفحة ${p} من ${doc.numPages}`);
+ }
+ let title=name,author='';try{const m=await doc.getMetadata();if(m.info?.Title&&m.info.Title.length>2)title=m.info.Title;if(m.info?.Author)author=m.info.Author}catch(e){}
+ return {title,author,text,pages:doc.numPages,starts,kind:'pdf',doc};
+}
+async function readEPUB(f,name){
+ const Z=window.JSZip;if(!Z)throw {code:'lib'};
+ const zip=await Z.loadAsync(await f.arrayBuffer());
+ const cont=await zip.file('META-INF/container.xml').async('string');
+ const opfPath=new DOMParser().parseFromString(cont,'application/xml').querySelector('rootfile').getAttribute('full-path');
+ const base=opfPath.includes('/')?opfPath.slice(0,opfPath.lastIndexOf('/')+1):'';
+ const opf=new DOMParser().parseFromString(await zip.file(opfPath).async('string'),'application/xml');
+ const man={};opf.querySelectorAll('manifest > item').forEach(i=>man[i.getAttribute('id')]=i.getAttribute('href'));
+ const title=opf.getElementsByTagName('dc:title')[0]?.textContent||name;
+ const author=opf.getElementsByTagName('dc:creator')[0]?.textContent||'';
+ let text='';
+ for(const ir of opf.querySelectorAll('spine > itemref')){
+  const href=man[ir.getAttribute('idref')];if(!href)continue;
+  const path=decodeURIComponent(base+href.split('#')[0]);const zf=zip.file(path);if(!zf)continue;
+  const html=await zf.async('string');const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('script,style').forEach(x=>x.remove());
+  const t=(d.body?.innerText||d.body?.textContent||'').replace(/\n{3,}/g,'\n\n').trim();
+  if(t)text+=t+'\n\n';
+ }
+ return {title,author,text,pages:null,kind:'epub'};
+}
+async function ocrPDF(doc,maxPages){
+ const n=Math.min(doc.numPages,maxPages);let out='',starts=[];
+ for(let p=1;p<=n;p+=3){
+  const imgs=[];
+  for(let q=p;q<Math.min(p+3,n+1);q++){
+   const pg=await doc.getPage(q);const vp=pg.getViewport({scale:1.4});
+   const cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;
+   await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;
+   imgs.push(await new Promise(r=>cv.toBlob(r,'image/jpeg',.8)));
+  }
+  setStep('read',`أقرأ صور الصفحات ${p}–${Math.min(p+2,n)} من ${n}`);
+  const t=await ask('These are photos of consecutive book pages. Transcribe all the text exactly as written, in its original language, page by page, separated by a blank line. Output only the text.',{tier:'quick',json:false,images:imgs});
+  starts.push(out.length);out+=t+'\n\n';
+ }
+ return {text:out,starts};
+}
+function sectionize(text,starts){
+ text=text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();
+ const total=text.length;const maxN=14;const size=Math.max(9000,Math.ceil(total/maxN));
+ const secs=[];let i=0;
+ while(i<total){
+  let end=Math.min(total,i+size);
+  if(end<total){const nb=text.lastIndexOf('\n\n',end);if(nb>i+size*.6)end=nb;else{const dot=text.lastIndexOf('.',end);if(dot>i+size*.6)end=dot+1}}
+  const t=text.slice(i,end).trim();
+  let pg=null;if(starts&&starts.length){const pf=x=>{let k=0;while(k+1<starts.length&&starts[k+1]<=x)k++;return k+1};pg=[pf(i),pf(end-1)]}
+  if(t.length>40)secs.push({t,pg});
+  i=end;
+ }
+ return secs;
+}
+
+/* ---------- free local engine (no external AI) ---------- */
+const STOP=new Set(('في من على إلى الى عن مع هذا هذه ذلك تلك التي الذي الذين ما لا لم لن إن ان أن كان كانت يكون قد ثم أو او بل كل بعد قبل حين حتى عند كما هو هي هم هن نحن أنا انا أنت انت له لها لهم به بها فيه فيها منه منها إذا اذا لكن لأن لان وقد وكان وهو وهي وما ولا وفي ومن وعلى غير بين أي اي هناك هنا أيضا ايضا جدا كيف لماذا متى أين اين the a an and or of to in on at for with is are was were be been it this that these those he she they we you i his her their its as by from not but if so do does did have has had will would can could my your our me him them who what which when where why how there here than then also just more most very into about over after before le la les un une des et ou de du en dans sur pour par avec est sont était il elle ils elles nous vous je que qui ne pas plus son sa ses leur au aux ce cette ces').split(' '));
+const normA=w=>w.replace(/[ً-ٰٟـ]/g,'').replace(/[أإآ]/g,'ا').replace(/^(وال|بال|فال|كال|لل|ال)/,'').replace(/^و(?=..)/,'');
+const toks=s=>String(s).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(normA).filter(w=>w.length>2&&!STOP.has(w));
+const sents=t=>String(t).replace(/\s+/g,' ').split(/(?<=[.!?؟!…»"])\s+|(?<=[.!?؟])(?=\S)|\s(?=الفصل|Chapter|CHAPTER)/u).map(x=>x.trim()).filter(x=>x.length>=25&&x.length<=420);
+function rankSents(text,docFreq,nDocs){
+ const ss=sents(String(text).replace(/^[ \t]*(?:الفصل|الباب|Chapter|CHAPTER|Chapitre|CHAPITRE)(?=[\s:：])[^\n]{0,80}$/gm,''));const tf={};for(const s of ss)for(const w of toks(s))tf[w]=(tf[w]||0)+1;
+ const idf=w=>Math.log(1+(nDocs||1)/(1+(docFreq?.[w]||0)));
+ return ss.map((s,i)=>{const ws=toks(s);const sc=ws.reduce((a,w)=>a+tf[w]*idf(w),0)/Math.sqrt(ws.length+1)+(i<2?1.5:0);return {s,i,sc}});
+}
+function topSents(text,k,df,n){const r=rankSents(text,df,n);return r.slice().sort((a,b)=>b.sc-a.sc).slice(0,k).sort((a,b)=>a.i-b.i).map(x=>x.s)}
+function keywords(text,k,df,n){const tf={};for(const w of toks(text))tf[w]=(tf[w]||0)+1;const idf=w=>Math.log(1+(n||1)/(1+(df?.[w]||0)));return Object.keys(tf).filter(w=>w.length>3&&tf[w]>1).sort((a,b)=>tf[b]*idf(b)-tf[a]*idf(a)).slice(0,k)}
+function docFreq(texts){const df={};for(const t of texts)for(const w of new Set(toks(t)))df[w]=(df[w]||0)+1;return df}
+function localDetect(text){
+ const t=text.slice(0,60000);const c=re=>(t.match(re)||[]).length;
+ const story=c(/[«»“”"]/g)/4+c(/(^|\s)(قال|قالت|سأل|سألت|أجاب|ابتسم|ابتسمت|نظر|نظرت|صرخ|همس|said|asked|replied|whispered|dit|demanda|répondit)(\s|$)/g)*2+c(/(^|\s)(كان|كانت|was|were|était)(\s|$)/g)*.3;
+ const course=c(/(^|\s)(يجب|عليك|مثال|مثلا|خطوة|خطوات|القاعدة|الفكرة|نصيحة|تعلم|اجعل|you should|example|step|rule|idea|tip|learn|il faut|exemple|étape|règle)(\s|$)/gi)*2+c(/(^|\n)\s*([-•*]|\d+[.)])\s/g);
+ const isS=story>course;
+ return {type:isS?'story':'course',genre:isS?'قصة':'كتاب تعليمي',why:isS?`وجدت كثيرا من الحوار والأفعال مثل «قال» و«كان» (${Math.round(story)} مقابل ${Math.round(course)}).`:`وجدت كثيرا من الكلمات التعليمية مثل «يجب» و«مثال» و«خطوات» (${Math.round(course)} مقابل ${Math.round(story)}).`};
+}
+function localNames(text){
+ const cnt={};const ar=/(?:قال|قالت|سأل|سألت|أجاب|أجابت|ابتسم|ابتسمت|نظر|نظرت|همس|صرخ|يا)\s+([ء-ي]{3,})/g;let m;
+ while((m=ar.exec(text)))if(!STOP.has(normA(m[1])))cnt[m[1]]=(cnt[m[1]]||0)+2;
+ const lat=/(?<=[a-zà-ÿ,;]\s)([A-Z][a-zà-ÿ]{2,})/g;while((m=lat.exec(text)))if(!STOP.has(m[1].toLowerCase()))cnt[m[1]]=(cnt[m[1]]||0)+1;
+ return Object.keys(cnt).filter(k=>cnt[k]>=2).sort((a,b)=>cnt[b]-cnt[a]).slice(0,6);
+}
+const KD={simple:3,medium:6,deep:12};
+function localBuild(b,secs){
+ const df=docFreq(secs);const n=secs.length;b.df=null;
+ b.sections=secs.map((t,k)=>{const top=topSents(t,4,df,n);const head=(t.match(/^\s*((?:الفصل|الباب|Chapter|CHAPTER|Chapitre)[^\n]{0,60})/m)||[])[1]||'';return {summary:top.join(' '),points:topSents(t,3,df,n),characters:b.type==='story'?localNames(t):[],quote:top[0]||'',kw:keywords(t,6,df,n),head:head.trim(),excerpt:t.slice(0,2500)}});
+ b.list=b.sections.map((s,k)=>({title:b.type==='story'?`المشهد ${k+1}`:(s.head?s.head.replace(/^[^:：]*[:：]\s*/,'')||s.head:`الدرس ${k+1}: ${s.kw.slice(0,2).join(' و ')}`),part:k,minutes:Math.max(2,Math.round(secs[k].length/1500)),objective:b.type==='course'?`الكلمات المهمة: ${s.kw.slice(0,3).join('، ')}`:''}));
+ b.one=b.sections[0]?.quote||'';
+ if(b.type==='story'){const seen=new Set();b.chars=[];b.sections.forEach((s,k)=>s.characters.forEach(nm=>{if(seen.has(nm))return;seen.add(nm);const d=sents(secs[k]).find(x=>x.includes(nm))||'';b.chars.push({name:nm,role:'',desc:d.slice(0,160),first_scene:k})}))}
+}
+function localItem(b,i){
+ const it=b.list[i];const raw=RAW[b.id]?.[it.part]||b.sections[it.part].excerpt;const secs=RAW[b.id]||b.sections.map(s=>s.excerpt);
+ const df=docFreq(secs),n=secs.length;const k=KD[b.depth]||6;const top=topSents(raw,k,df,n);
+ if(b.type==='story'){const nm=b.chars.filter(c=>c.first_scene===it.part);return {text:top.join('\n'),hook:'',quote:topSents(raw,1,df,n)[0]||'',new_characters:nm.map(c=>({name:c.name,desc:c.desc}))}}
+ const kw=keywords(raw,8,df,n);const ss=sents(raw);
+ const quiz=[];for(const s of topSents(raw,8,df,n)){if(quiz.length>=4)break;const w=kw.find(x=>s.includes(x)||normA(s).includes(x));if(!w)continue;const others=kw.filter(x=>x!==w).slice(0,3);if(others.length<3)continue;const opts=[w,...others].sort(()=>Math.random()-.5);quiz.push({q:'أكمل الجملة: '+s.replace(w,'_____'),options:opts,answer:opts.indexOf(w),why:'الجملة الأصلية: '+s})}
+ const ex=ss.find(x=>/مثال|مثلا|مثلاً|example|for instance|exemple/i.test(x))||'';
+ return {content:top.join('\n'),key_points:topSents(raw,3,df,n).map(x=>x.length>140?x.slice(0,140)+'…':x),example:ex,exercise:kw[0]?`اختر فكرة واحدة من هذا الدرس (مثل «${kw[0]}») وطبّقها اليوم، ثم اكتب ماذا حدث.`:'',quote:top[0]||'',quiz,cards:kw.slice(0,3).map(w=>({front:w,back:(ss.find(x=>x.includes(w)||normA(x).includes(w))||'').slice(0,200)}))};
+}
+function localAnswer(b,q,maxPart){
+ const qs=new Set(toks(q));let best=[];const raws=RAW[b.id]||b.sections.map((s,k)=>s.excerpt||(()=>{const L=libOf(b);return L?b.list.map((x,i)=>x.part===k?(L.items[i].slides||[]).map(z=>z.t).join(' ')+' '+(L.items[i].content||''):'').join(' '):(s.summary||'')})());
+ for(let k=0;k<=maxPart&&k<raws.length;k++)for(const s of sents(raws[k])){const sc=toks(s).filter(w=>qs.has(w)).length;if(sc)best.push({s,k,sc})}
+ best.sort((a,c)=>c.sc-a.sc);if(!best.length)return {answer:'لم أجد جوابا واضحا في الكتاب. المحرك المجاني يبحث فقط عن الكلمات الموجودة في السؤال، جرّب كلمات أخرى أو استعمل Claude.',part:0};
+ return {answer:best.slice(0,2).map(x=>x.s).join('\n'),part:best[0].k+1};
+}
+let LS=null;
+function localSpeak(text,lg){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lg==='ar'?'ar-SA':lg==='fr'?'fr-FR':'en-US';u.onend=()=>{speaking=false;const b=$('#speak');if(b)b.innerHTML=speakLabel()};speaking=true;speechSynthesis.speak(u)}catch(e){toast('الصوت غير متاح في هذا المتصفح')}}
+const isFree=b=>(b?b.engine:S.set.engine)==='free';
+
+/* ---------- flow: upload -> detect -> build ---------- */
+async function startFile(f){
+ if(busy)return;busy=true;
+ V={name:'build',title:f.name.replace(/\.[^.]+$/,''),steps:{read:'run',detect:'',sum:'',path:''},note:{read:'أقرأ الملف…'},pct:0};render();
+ try{
+  let r=await readFile(f);
+  const avg=r.pages?r.text.replace(/\s/g,'').length/r.pages:999;
+  if(r.kind==='pdf'&&avg<60){
+   if(isFree())throw {code:'scanfree'};
+   if(!SAMPLE)throw {code:'no_claude'};
+   let canImg=false;try{canImg=!!(await SAMPLE.limits?.())?.images}catch(e){}
+   if(!canImg)throw {code:'scan'};
+   setStep('read','هذا الكتاب ممسوح ضوئيا، Claude سيقرأ الصور (حتى 24 صفحة في هذه النسخة)');
+   const o=await ocrPDF(r.doc,24);r.text=o.text;r.starts=null;
+  }
+  if(r.text.replace(/\s/g,'').length<300)throw {code:'empty'};
+  await prepare(r);
+ }catch(e){busy=false;V={name:'home',err:e.code==='scanfree'?'هذا الـ PDF ممسوح ضوئيا. المحرك المجاني لا يقرأ الصور، جرّب Claude.':e.code==='scan'?'هذا الـ PDF ممسوح ضوئيا (صور بلا نص)، وقراءة الصور غير متاحة هنا. جرّب EPUB أو PDF فيه نص.':e.code==='empty'?'لم أجد نصا في هذا الملف. جرّب ملفا آخر.':e.code==='lib'?'تعذّر تحميل قارئ الملفات. أعد فتح الصفحة.':errText(e)};render()}
+}
+async function startDemo(k){
+ if(busy)return;busy=true;const d=DEMO[k];
+ V={name:'build',title:d.title,steps:{read:'run',detect:'',sum:'',path:''},note:{read:'أقرأ الملف…'},pct:0};render();
+ await sleep(500);
+ try{await prepare({title:d.title,author:d.author,text:d.text,pages:null,kind:'demo'})}catch(e){busy=false;V={name:'home',err:errText(e)};render()}
+}
+async function prepare(r){
+ const secs=sectionize(r.text,r.starts);
+ setStep('read',`${secs.length} أجزاء · ${Math.round(r.text.length/1000)} ألف حرف${r.pages?` · ${r.pages} صفحة`:''}`,'done');
+ setStep('detect',isFree()?'أحلّل النص بالمحرك المجاني…':'Claude يتحقق هل هو رواية أم كتاب تعليمي…','run');
+ if(isFree()){const d=localDetect(r.text);await sleep(400);pending={id:'b'+Date.now().toString(36),title:r.title,author:r.author,type:d.type,genre:d.genre,why:d.why,blang:/[\u0600-\u06FF]/.test(r.text.slice(0,2000))?'العربية':'',pages:r.pages,chars:r.text.length,secs,lang:S.set.lang,depth:S.set.depth,engine:'free'};busy=false;V={name:'detect'};render();return}
+ const head=r.text.slice(0,5000),mid=r.text.slice(Math.floor(r.text.length/2),Math.floor(r.text.length/2)+1500);
+ const det=await ask(`You classify books. Title: "${r.title}". Author: "${r.author||'unknown'}".
+Opening text:
+"""${head}"""
+Text from the middle:
+"""${mid}"""
+Decide if this is a STORY (novel, short stories, fiction, narrative biography read as a story) or a COURSE (non-fiction to learn from: self-help, business, science, history, religion, textbooks, manuals).
+Reply with JSON only: {"type":"story"|"course","genre":"short genre name in Modern Standard Arabic","why":"one short sentence in Modern Standard Arabic explaining the choice","title":"clean book title in its original language","author":"author name or empty","icon":"the ONE key that best represents this book, from: ${BKEYS}","lang":"language of the book, e.g. Arabic"}`,{tier:'quick'});
+ const id='b'+Date.now().toString(36);
+ pending={id,demo:r.kind==='demo',engine:'claude',title:det.title||r.title,author:det.author||r.author,type:det.type==='course'?'course':'story',genre:det.genre||'',icon:BI[det.icon]?det.icon:'',why:det.why||'',blang:det.lang||'',pages:r.pages,chars:r.text.length,secs,lang:S.set.lang,depth:S.set.depth};
+ busy=false;V={name:'detect'};render();
+}
+async function build(){
+ if(busy)return;busy=true;const P=pending;
+ const b={id:P.id,title:P.title,author:P.author,type:P.type,genre:P.genre,icon:P.icon||'',pages:P.pages,lang:P.lang,depth:P.depth,engine:P.engine||'claude',created:Date.now(),sections:[],outline:null,items:{},done:[],at:0,cards:[],chars:[]};
+ RAW[b.id]=P.secs.map(s=>s.t);
+ V={name:'build',title:P.title,steps:{read:'done',detect:'done',sum:'run',path:''},note:{read:'تقرأ الملف',detect:P.type==='story'?'رواية/قصة ← مسار القصة':'كتاب تعليمي ← مسار الدورة',sum:`0 من ${P.secs.length}`},pct:0};render();
+ try{
+  if(b.engine==='free'){V.note.sum='أختار أهم الجمل في كل جزء…';paint();await sleep(300);{const full=P.secs.map(s=>s.t).join('\n\n');const re=/^[ \t]*(?:الفصل|الباب|Chapter|CHAPTER|Chapitre|CHAPITRE)(?=[\s:：])[^\n]{0,80}$/gm;const idx=[];let m;while((m=re.exec(full)))idx.push(m.index);let parts=P.secs.map(s=>s.t);if(idx.length>=2){const ch=[];if(idx[0]>200)ch.push(full.slice(0,idx[0]));idx.forEach((x,k)=>ch.push(full.slice(x,idx[k+1]??full.length)));if(ch.every(c=>c.length<60000))parts=ch.map(c=>c.trim()).filter(c=>c.length>40)}else if(full.length<20000){parts=[];for(let k=0;k<full.length;k+=3500)parts.push(full.slice(k,k+3500))}RAW[b.id]=parts;localBuild(b,parts)}V.steps.sum='done';V.steps.path='done';V.note.path=`${b.list.length} ${b.type==='story'?'مشهد':'درس'}`;V.pct=100;paint();S.books.unshift(b);save();await sleep(600);busy=false;pending=null;V={name:'book',id:b.id};render();return}
+  let n=0;
+  await pool(P.secs,3,async(s,k)=>{
+   const j=await ask(`This is part ${k+1} of ${P.secs.length} of the book "${P.title}". ${P.type==='story'?'It is fiction.':'It is a non-fiction book to learn from.'}
+"""${s.t}"""
+Reply with JSON only, written in the same language as the text: {"summary":"faithful summary of this part in 150 to 230 words${P.type==='story'?', in story order, naming characters':' with the key ideas and arguments'}","points":["${P.type==='story'?'key event':'key idea'}", "..."] (4 to 6 items),"characters":[${P.type==='story'?'"names of characters who appear in this part"':''}],"quote":"one short memorable sentence copied exactly from the text"}`,{tier:'quick'});
+   b.sections[k]={summary:j.summary||'',points:j.points||[],characters:j.characters||[],quote:j.quote||'',pg:s.pg,excerpt:s.t.slice(0,2500)};
+   n++;V.note.sum=`${n} من ${P.secs.length}`;V.pct=Math.round(n/P.secs.length*80);paint();
+  });
+  V.steps.sum='done';V.steps.path='run';V.note.path=P.type==='story'?'أقسّم القصة إلى مشاهد دون حرق…':'أُعدّ خطة الدورة والدروس…';paint();
+  const L=langOf(P.lang);
+  const digest=b.sections.map((s,i)=>`[Part ${i}] ${s.summary}${P.type==='story'&&s.characters?.length?` (characters: ${s.characters.join(', ')})`:''}`).join('\n');
+  const o=await ask(P.type==='story'?
+`You design a "story path" for the novel "${P.title}" so a reader can live the story in short scenes without reading the whole book. Here is the book, part by part:
+${digest}
+Create 6 to 18 scenes in story order (about 1 or 2 per part). Each scene title must be intriguing but must not spoil what happens later. Also list the main characters (max 10). Each character description must only use what the reader knows at their first appearance (no spoilers).
+Write all text in ${L[2]}.
+Reply with JSON only: {"one_line":"spoiler-free hook for the book in one sentence","scenes":[{"title":"...","part":0,"minutes":4}],"characters":[{"name":"...","role":"short role","desc":"one spoiler-free sentence","first_scene":0}]}`:
+`You turn the non-fiction book "${P.title}" into a short course. Here is the book, part by part:
+${digest}
+Create 5 to 14 lessons in a logical order (about one per part, merge or split when useful). Write all text in ${L[2]}.
+Reply with JSON only: {"one_line":"what the learner will gain, one sentence","goal":"the main goal of the course in one sentence","days":7,"lessons":[{"title":"...","part":0,"minutes":6,"objective":"one sentence"}]}`,{tier:'default'});
+  b.outline=o;b.one=o.one_line||'';
+  if(P.type==='story')b.chars=(o.characters||[]).map(c=>({...c,first_scene:+c.first_scene||0}));
+  const items=(P.type==='story'?o.scenes:o.lessons)||[];
+  if(!items.length)throw {code:'outline'};
+  b.list=items.map(x=>({title:x.title,part:Math.max(0,Math.min(b.sections.length-1,+x.part||0)),minutes:+x.minutes||5,objective:x.objective||''}));
+  V.steps.path='done';V.pct=100;paint();
+  if(!P.demo)useQuota(b);S.books.unshift(b);save();await sleep(600);
+  busy=false;pending=null;V={name:'book',id:b.id};render();
+ }catch(e){busy=false;V={name:'home',err:errText(e)};render()}
+}
+function setStep(k,note,state){if(V.name!=='build')return;V.note[k]=note;if(state)V.steps[k]=state;paint()}
+
+/* ---------- item generation ---------- */
+const book=()=>S.books.find(b=>b.id===V.id);
+function rawFor(b,part){const r=RAW[b.id];return r&&r[part]?r[part].slice(0,14000):(b.sections[part]?.excerpt||'')}
+async function genItem(b,i){
+ const it=b.list[i];const key=`${i}|${b.depth}|${b.lang}`;if(b.items[key])return b.items[key];
+ const L=langOf(b.lang),D=depthOf(b.depth);const sec=b.sections[it.part];
+ let j;
+ if(b.lib){const L=libOf(b);if(L&&L.items[i]){j=libItem(L.items[i],b.depth);if(b.depth==='deep'&&!j.slides&&sec?.excerpt&&b.kind!=='idea'){j.quote=j.quote||''}b.items[key]=j;if(j.cards)for(const c of j.cards)if(!b.cards.find(x=>x.front===c.front))b.cards.push({...c,lesson:i});save();return j}}
+ if(b.engine==='free'){j=localItem(b,i);b.items[key]=j;if(j.cards)for(const c of j.cards)if(!b.cards.find(x=>x.front===c.front))b.cards.push({...c,lesson:i});save();return j}
+ if(b.type==='story'){
+  const before=b.list.slice(0,i).map((x,k)=>`${k+1}. ${x.title}`).join('\n')||'(none, this is the first scene)';
+  const prevSum=b.sections.slice(Math.max(0,it.part-1),it.part).map(s=>s.summary).join('\n');
+  j=await ask(`You retell the novel "${b.title}" as a story path. Write scene ${i+1} of ${b.list.length}: "${it.title}".
+Earlier scenes:
+${before}
+${prevSum?`What happened just before:\n${prevSum}\n`:''}Summary of this part: ${sec.summary}
+Original text of this part:
+"""${rawFor(b,it.part)}"""
+Rules: retell this scene as an engaging narrative in third person, faithful to the book, with atmosphere and a bit of dialogue. NEVER reveal or hint at anything that happens after this scene. End with a one-line hook that makes the reader want the next scene, without spoilers. Length: ${D[3]} Write in ${L[2]}.
+Reply with JSON only: {"text":"the scene, paragraphs separated by \\n","hook":"...","quote":"one short sentence copied exactly from the original text, in the original language","new_characters":[{"name":"...","desc":"one spoiler-free sentence"}],"event":{"title":"2-4 words naming the most important moment of THIS scene, or empty","text":"one sentence about it, no spoilers beyond this scene"}}`,{tier:'default'});
+ }else{
+  j=await ask(`You teach lesson ${i+1} of ${b.list.length} of a course made from the book "${b.title}": "${it.title}" (objective: ${it.objective||'-'}).
+Summary of this part: ${sec.summary}
+Original text:
+"""${rawFor(b,it.part)}"""
+Teach it clearly and practically, faithful to the book. Length of the lesson body: ${D[3]} Write in ${L[2]}.
+Reply with JSON only: {"content":"the lesson, paragraphs separated by \\n","key_points":["3 to 5 short points"],"example":"one concrete everyday example","exercise":"one short sentence introducing today's practice","exercise_options":["3 to 4 concrete, different actions taken from THIS lesson that the learner can do today, each one short sentence starting with a verb"],"quote":"one short sentence copied exactly from the original text, in its original language","quiz":[{"q":"question","options":["4 options"],"answer":0,"why":"short explanation"}] (exactly 4 questions),"cards":[{"front":"question or term","back":"short answer"}] (exactly 3 cards)}`,{tier:'default'});
+  if(j.cards)for(const c of j.cards)if(!b.cards.find(x=>x.front===c.front))b.cards.push({...c,lesson:i});
+ }
+ b.items[key]=j;
+ if(b.type==='story'&&j.new_characters)for(const c of j.new_characters)if(c&&c.name&&!b.chars.find(x=>x.name===c.name))b.chars.push({name:c.name,role:'',desc:c.desc||'',first_scene:i});
+ save();return j;
+}
+
+
+/* ---------- gamification ---------- */
+S.g=Object.assign({xp:0,days:{},quiz:0,badges:[],goal:10,rate:null,onb:false},S.g||{});S.set.fs=S.set.fs||18;
+const G=S.g;
+const dk=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=()=>dk(new Date());
+const dayAdd=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d};
+function streak(){let n=0,o=G.days[today()]?0:-1;while(G.days[dk(dayAdd(o-n))])n++;return n}
+const level=()=>Math.floor(G.xp/100)+1;
+const LVN=['مبتدئ','مستكشف','قارئ','متمكّن','مثقّف','حكيم الكتب'];const lvName=l=>LVN[Math.min(LVN.length-1,Math.floor((l-1)/2))];
+const BADGES=[['first','أول خطوة','أكمل أول مشهد أو درس',()=>S.books.some(b=>b.done.length)],['streak3','3 أيام متتالية','اقرأ 3 أيام دون انقطاع',()=>streak()>=3],['book1','كتاب كامل','أكمل كتابا من أوله إلى آخره',()=>S.books.some(b=>b.list&&b.done.length>=b.list.length)],['quiz5','عقل حاضر','5 أجوبة صحيحة في الاختبارات',()=>G.quiz>=5],['xp200','200 نقطة','جمع 200 نقطة',()=>G.xp>=200],['streak7','أسبوع كامل','اقرأ 7 أيام متتالية',()=>streak()>=7],['books3','قارئ نشيط','أضف 3 كتب إلى المكتبة',()=>S.books.length>=3]];
+function checkBadges(){const nw=[];for(const b of BADGES)if(!G.badges.includes(b[0])&&b[3]()){G.badges.push(b[0]);nw.push(b)}return nw}
+function award(min,xp){G.days[today()]=(G.days[today()]||0)+min;G.xp+=xp;const nb=checkBadges();save();return nb}
+const AR_DAYS=['الحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعة','السبت'];
+const AR_MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const greet=()=>{const h=new Date().getHours();return h<12?'صباح الخير':h<18?'طاب يومك':'مساء الخير'};
+const ring=(p,sz=56,c='var(--a1)')=>{const r=sz/2-5,C=2*Math.PI*r;return `<svg width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" style="transform:rotate(-90deg)"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="var(--tint)" stroke-width="6"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-Math.min(1,p))}"/></svg>`};
+const STARBG=`<svg class="stars" viewBox="0 0 200 120" preserveAspectRatio="xMidYMid slice"><circle cx="185" cy="5" r="55" fill="rgba(255,255,255,.10)"/><circle cx="20" cy="125" r="45" fill="rgba(255,255,255,.07)"/><circle cx="150" cy="105" r="14" fill="rgba(233,185,73,.25)"/></svg>`;
+
+/* ---------- render ---------- */
+const TABS=['home','lib','me','set'];
+function render(){const s=$('#scr');s.innerHTML=VIEWS[V.name]();s.scrollTop=0;tabs();after()}
+function tabs(){const t=$('#tabs');const on=TABS.includes(V.name);t.hidden=!on;const bt=$('#beta');if(bt)bt.hidden=!on;$('#scr').classList.toggle('withtabs',on);if(!on)return;t.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.name))}
+function paint(){if(V.name==='build'){$('#scr').innerHTML=VIEWS.build();}}
+function after(){setTimeout(maybeDonate,900);if(V.name==='item'&&V.loading)loadItem()}
+function quizHTML(){const b=book(),j=b.items[`${V.i}|${b.depth}|${b.lang}`];const quiz=j.quiz||[],q=V.q||0,cur=quiz[q];if(!cur)return '';
+ return `<div class="qprog">${quiz.map((_,k)=>`<i class="${k<q?'d':k===q?'c':''}"></i>`).join('')}</div><p class="mute sm">السؤال ${q+1} من ${quiz.length}</p><h3 class="qq" dir="auto">${esc(cur.q)}</h3><div class="list">${cur.options.map((o,k)=>{let c='';if(V.pick!=null){if(k===+cur.answer)c='ok';else if(k===V.pick)c='no'}return `<button class="opt ${c}" data-a="ans" data-k="${k}" ${V.pick!=null?'disabled':''}><span class="dot"></span><span class="tx"><b dir="auto">${esc(o)}</b></span></button>`}).join('')}</div>${V.pick!=null?`<div class="qfb ${V.pick===+cur.answer?'good':''}" dir="auto">${V.pick===+cur.answer?'✓ أحسنت! ':'✗ قريبة. '}${esc(cur.why||'')}</div><button class="btn" data-a="nextq">${q<quiz.length-1?'السؤال التالي':'إنهاء'}</button>`:''}`}
+function exOpts(j){if(j.exercise_options?.length)return j.exercise_options.slice(0,4);return (j.key_points||[]).slice(0,4).map(k=>'طبّق اليوم: '+String(k).replace(/[.。]$/,''))}
+function exHTML(){const b=book(),j=b.items[`${V.i}|${b.depth}|${b.lang}`];const op=exOpts(j);const key=`${b.id}|${V.i}`;G.ex=G.ex||{};const st=G.ex[key]||{};
+ if(st.pick==null)return `<p class="mute">${esc(b.engine==='free'||!j.exercise?'اختر خطوة واحدة من هذا الدرس، طبّقها اليوم، ثم سجّل ماذا حدث.':j.exercise)}</p><div class="sec" style="margin-top:4px"><h2>اختر تمرينك</h2></div>${op.length?`<div class="list">${op.map((o,k)=>`<button class="opt" data-a="expick" data-k="${k}"><span class="dot"></span><span class="tx"><b dir="auto">${esc(o)}</b></span></button>`).join('')}</div>`:''}<button class="lk" data-a="expick" data-k="-1" style="width:100%">أو اكتب تمرينا من عندك</button>`;
+ return `<div class="exch"><small>تمرينك اليوم</small><b dir="auto">${st.pick>=0?esc(op[st.pick]||''):'تمرين من اختيارك'}</b><button class="lk" data-a="exre">غيّر</button></div><h3 style="margin:14px 0 6px">ماذا فعلت؟ وما النتيجة؟</h3><p class="mute sm" style="margin:0 0 8px">اكتب ما حدث بعد التطبيق، ولو جملة واحدة. Claude سيعلّق ويعطيك خطوة للغد.</p><textarea id="ex" rows="4" placeholder="مثلا: قرأت صفحة بعد الفجر، وشعرت أن الأمر أسهل مما توقعت…">${esc(V.exa||st.a||'')}</textarea><div style="margin-top:10px"><button class="btn" data-a="exfb">احفظ وعلّق على نتيجتي</button></div>${V.exfb?`<div class="quote" style="margin-bottom:0">${esc(V.exfb)}</div>`:''}`}
+function _oldExHTML(){const b=book(),j=b.items[`${V.i}|${b.depth}|${b.lang}`];return `<p dir="auto">${esc(j.exercise)}</p><textarea id="ex" rows="4" placeholder="اكتب جوابك هنا…">${esc(V.exa||'')}</textarea><div style="margin-top:10px"><button class="btn" data-a="exfb">علّق على جوابي</button></div>${V.exfb?`<div class="quote" style="margin-bottom:0">${esc(V.exfb)}</div>`:''}`}
+function refreshAct(){if($('#sh')&&V.sh==='quiz')shb(quizHTML());else if($('#sh')&&V.sh==='ex')shb(exHTML());const s=$('#scr');const y=s.scrollTop;s.innerHTML=VIEWS.item();s.scrollTop=y}
+let dShown=false;
+function maybeDonate(){if(dShown||$('#sh')||$('#pop')||curPlan()!=='free'||!G.onb)return;const nv=V.name;const since=Date.now()-(G.dz||0);
+ const ok=(nv==='yay'&&since>3*864e5&&(G.xp%100<30||book()?.done.length>=book()?.list.length))||(nv==='home'&&since>7*864e5&&S.books.some(b=>b.done.length>=2));if(!ok)return;dShown=true;
+ const d=document.createElement('div');d.className='pop-bg';d.id='pop';d.innerHTML=`<div class="pop" role="dialog" aria-label="تبرّع"><div class="pi">${U.hand}</div><b>مِداد مجاني بفضل المتبرعين</b><p>إذا استفدت، ساهم ولو بقليل لنبقى بلا إعلانات.</p><button class="btn gold" data-a="popdon">تبرّع</button><button class="lk" data-a="nolater">لاحقا</button></div>`;d.addEventListener('click',e=>{if(e.target===d)A.nolater()});$('#app').appendChild(d)}
+const back=(to,title,extra='')=>`<div class="nav"><button class="ib" data-a="${to}" aria-label="رجوع">${IC.back}</button><div class="nt">${title?esc(title):''}</div>${extra||'<span style="width:44px"></span>'}</div>`;
+const cont=()=>{const r=[];for(const b of S.books){if(!b.list)continue;const nx=b.list.findIndex((x,i)=>!b.done.includes(i));if(nx>=0)r.push({b,nx})}return r};
+const pct=b=>b.list?b.done.length/b.list.length:0;
+const LIBART={'lib-atomic':'<circle cx="14.0" cy="18.0" r="0.90" fill="#FBF3E0" opacity="0.35"/><circle cx="28.5" cy="18.0" r="1.06" fill="#FBF3E0" opacity="0.37"/><circle cx="43.0" cy="18.0" r="1.22" fill="#FBF3E0" opacity="0.39"/><circle cx="57.5" cy="18.0" r="1.38" fill="#FBF3E0" opacity="0.40"/><circle cx="72.0" cy="18.0" r="1.54" fill="#FBF3E0" opacity="0.42"/><circle cx="86.5" cy="18.0" r="1.70" fill="#FBF3E0" opacity="0.44"/><circle cx="14.0" cy="32.5" r="1.86" fill="#FBF3E0" opacity="0.46"/><circle cx="28.5" cy="32.5" r="2.02" fill="#FBF3E0" opacity="0.48"/><circle cx="43.0" cy="32.5" r="2.18" fill="#FBF3E0" opacity="0.49"/><circle cx="57.5" cy="32.5" r="2.34" fill="#FBF3E0" opacity="0.51"/><circle cx="72.0" cy="32.5" r="2.50" fill="#FBF3E0" opacity="0.53"/><circle cx="86.5" cy="32.5" r="2.66" fill="#FBF3E0" opacity="0.55"/><circle cx="14.0" cy="47.0" r="2.82" fill="#FBF3E0" opacity="0.57"/><circle cx="28.5" cy="47.0" r="2.98" fill="#FBF3E0" opacity="0.58"/><circle cx="43.0" cy="47.0" r="3.14" fill="#FBF3E0" opacity="0.60"/><circle cx="57.5" cy="47.0" r="3.30" fill="#FBF3E0" opacity="0.62"/><circle cx="72.0" cy="47.0" r="3.46" fill="#FBF3E0" opacity="0.64"/><circle cx="86.5" cy="47.0" r="3.62" fill="#FBF3E0" opacity="0.66"/><circle cx="14.0" cy="61.5" r="3.78" fill="#FBF3E0" opacity="0.67"/><circle cx="28.5" cy="61.5" r="3.94" fill="#FBF3E0" opacity="0.69"/><circle cx="43.0" cy="61.5" r="4.10" fill="#FBF3E0" opacity="0.71"/><circle cx="57.5" cy="61.5" r="4.26" fill="#FBF3E0" opacity="0.73"/><circle cx="72.0" cy="61.5" r="4.42" fill="#FBF3E0" opacity="0.75"/><circle cx="86.5" cy="61.5" r="4.58" fill="#FBF3E0" opacity="0.76"/><circle cx="14.0" cy="76.0" r="4.74" fill="#FBF3E0" opacity="0.78"/><circle cx="28.5" cy="76.0" r="4.90" fill="#FBF3E0" opacity="0.80"/><circle cx="43.0" cy="76.0" r="5.06" fill="#FBF3E0" opacity="0.82"/><circle cx="57.5" cy="76.0" r="5.22" fill="#FBF3E0" opacity="0.84"/><circle cx="72.0" cy="76.0" r="5.38" fill="#FBF3E0" opacity="0.85"/><circle cx="86.5" cy="76.0" r="5.54" fill="#E9B949" opacity="0.87"/><circle cx="14.0" cy="90.5" r="5.70" fill="#E9B949" opacity="0.89"/><circle cx="28.5" cy="90.5" r="5.86" fill="#E9B949" opacity="0.91"/><circle cx="43.0" cy="90.5" r="6.02" fill="#E9B949" opacity="0.93"/><circle cx="57.5" cy="90.5" r="6.18" fill="#E9B949" opacity="0.94"/><circle cx="72.0" cy="90.5" r="6.34" fill="#E9B949" opacity="0.96"/><circle cx="86.5" cy="90.5" r="6.50" fill="#E9B949" opacity="0.98"/>','lib-richdad':'<path d="M50 84 V62 M50 62 C50 44 24 40 18 14 M50 62 C50 44 76 40 82 14" stroke="#FBF3E0" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/><path d="M50 62 C50 44 76 40 82 14" stroke="#E9B949" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="82" cy="12" rx="9" ry="3" fill="#E9B949" stroke="#7a5a10" stroke-width=".8"/><ellipse cx="82" cy="8" rx="9" ry="3" fill="#E9B949" stroke="#7a5a10" stroke-width=".8"/><ellipse cx="82" cy="4" rx="9" ry="3" fill="#E9B949" stroke="#7a5a10" stroke-width=".8"/><circle cx="18" cy="12" r="5" fill="none" stroke="#FBF3E0" stroke-width="2" opacity=".7"/>','lib-deepwork':'<circle cx="50" cy="48" r="42" fill="none" stroke="#FBF3E0" stroke-width="1.6" opacity="0.18"/><circle cx="50" cy="48" r="34" fill="none" stroke="#FBF3E0" stroke-width="1.6" opacity="0.28"/><circle cx="50" cy="48" r="26" fill="none" stroke="#FBF3E0" stroke-width="1.6" opacity="0.4"/><circle cx="50" cy="48" r="18" fill="none" stroke="#FBF3E0" stroke-width="1.6" opacity="0.6"/><circle cx="50" cy="48" r="9" fill="#E9B949"/><line x1="6" y1="8" x2="12" y2="11" stroke="#FBF3E0" stroke-width="1.4" opacity=".35"/><line x1="84" y1="14" x2="90" y2="17" stroke="#FBF3E0" stroke-width="1.4" opacity=".35"/><line x1="10" y1="84" x2="16" y2="87" stroke="#FBF3E0" stroke-width="1.4" opacity=".35"/><line x1="80" y1="86" x2="86" y2="89" stroke="#FBF3E0" stroke-width="1.4" opacity=".35"/><line x1="4" y1="46" x2="10" y2="49" stroke="#FBF3E0" stroke-width="1.4" opacity=".35"/><line x1="90" y1="52" x2="96" y2="55" stroke="#FBF3E0" stroke-width="1.4" opacity=".35"/>','lib-psymoney':'<path d="M6 86 C40 85 58 80 70 66 C80 54 86 34 94 8" stroke="#E9B949" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M6 86 C40 85 58 80 70 66 C80 54 86 34 94 8 L94 94 L6 94 Z" fill="#E9B949" opacity=".16"/><line x1="10" y1="94" x2="10" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="20" y1="94" x2="20" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="30" y1="94" x2="30" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="40" y1="94" x2="40" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="50" y1="94" x2="50" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="60" y1="94" x2="60" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="70" y1="94" x2="70" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="80" y1="94" x2="80" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><line x1="90" y1="94" x2="90" y2="88" stroke="#FBF3E0" stroke-width="1.2" opacity=".5"/><circle cx="94" cy="8" r="3.5" fill="#FBF3E0"/>'};
+function coverEl(b,cls=''){const A=LIBART[b.id];if(A)return `<span class="cover lc ${cls}" style="${coverStyle(b.title)}"><svg class="art" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">${A}</svg><span class="ct"><b>${esc(b.title)}</b><i>${esc(b.author||'')}</i></span></span>`;return `<span class="cover ${cls}" style="${coverStyle(b.title)}"><i class="emo">${bookIcon(b)}</i><em>${b.type==='story'?'قصة':'دورة'}</em></span>`}
+function quoteOfDay(){const qs=[];for(const b of S.books.filter(x=>!isIdea(x)))for(const s of b.sections||[])if(s.quote&&s.quote.length>20&&s.quote.length<220)qs.push([s.quote,b.title]);if(!qs.length)return null;const d=new Date();return qs[(d.getDate()+d.getMonth()*31)%qs.length]}
+
+const DEMOS=()=>`<div class="sec"><h2>جرّب بكتاب تجريبي</h2><small>نص قصير لترى كيف يعمل</small></div><div class="list"><button class="row" data-a="demo" data-k="story"><span class="ic c1 em">${bookIcon({icon:'clock'})}</span><span class="tx"><b>«ساعة جدّي» · قصة قصيرة</b><small>ساعة متوقفة تخبّئ سرّا عمره خمسون عاما</small></span><span class="ch">${IC.chev}</span></button><button class="row" data-a="demo" data-k="course"><span class="ic c2 em">${bookIcon({icon:'sprout'})}</span><span class="tx"><b>«العادات الصغيرة» · دورة قصيرة</b><small>كيف تبني عادة جديدة بدقيقتين في اليوم</small></span><span class="ch">${IC.chev}</span></button></div>`;
+const RATES=[['r0','أقل من كتاب في الشهر','أقرأ أحيانا فقط'],['r1','من 1 إلى 3 كتب','قارئ هادئ'],['r2','من 4 إلى 6 كتب','قارئ نشيط'],['r3','من 7 إلى 15 كتابا','قارئ نَهِم'],['r4','أكثر من 15 كتابا','الكتب حياتي']];
+const GOALS=[['5','5 دقائق','خفيف، مناسب للبداية'],['10','10 دقائق','مشهد أو اثنان'],['15','15 دقيقة','درس كامل يوميا'],['20','20 دقيقة','قارئ نشيط'],['30','30 دقيقة','نصف ساعة من القراءة'],['45','45 دقيقة','قارئ نَهِم'],['60','ساعة كاملة','الكتب حياتي']];
+const GOAL_FOR={r0:'5',r1:'10',r2:'20',r3:'30',r4:'45'};
+const PLANS={free:{n:'المجاني',d:'تبرّع إن أحببت',o:[['أول درسين من كل كتاب','0$','+ كتاب واحد من ملفاتك كل شهر']],f:['اقتباس اليوم وبطاقات للمشاركة','المحرك المجاني بلا حدود','مسار القصة والدورة واختيار العمق']},
+ full:{n:'مِداد كامل',d:'المكتبة كاملة + كتاب جديد كل أسبوع + 3 كتب من ملفاتك في الشهر',o:[['سنوي','24.99$','في السنة · 2.08$ للشهر'],['شهري','2.99$','في الشهر']],f:['كل كتب المكتبة كاملة','كتاب جديد كل أسبوع في فترة الإطلاق، وكتابان على الأقل كل شهر بعدها','3 كتب من ملفاتك في الشهر، حتى الممسوحة ضوئيا','الاستماع، اسأل الكتاب، تعليق Claude على تمارينك']},
+ packs:{n:'باقات بلا اشتراك',d:'لمن يرفع كتبا كثيرة. تدفع مرة واحدة ولا تنتهي',o:[['باقة 5 كتب','3.49$','0.70$ للكتاب'],['باقة 15 كتابا','8.99$','0.60$ للكتاب'],['باقة 40 كتابا','19.99$','0.50$ للكتاب']],f:['كل رصيد يفتح كتابا من ملفاتك أو كتابا كاملا من المكتبة','بلا تجديد تلقائي']}};
+const PLAN_FOR={r0:['free','full'],r1:['free','full'],r2:['full','packs'],r3:['full','packs'],r4:['full','packs']};
+const PLAN_IDS={free:['free'],full:['full_y','full_m'],packs:['pack5','pack15','pack40']};
+const curPlan=()=>(G.plan&&PLAN_NAME[G.plan])?G.plan:'free';
+const QUOTA={free:1,full_m:3,full_y:3,pack5:5,pack15:15,pack40:40},PREVIEW=2;
+const quota=()=>QUOTA[curPlan()]||1;
+const fullLeft=()=>Math.max(0,quota()-(S.used||0))+(G.credits||0);
+function useQuota(b){if(b.engine==='free')return;if((S.used||0)<quota())S.used=(S.used||0)+1;else if((G.credits||0)>0)G.credits--;else b.preview=true}
+const isLockedPreview=(b,i)=>!!b&&(b.preview||libLocked(b))&&i>=PREVIEW;
+const GUAR=`<div class="guar"><b>${'ضمان مِداد'}</b><div class="gl"><span class="gk">1</span><span>إذا تحوّل كتاب بشكل خاطئ أو ناقص، أبلغنا من أدوات الدرس، ونرجع لك رصيد الكتاب + كتابا زائدا.</span></div><div class="gl"><span class="gk">2</span><span>اقرأ 10 أيام من أول 14 يوما من اشتراكك. إذا لم تكمل ولو كتابا واحدا، الشهر التالي علينا.</span></div><div class="gl"><span class="gk">3</span><span>أول 100 مشترك يحتفظون بنفس الثمن مدى الحياة، ونذكّرك 3 أيام قبل أي تجديد.</span></div></div>`;
+function unlockSheet(b){const has=(G.credits||0)>0,left=Math.max(0,quota()-(S.used||0));
+ if(b.lib){sheet('أكمل الكتاب كاملا',`<p class="mute sm">قرأت أول ${PREVIEW} دروس مجانا من «${esc(b.title)}». الكتاب كامل، ومعه كل المكتبة وكتاب جديد كل أسبوع، داخل «مِداد كامل».</p>
+ <div class="list"><button class="opt on" data-a="plan"><span class="dot"></span><span class="tx"><b>اشترك في مِداد كامل</b><small>المكتبة كاملة + كتاب جديد كل أسبوع · 2.08$ للشهر (سنوي)</small></span></button>
+ ${left>0&&curPlan()!=='free'?`<button class="opt" data-a="unlock" data-k="quota"><span class="dot"></span><span class="tx"><b>افتح هذا الكتاب فقط من باقتك</b><small>باقي لك ${left}</small></span></button>`:''}
+ ${has?`<button class="opt" data-a="unlock" data-k="credit"><span class="dot"></span><span class="tx"><b>افتح هذا الكتاب برصيد</b><small>عندك ${G.credits} في رصيدك</small></span></button>`:''}
+ <button class="opt" data-a="invite"><span class="dot"></span><span class="tx"><b>ادعُ صديقا</b><small>تحصل على رصيد كتاب حين يسجّل</small></span></button></div>${GUAR}`);return}
+ sheet('أكمل الكتاب كاملا',`<p class="mute sm">قرأت المعاينة المجانية (أول ${PREVIEW} ${b.type==='story'?'مشاهد':'دروس'}) من «${esc(b.title)}». لتكمل:</p>
+ <div class="list">${left>0?`<button class="opt on" data-a="unlock" data-k="quota"><span class="dot"></span><span class="tx"><b>استعمل كتابا من خطتك</b><small>باقي لك ${left} هذا الشهر</small></span></button>`:''}
+ ${has?`<button class="opt ${left>0?'':'on'}" data-a="unlock" data-k="credit"><span class="dot"></span><span class="tx"><b>استعمل رصيد كتاب مجاني</b><small>عندك ${G.credits} في رصيدك</small></span></button>`:''}
+ <button class="opt" data-a="plan"><span class="dot"></span><span class="tx"><b>اختر خطة أو حزمة</b><small>مِداد كامل 2.99$ للشهر · أو حزمة 5 كتب 3.49$</small></span></button>
+ <button class="opt" data-a="invite"><span class="dot"></span><span class="tx"><b>ادعُ صديقا</b><small>يحصل صديقك على كتاب مجاني</small></span></button></div>${GUAR}`)}
+function planCard(k,rec){const p=PLANS[k];return `<div class="plan ${rec?'rec':''}">${rec?`<span class="pill dark">${IC.star} مقترح لك</span>`:''}${k!=='free'?'<span class="fnd">سعر المؤسسين</span>':''}<b class="pn2">${p.n}</b><small>${p.d}</small><div class="popts">${p.o.map((o,x)=>{const id=PLAN_IDS[k][x];const on=curPlan()===id;return `<button class="po ${on?'on':''}" data-a="pickplan" data-k="${id}"><span class="dot"></span><span class="tx"><b>${o[0]}</b><small>${o[2]}</small></span><span class="pr">${o[1]}</span></button>`}).join('')}</div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
+const allPlans=()=>{const pl=PLAN_FOR[G.rate]||['free','packs'];const rest=['free','full','packs'].filter(k=>k!==pl[0]);return planCard(pl[0],1)+rest.map(k=>planCard(k,0)).join('')};
+const PLAN_NAME={free:'المجاني',full_m:'مِداد كامل · شهري',full_y:'مِداد كامل · سنوي',pack5:'باقة 5 كتب',pack15:'باقة 15 كتابا',pack40:'باقة 40 كتابا'};
+/* ملخّصات بأسلوب مِداد لأفكار كتب مشهورة، بكلماتنا، بلا نص من الكتب. */
+const NOTE='ملخّص بأسلوب مِداد لأفكار الكتاب، مكتوب بكلماتنا. ليس نص الكتاب ولا ترجمته. إن أعجبتك الأفكار فالكتاب الكامل يستحق الشراء.';
+const mk=(o)=>({month:'2026-12',kind:'idea',lang:'ar',type:'course',note:NOTE,...o,
+ sections:o.L.map(l=>({summary:l.sum,quote:'',kw:l.kw})),
+ list:o.L.map((l,i)=>({title:l.title,part:i,minutes:l.min||4,objective:l.obj})),
+ items:o.L.map(l=>({slides:l.s.map(x=>Array.isArray(x)?{lv:x[0],h:x[1],t:x[2]}:x),content:l.sum,key_points:l.kp,example:l.ex,exercise:l.exo[0],exercise_options:l.exo,quiz:l.q.map(q=>({q:q[0],options:q[1],answer:q[2],why:q[3]})),cards:l.c.map(c=>({front:c[0],back:c[1]}))}))});
+
+const LIB_RICH=mk({id:'lib-richdad',cc:['#23B07F','#0A4A37'],title:'الأب الغني والأب الفقير',orig:'Rich Dad Poor Dad',author:'روبرت كيوساكي',genre:'المال',icon:'coin',
+ blurb:'قصة طفل بين أبوين: واحد يعلّمه أن يعمل من أجل المال، والآخر يعلّمه كيف يجعل المال يعمل من أجله.',
+ one:'الثراء لا يأتي من الراتب الكبير، بل مما تفعله بالمال الذي يبقى.',
+ L:[
+  {title:'أبوان ونصيحتان',obj:'الفرق بين عقلية الراتب وعقلية الثروة',sum:'أب متعلم براتب جيد يبقى قلقا ماليا، وأب بلا شهادات يبني ثروة لأنه يفكر في المال بطريقة مختلفة.',kw:['poor dad','rich dad','two dads','الأب الفقير','الأب الغني'],
+   s:[[1,'فكرة الدرس','الكاتب نشأ بين رجلين: أبوه الحقيقي، موظف متعلم براتب محترم، ووالد صديقه، رجل أعمال لم يكمل دراسته.'],[1,'نصيحتان مختلفتان','الأول كان يقول: ادرس جيدا لتجد وظيفة آمنة. والثاني كان يقول: تعلّم كيف يعمل المال، حتى لا تحتاج أن تعمل من أجله طوال حياتك.'],[2,'الجملة التي تغلق الباب','الأب الفقير كان يقول «لا أستطيع شراء هذا». الأب الغني كان يسأل «كيف أستطيع شراء هذا؟». الجملة الأولى توقف التفكير، والثانية تشغّله.'],[2,'الخوف من المال','أغلب الناس يعملون بدافع الخوف: الخوف من عدم دفع الفواتير. فيأخذون أي راتب، ويصرفونه، ثم يعودون للخوف من جديد.'],[1,'الخلاصة','الشهادة والراتب مهمّان، لكنهما لا يكفيان. الذي يصنع الفرق هو ثقافتك المالية: كيف تفكر في المال وماذا تفعل به.']],
+   kp:['اسأل «كيف أستطيع؟» بدل «لا أستطيع»','الراتب وحده لا يصنع الأمان المالي','الثقافة المالية مهارة تُتعلَّم'],ex:'موظفان بنفس الراتب: الأول يصرف كل زيادة على هاتف جديد، والثاني يخصص جزءا منها ليتعلم ويستثمر. بعد عشر سنوات يعيشان حياتين مختلفتين.',
+   exo:['حوّل جملة «لا أستطيع» إلى سؤال «كيف أستطيع؟» في أمر مالي واحد','اكتب 3 أشياء لا تعرفها عن المال وتريد تعلّمها','لاحظ قرارا ماليا اتخذته اليوم بدافع الخوف'],
+   q:[['ما الفرق بين الأبوين حسب الدرس؟',['الدخل','طريقة التفكير في المال','الشهادة'],1,'الفرق الحقيقي في العقلية لا في الدخل.'],['أي جملة تشغّل التفكير؟',['لا أستطيع شراء هذا','كيف أستطيع شراء هذا؟','هذا غالٍ'],1,'السؤال يفتح باب الحلول.']],
+   c:[['ما أقوى سؤال مالي حسب الدرس؟','كيف أستطيع؟ بدل لا أستطيع.'],['لماذا لا يكفي الراتب؟','لأن ما يهم هو ما تفعله بالمال الذي يبقى.']]},
+  {title:'الأصول والخصوم',obj:'أهم تعريف في الكتاب',sum:'الأصل يضع المال في جيبك، والخصم يأخذ المال من جيبك. الأغنياء يشترون الأصول، والآخرون يشترون خصوما يظنونها أصولا.',kw:['assets','liabilities','asset','liability','الأصول','الخصوم'],
+   s:[[1,'فكرة الدرس','لو تعلّمت شيئا واحدا من هذا الكتاب، فليكن هذا: الفرق بين الأصل والخصم.'],[1,'التعريف البسيط','الأصل: شيء يدخل المال إلى جيبك كل شهر. الخصم: شيء يخرج المال من جيبك كل شهر.'],[2,'الفخ الشائع','كثيرون يعتبرون سيارتهم أو بيتهم الكبير أصلا. لكن إن كان يكلّفك كل شهر صيانة وقروضا ولا يدخل لك شيئا، فهو خصم بهذا التعريف.'],[2,'دورة المال','عند أغلب الناس: الراتب يدخل، ثم يخرج كله في المصاريف والقروض. عند من يبني ثروة: جزء من الراتب يشتري أصولا، والأصول تدرّ مالا يشتري أصولا أخرى.'],[1,'الخلاصة','قبل أي شراء كبير اسأل: هل هذا يضع مالا في جيبي، أم يأخذ منه؟']],
+   kp:['الأصل يدخل المال، والخصم يخرجه','لا تخلط بين ما تملكه وما يدرّ عليك','اجعل جزءا من دخلك يشتري أصولا'],ex:'شخص اشترى سيارة بالتقسيط ليتباهى بها، وآخر اشترى بنفس المبلغ معدات صغيرة لعمل جانبي يدخل له مالا كل شهر.',
+   exo:['اكتب ما تملك، وضع بجانب كل شيء: أصل أم خصم','اختر خصما واحدا تقلّل تكلفته هذا الشهر','فكّر في أصل صغير يمكنك أن تبدأه بمبلغ بسيط'],
+   q:[['ما الأصل حسب الكتاب؟',['كل شيء غالٍ تملكه','شيء يدخل المال إلى جيبك','بيتك دائما'],1,'التعريف مبني على حركة المال.'],['سيارة بالتقسيط لا تدرّ شيئا هي:',['أصل','خصم','لا هذا ولا ذاك'],1,'لأنها تخرج المال كل شهر.']],
+   c:[['ما الأصل؟','شيء يضع المال في جيبك.'],['ما الخصم؟','شيء يأخذ المال من جيبك.']]},
+  {title:'ادفع لنفسك أولا',obj:'ترتيب المال قبل المصاريف',sum:'قبل أن تدفع أي فاتورة، خصّص جزءا من دخلك لنفسك: للادخار والاستثمار. الضغط الصغير يجعلك تبحث عن دخل أكبر.',kw:['pay yourself first','pay yourself','ادفع لنفسك'],
+   s:[[1,'فكرة الدرس','أغلب الناس يدفعون للجميع أولا: الكراء، الفواتير، المشتريات. ثم يدّخرون ما يتبقى… وغالبا لا يتبقى شيء.'],[1,'اقلب الترتيب','ادفع لنفسك أولا: بمجرد أن يدخل المال، ضع جزءا منه جانبا للادخار والاستثمار، ثم دبّر الباقي.'],[2,'لماذا ينجح؟','حين يقل المال المتاح للمصاريف، تبدأ تلقائيا في التفكير: كيف أقلّل؟ وكيف أزيد دخلي؟ هذا الضغط الصغير محرّك قوي.'],[3,'ابدأ صغيرا','لا يهم المبلغ في البداية. حتى 5٪ من دخلك تبني العادة. المهم أن يكون أول شيء تفعله، لا آخر شيء.'],[1,'الخلاصة','الادخار ليس ما يتبقى، بل ما تأخذه أولا.']],
+   kp:['خصّص جزءا لنفسك قبل أي مصروف','الضغط الصغير يدفعك لزيادة الدخل','ابدأ بنسبة صغيرة لكن ثابتة'],ex:'سعاد تحوّل 10٪ من راتبها إلى حساب آخر يوم دخوله. بعد سنة وجدت مبلغا لم تكن تتوقعه، دون أن تشعر بحرمان كبير.',
+   exo:['حدّد نسبة تدفعها لنفسك من الدخل القادم','افتح مكانا منفصلا لهذا المال (حساب، ظرف…)','اكتب مصروفا واحدا يمكنك حذفه لتغطي هذه النسبة'],
+   q:[['متى تدّخر حسب الدرس؟',['بعد كل المصاريف','قبل أي مصروف','آخر السنة'],1,'ادفع لنفسك أولا.'],['ماذا يفعل الضغط الصغير؟',['يجعلك تستسلم','يدفعك للبحث عن حلول ودخل أكبر','لا شيء'],1,'المال الأقل يحرّك التفكير.']],
+   c:[['ما معنى ادفع لنفسك أولا؟','تضع جزءا من الدخل جانبا قبل أي مصروف.'],['بكم تبدأ؟','بأي نسبة صغيرة ثابتة، المهم العادة.']]},
+  {title:'اعمل لتتعلم',obj:'اختيار العمل حسب المهارات',sum:'لا تختر عملك بالراتب فقط، بل بما يعلّمك. مهارات البيع والتواصل والإدارة تفتح أبوابا لا يفتحها التخصص الضيق.',kw:['work to learn','sell','skills','المهارات','البيع','تعلم'],
+   s:[[1,'فكرة الدرس','كثيرون يختارون العمل بسؤال واحد: كم سأربح؟ الكتاب يقترح سؤالا آخر: ماذا سأتعلم؟'],[1,'المهارات أهم من الوظيفة','الوظيفة قد تنتهي، لكن المهارات تبقى معك. من يعرف كيف يبيع ويتواصل ويدير المال، يجد طريقه في أي مكان.'],[2,'البيع مهارة الجميع','الكاتب يرى أن البيع والتواصل من أهم المهارات. ليس فقط لمن يعمل في التجارة، بل لكل من يريد أن يقنع أو يتفاوض أو يقدّم فكرة.'],[3,'التخصص الضيق','أن تعرف الكثير عن القليل قد يجعلك مرتبطا بمكان واحد. أما أن تعرف القليل عن أشياء كثيرة مفيدة، فيعطيك مرونة.'],[1,'الخلاصة','انظر إلى عملك كمدرسة: ماذا تعلّمك هذه السنة؟']],
+   kp:['اختر العمل بما يعلّمك لا بالراتب فقط','البيع والتواصل مهارتان لكل الناس','تنوّع المهارات يعطيك مرونة'],ex:'شاب قبل عملا في المبيعات براتب أقل قليلا، لأنه أراد أن يتعلم التواصل مع الزبناء. بعد سنتين فتح مشروعه الصغير بثقة.',
+   exo:['اكتب مهارة واحدة تريد أن تتعلمها هذه السنة','ابحث عن فرصة صغيرة لتجرّب البيع أو العرض','اسأل نفسك: ماذا علّمني عملي الحالي؟'],
+   q:[['بماذا تختار العمل حسب الدرس؟',['بالراتب فقط','بما يعلّمك','بالقرب من البيت'],1,'المهارات تبقى بعد الوظيفة.'],['أي مهارة يركّز عليها الكتاب؟',['البيع والتواصل','الحفظ','الطبخ'],0,'مهارة مفيدة في كل مجال.']],
+   c:[['ما سؤال اختيار العمل؟','ماذا سأتعلم هنا؟'],['لماذا البيع مهم؟','لأنه أساس الإقناع والتفاوض وتقديم الأفكار.']]},
+  {title:'ابدأ رغم الخوف',obj:'التغلب على ما يمنعك من التحرك',sum:'الخوف والشك والكسل والعادات السيئة تمنع أغلب الناس من البدء. ابدأ صغيرا، تعلّم من الخطأ، واجعل لنفسك سببا قويا.',kw:['fear','cynicism','laziness','start','الخوف','الكسل','ابدأ'],
+   s:[[1,'فكرة الدرس','أغلب الناس يعرفون ما يجب فعله بمالهم. لكن شيئا ما يمنعهم من البدء.'],[1,'ما الذي يمنعك؟','الخوف من الخسارة، والشك الذي يزرعه الآخرون، والكسل المقنّع بالانشغال، والعادات التي تعوّدنا عليها.'],[2,'الخسارة جزء من الطريق','من يبني ثروة يخسر أحيانا، لكنه يتعلم. أما من لا يجرّب أبدا، فلا يخسر… ولا يتقدم.'],[2,'سبب قوي','حين يكون عندك سبب واضح، حرية عائلتك أو وقتك، يصبح البدء أسهل من البقاء في مكانك.'],[1,'الخلاصة','لا تنتظر أن يختفي الخوف. ابدأ بخطوة صغيرة، وتعلّم في الطريق.']],
+   kp:['حدّد ما يمنعك: خوف، شك، كسل، أم عادة','الخسارة الصغيرة درس، وعدم البدء خسارة أكبر','اكتب سببك القوي'],ex:'شخص ظل خمس سنوات يقرأ عن الاستثمار ولا يبدأ، ثم بدأ بمبلغ صغير جدا ليتعلم. أول خطأ علّمه أكثر من كل ما قرأه.',
+   exo:['اكتب أكبر شيء يمنعك من البدء ماليا','حدّد خطوة صغيرة جدا تبدأ بها هذا الأسبوع','اكتب سببك القوي في جملة واحدة'],
+   q:[['ماذا يقول الدرس عن الخسارة؟',['تجنّبها بأي ثمن','جزء من التعلم','دليل على الفشل'],1,'الخسارة الصغيرة درس.'],['متى تبدأ؟',['حين يختفي الخوف','الآن بخطوة صغيرة','بعد سنة من القراءة'],1,'الخوف لا يختفي قبل البدء.']],
+   c:[['ما الذي يمنع أغلب الناس؟','الخوف والشك والكسل والعادات.'],['كيف تبدأ؟','بخطوة صغيرة وسبب قوي.']]}
+ ]});
+
+const LIB_DEEP=mk({id:'lib-deepwork',cc:['#3A6FC4','#13295C'],title:'العمل العميق',orig:'Deep Work',author:'كال نيوبورت',genre:'الإنتاجية',icon:'brain',
+ blurb:'في عالم مليء بالإشعارات، القدرة على التركيز العميق لساعات أصبحت نادرة، ولهذا صارت ثمينة جدا.',
+ one:'ساعة تركيز حقيقي تساوي يوما كاملا من العمل المشتّت.',
+ L:[
+  {title:'مهارة نادرة وثمينة',obj:'لماذا التركيز العميق هو ميزتك',sum:'العمل العميق تركيز بلا تشتيت يدفع عقلك لأقصى طاقته. هو نادر لأن الكل مشتّت، وثمين لأنه يصنع نتائج لا يصنعها غيره.',kw:['deep work','shallow work','focus','العمل العميق','التركيز'],
+   s:[[1,'فكرة الدرس','هناك نوعان من العمل: عميق، تركّز فيه دون انقطاع على شيء صعب. وسطحي، مهام سهلة تُنجز وأنت مشتّت: رسائل، اجتماعات، تصفّح.'],[1,'لماذا العميق ثمين؟','لأنه يجعلك تتعلم الأشياء الصعبة بسرعة، وتنتج عملا بجودة عالية. وهاتان المهارتان هما ما يطلبه سوق اليوم.'],[2,'ولماذا هو نادر؟','لأن أغلب الناس يقضون يومهم بين الإشعارات والرسائل. يشعرون أنهم مشغولون جدا، لكنهم نادرا ما ينجزون شيئا عميقا.'],[2,'وهم الانشغال','الرد السريع على كل رسالة يعطي إحساسا بالإنتاجية. لكنه في الحقيقة يقطع التركيز مرات كثيرة في اليوم.'],[1,'الخلاصة','إن تعلّمت أن تركّز بعمق، ستتميز في عالم أصبح فيه التركيز عملة نادرة.']],
+   kp:['العمل العميق: تركيز بلا تشتيت على شيء صعب','الانشغال ليس إنتاجية','التركيز ميزة نادرة في هذا العصر'],ex:'طالبان يدرسان 3 ساعات: الأول مع الهاتف بجانبه، والثاني بلا هاتف. الثاني يفهم في ساعة ما لم يفهمه الأول في الثلاث.',
+   exo:['اكتب مهامك اليوم وضع بجانب كل واحدة: عميقة أم سطحية','خصص 25 دقيقة لمهمة عميقة بلا هاتف','احسب كم مرة فتحت هاتفك في ساعة عمل'],
+   q:[['ما العمل العميق؟',['العمل لساعات طويلة','تركيز بلا تشتيت على شيء صعب','الرد على الرسائل بسرعة'],1,'المعيار هو التركيز لا عدد الساعات.'],['لماذا هو نادر؟',['لأنه صعب الفهم','لأن الناس مشتّتون بالإشعارات','لأنه ممنوع'],1,'التشتيت أصبح هو العادي.']],
+   c:[['ما الفرق بين العمل العميق والسطحي؟','العميق تركيز على الصعب، والسطحي مهام سهلة تُنجز مشتّتا.'],['لماذا التركيز ثمين اليوم؟','لأنه نادر ويصنع نتائج عالية.']]},
+  {title:'اختر طريقتك في التركيز',obj:'أربع طرق لجدولة العمل العميق',sum:'يمكنك الانعزال تماما، أو تقسيم السنة، أو جعل التركيز عادة يومية ثابتة، أو استغلال أي وقت فارغ. الأهم أن تختار طريقة تناسب حياتك.',kw:['rhythmic','monastic','bimodal','journalistic','ritual','طقوس','جدولة'],
+   s:[[1,'فكرة الدرس','لا توجد طريقة واحدة للتركيز. المهم أن تختار ما يناسب ظروفك.'],[2,'الانعزال الكامل','بعض الناس يبتعدون تقريبا عن كل تشتيت لفترات طويلة. مناسب لقلة قليلة فقط.'],[2,'التقسيم','أيام أو أسابيع للتركيز الكامل، وأيام أخرى للمهام العادية.'],[1,'الإيقاع اليومي','الأسهل لأغلبنا: وقت ثابت كل يوم للعمل العميق، مثلا من 8 إلى 10 صباحا. التكرار يجعله عادة.'],[1,'الخلاصة','اختر وقتا ثابتا، ومكانا ثابتا، وطقسا صغيرا تبدأ به: نفس المشروب، نفس الكرسي، الهاتف في غرفة أخرى.']],
+   kp:['اختر طريقة تناسب حياتك','الوقت الثابت يجعل التركيز عادة','طقس بداية صغير يدخلك في الحالة'],ex:'أمينة تعمل في مكتب مزدحم، فقررت أن تبدأ كل يوم بساعة تركيز قبل وصول زملائها. خلال شهر أنهت مشروعا كان مؤجلا منذ أشهر.',
+   exo:['حدّد وقتا ثابتا يوميا للعمل العميق','اختر طقس بداية: مكان، مشروب، أو جملة','جرّب ساعة واحدة غدا بهذا الترتيب'],
+   q:[['ما الطريقة الأسهل لأغلب الناس؟',['الانعزال الكامل','الإيقاع اليومي الثابت','العمل ليلا فقط'],1,'وقت ثابت كل يوم يبني العادة.'],['لماذا الطقس الصغير مفيد؟',['لأنه ممتع','لأنه يدخلك في حالة التركيز بسرعة','لا فائدة منه'],1,'الدماغ يربط الطقس بالتركيز.']],
+   c:[['ما الإيقاع اليومي؟','وقت ثابت كل يوم للعمل العميق.'],['ما طقس البداية؟','عادة صغيرة تعلن لعقلك أن وقت التركيز بدأ.']]},
+  {title:'احتضن الملل',obj:'درّب عقلك على عدم الهروب',sum:'إن كنت تفتح الهاتف عند كل لحظة ملل، يتعوّد عقلك على التشتت. درّبه على تحمّل الملل، وخذ استراحات من التشتيت لا من التركيز.',kw:['boredom','embrace boredom','internet','الملل','التشتت'],
+   s:[[1,'فكرة الدرس','التركيز مثل العضلة. وكل مرة تهرب فيها من الملل إلى الهاتف، تضعفها قليلا.'],[1,'المشكلة الحقيقية','طابور قصير، انتظار في المقهى، دقيقة فراغ… كلها صارت لحظات للهاتف. عقلك لم يعد يعرف كيف يبقى بلا تحفيز.'],[2,'اقلب الفكرة','بدل أن تأخذ استراحات من التركيز، خذ استراحات من التشتيت: حدّد أوقاتا لاستعمال الإنترنت، وخارجها لا تفتحه.'],[3,'التفكير أثناء المشي','جرّب أن تمشي وتفكر في مشكلة واحدة فقط. كلما شرد ذهنك، أرجعه بلطف. هذا تمرين قوي للتركيز.'],[1,'الخلاصة','لا تخف من الملل. هو المساحة التي يتدرب فيها عقلك على التركيز.']],
+   kp:['الهروب الدائم من الملل يضعف التركيز','خذ استراحات من التشتيت لا من التركيز','تمرّن على التفكير في شيء واحد'],ex:'يوسف قرر ألا يفتح الهاتف في الطوابير لمدة أسبوع. في البداية كان صعبا، ثم صار يستغل هذه الدقائق للتفكير في أفكار لعمله.',
+   exo:['لا تفتح الهاتف في أول لحظة ملل اليوم','حدّد ساعتين فقط لاستعمال وسائل التواصل','امشِ 10 دقائق وفكّر في مشكلة واحدة'],
+   q:[['ماذا يحدث حين تهرب دائما من الملل؟',['يقوى تركيزك','يضعف تركيزك','لا شيء'],1,'العقل يتعوّد على التشتت.'],['ما الفكرة المقلوبة في الدرس؟',['استراحات من التركيز','استراحات من التشتيت','لا استراحات أبدا'],1,'التشتيت هو الاستثناء المجدول.']],
+   c:[['لماذا تحتضن الملل؟','لأنه يدرّب عقلك على التركيز.'],['ما استراحة التشتيت؟','أوقات محددة للإنترنت، وخارجها تركيز.']]},
+  {title:'قلّل الضحالة',obj:'تحكّم في المهام السطحية',sum:'خطّط يومك بالوقت، وقلّل المهام السطحية، واجعل للعمل نهاية يومية واضحة حتى يرتاح عقلك.',kw:['shallow','schedule','shutdown','الضحالة','جدولة','نهاية اليوم'],
+   s:[[1,'فكرة الدرس','المهام السطحية لن تختفي: رسائل، اجتماعات، أوراق. لكن يمكنك أن تحاصرها حتى لا تأكل يومك.'],[1,'خطّط كل دقيقة','في بداية اليوم، قسّم ساعاتك إلى كتل: هذه للعمل العميق، وهذه للرسائل، وهذه للاستراحة. حين تعرف ماذا ستفعل، لا تضيع في التشتت.'],[2,'اسأل: كم يحتاج متدرّب؟','لتعرف إن كانت مهمة سطحية، اسأل: كم من الوقت يحتاج شخص ذكي حديث التخرج ليتعلمها؟ إن كانت قليلا، فهي سطحية.'],[2,'نهاية واضحة','في آخر يوم العمل، راجع ما تبقى، واكتب خطة الغد، ثم أغلق. هذا يسمح لعقلك بالراحة بدل التفكير في العمل طوال المساء.'],[1,'الخلاصة','المهام السطحية ضرورية، لكن لا تجعلها تقود يومك.']],
+   kp:['قسّم يومك إلى كتل زمنية','اعرف المهام السطحية وقلّلها','أغلق يوم العمل بطقس واضح'],ex:'كريم كان يرد على البريد كل عشر دقائق. صار يفتحه ثلاث مرات فقط في اليوم، فربح ساعتين للعمل الحقيقي.',
+   exo:['خطّط يوم الغد بالكتل الزمنية','حدد مرتين أو ثلاثا فقط للرسائل','جرّب طقس إغلاق العمل الليلة'],
+   q:[['كيف تحاصر المهام السطحية؟',['بفعلها فورا','بجدولتها في كتل محددة','بتجاهلها'],1,'الكتل تضعها في مكانها.'],['لماذا طقس نهاية العمل؟',['ليرتاح عقلك في المساء','لتعمل أكثر','لا فائدة'],0,'العقل يحتاج نهاية واضحة.']],
+   c:[['ما التخطيط بالكتل؟','تقسيم اليوم إلى أوقات محددة لكل نوع عمل.'],['ما طقس الإغلاق؟','مراجعة اليوم وكتابة خطة الغد ثم التوقف.']]}
+ ]});
+
+const LIB_PSY=mk({id:'lib-psymoney',cc:['#E4405C','#7A0F28'],title:'سيكولوجية المال',orig:'The Psychology of Money',author:'مورغان هاوسل',genre:'المال',icon:'chart',
+ blurb:'النجاح المالي لا يتعلق بالذكاء أو الحسابات، بل بالسلوك: الصبر، والتواضع، ومعرفة متى تكتفي.',
+ one:'طريقة تصرفك مع المال أهم بكثير مما تعرفه عنه.',
+ L:[
+  {title:'لا أحد مجنون',obj:'لماذا نختلف في قرارات المال',sum:'كل شخص يتخذ قرارات مالية تبدو منطقية بالنسبة لتجربته. من عاش أزمة يرى المال بعيون مختلفة عمّن عاش الرخاء.',kw:['no one is crazy','experience','التجربة','الخبرة'],
+   s:[[1,'فكرة الدرس','نستغرب أحيانا قرارات الآخرين المالية. لكن قراراتهم منطقية… بالنسبة لما عاشوه.'],[1,'التجربة تصنع النظرة','من كبر في أزمة يخاف من المخاطرة ويحب الادخار. ومن كبر في زمن الرخاء يرى الاستثمار فرصة دائمة.'],[2,'لماذا يهم هذا؟','لأنك أنت أيضا تتصرف حسب تجربتك، لا حسب الحقيقة كاملة. تجربتك صغيرة مقارنة بكل ما يحدث في العالم.'],[1,'الخلاصة','قبل أن تحكم على قرار مالي، اسأل: ماذا عاش هذا الشخص؟ وقبل أن تقرر أنت، اسأل: هل أنظر من تجربتي فقط؟']],
+   kp:['كل قرار مالي يتأثر بتجربة صاحبه','تجربتك الشخصية جزء صغير من الحقيقة','تواضع في أحكامك المالية'],ex:'جدّ عاش سنوات فقر لا يثق في البنوك ويخبّئ ماله في البيت. حفيده يستغرب، لكن الجد يتصرف بمنطق ما عاشه.',
+   exo:['اكتب تجربة مالية أثّرت في طريقة تفكيرك','اسأل شخصا من جيل مختلف عن نظرته للمال','اكتب قرارا ماليا اتخذته بدافع تجربة قديمة'],
+   q:[['لماذا تختلف قرارات الناس المالية؟',['لأن بعضهم غبي','لأن تجاربهم مختلفة','بسبب الحظ فقط'],1,'التجربة تصنع النظرة.'],['ماذا يطلب منك الدرس؟',['الحكم بسرعة','التواضع وفهم تجربة الآخر','تقليد الأغنياء'],1,'تجربتك ليست كل الحقيقة.']],
+   c:[['ما الذي يشكّل نظرتك للمال؟','تجاربك الشخصية.'],['كيف تحكم على قرار مالي؟','بفهم ما عاشه صاحبه أولا.']]},
+  {title:'متى تكتفي؟',obj:'أصعب مهارة مالية',sum:'أخطر شيء في المال أن يتحرك الهدف كلما وصلت إليه. معرفة «الكفاية» تحميك من المخاطرة بما تملك من أجل ما لا تحتاج.',kw:['enough','الكفاية','يكفي'],
+   s:[[1,'فكرة الدرس','أصعب مهارة مالية ليست الربح، بل أن تعرف متى يكفي.'],[1,'الهدف الذي يهرب','كلما زاد دخلك زادت رغباتك. فتشعر دائما أنك تحتاج أكثر، مهما كسبت.'],[2,'الخطر الحقيقي','حين لا تعرف الكفاية، قد تخاطر بما تملكه وتحتاجه من أجل شيء لا تحتاجه. والسمعة والعائلة والحرية أشياء لا تُعوّض.'],[2,'المقارنة لا تنتهي','دائما سيكون هناك من يملك أكثر منك. إن جعلته مقياسك، لن تشعر بالرضا أبدا.'],[1,'الخلاصة','حدّد ما يكفيك، واحمِ ما تملك. الرضا ليس كسلا، بل حكمة.']],
+   kp:['حدّد معنى الكفاية بالنسبة لك','لا تخاطر بما تحتاج من أجل ما لا تحتاج','المقارنة لا تنتهي'],ex:'تاجر ناجح دخل في مضاربة كبيرة ليصبح «أغنى»، فخسر ما بناه في عشرين سنة. لو عرف الكفاية لعاش مرتاحا.',
+   exo:['اكتب ما يكفيك فعلا لتعيش مرتاحا','لاحظ مقارنة مالية أزعجتك هذا الأسبوع','حدد شيئا تملكه لن تخاطر به أبدا'],
+   q:[['ما أصعب مهارة مالية حسب الدرس؟',['الربح السريع','معرفة متى يكفي','الحساب'],1,'الكفاية تحميك.'],['لماذا المقارنة خطيرة؟',['لأنها لا تنتهي','لأنها مفيدة','لا خطر فيها'],0,'دائما هناك من يملك أكثر.']],
+   c:[['ما الكفاية؟','أن تعرف ما يكفيك فلا تخاطر بما تحتاجه.'],['لماذا الهدف يهرب؟','لأن الرغبات تكبر مع الدخل.']]},
+  {title:'سحر الوقت',obj:'الصبر أقوى من الذكاء',sum:'أغلب الثروات الكبيرة جاءت من الاستمرار لفترة طويلة جدا. الوقت يضاعف النتائج، والصبر هو المهارة الأهم.',kw:['compounding','time','patience','الوقت','الصبر','المركبة'],
+   s:[[1,'فكرة الدرس','ليس المهم أن تحقق أعلى ربح، بل أن تحقق ربحا جيدا لأطول مدة ممكنة.'],[1,'الوقت يضاعف','المال المستثمر يكبر، ثم يكبر ما كبر منه. مع السنوات يصبح النمو ضخما، حتى لو كانت البداية صغيرة.'],[2,'لماذا لا نصبر؟','لأن النتائج في البداية بطيئة ومملة. والدماغ يحب النتائج السريعة.'],[2,'البقاء أولا','لكي يعمل الوقت لصالحك، يجب أن تبقى في اللعبة: لا ديون خطيرة، ولا مخاطرة تُخرجك تماما.'],[1,'الخلاصة','الصبر والاستمرار يتفوقان على الذكاء والسرعة.']],
+   kp:['الربح الجيد لمدة طويلة أفضل من الربح الكبير القصير','الوقت يضاعف النتائج','ابقَ في اللعبة: تجنّب ما يخرجك منها'],ex:'شخصان: الأول يدّخر مبلغا صغيرا من عمر 25، والثاني يبدأ بمبلغ أكبر من عمر 40. في التقاعد يملك الأول غالبا أكثر، بفضل الوقت.',
+   exo:['ابدأ ادخارا صغيرا ثابتا هذا الشهر','اكتب خطرا ماليا قد يخرجك من اللعبة وكيف تتجنبه','احسب كم يصبح مبلغ صغير بعد 20 سنة'],
+   q:[['ما سر الثروات الكبيرة حسب الدرس؟',['الذكاء','الاستمرار لوقت طويل','الحظ فقط'],1,'الوقت يضاعف.'],['لماذا يجب أن تبقى في اللعبة؟',['ليعمل الوقت لصالحك','لتربح بسرعة','لا يهم'],0,'الخروج يوقف المضاعفة.']],
+   c:[['ما أهم مهارة مع المال؟','الصبر والاستمرار.'],['ما معنى ابقَ في اللعبة؟','تجنّب ما قد يُخرجك تماما: ديون ومخاطر كبيرة.']]},
+  {title:'الثروة ما لا تراه',obj:'الفرق بين الغنى والمظهر',sum:'الثروة الحقيقية هي المال الذي لم تصرفه. السيارة الفاخرة تُظهر الإنفاق لا الغنى. والحرية في وقتك هي أعظم عائد للمال.',kw:['wealth','rich','freedom','control your time','الثروة','الحرية'],
+   s:[[1,'فكرة الدرس','حين ترى شخصا بسيارة فاخرة، فكل ما تعرفه أنه صرف مالا. لا تعرف إن كان غنيا.'],[1,'الثروة مخفية','الثروة هي المال الذي بقي ولم يُصرف: مدخرات واستثمارات لا يراها أحد.'],[2,'الادخار بلا سبب','لا تحتاج سببا محددا لتدّخر. المدخرات تحميك من المفاجآت وتعطيك خيارات.'],[1,'أعظم عائد','أثمن ما يعطيك المال ليس الأشياء، بل الحرية: أن تتحكم في وقتك وتقرر ماذا تفعل ومع من.'],[1,'الخلاصة','لا تشترِ مظهر الغنى، ابنِ الثروة الحقيقية: حرية لا يراها الناس.']],
+   kp:['الإنفاق الظاهر ليس دليلا على الغنى','الثروة هي ما لم تصرفه','الحرية في وقتك أعظم عائد للمال'],ex:'جاران: الأول يغيّر سيارته كل سنتين، والثاني يقود سيارة قديمة. حين فقد الاثنان عملهما، عاش الثاني سنة كاملة دون قلق.',
+   exo:['اكتب ماذا تعني لك الحرية المالية','حدد مصروفا للمظهر فقط يمكنك تقليله','ابدأ صندوق طوارئ ولو بمبلغ صغير'],
+   q:[['ماذا تخبرك السيارة الفاخرة؟',['أن صاحبها غني','أن صاحبها صرف مالا','لا شيء'],1,'الإنفاق ظاهر، والثروة مخفية.'],['ما أعظم عائد للمال حسب الدرس؟',['الأشياء الفاخرة','التحكم في وقتك','إعجاب الناس'],1,'الحرية هي الكنز.']],
+   c:[['ما الثروة الحقيقية؟','المال الذي لم تصرفه.'],['ما أعظم ما يعطيك المال؟','الحرية والتحكم في وقتك.']]}
+ ]});
+
+/* ملخّص بأسلوب مِداد لأفكار كتاب Atomic Habits (جيمس كلير). كلماتنا نحن، بلا أي نص من الكتاب.
+   slides: بطاقات قصيرة. lv: 1 = في كل المستويات (المبسّط)، 2 = المتوسط والمفصّل، 3 = المفصّل فقط. */
+const LIB_AH={id:'lib-atomic',month:'2026-12',kind:'idea',title:'العادات الذرّية',orig:'Atomic Habits',author:'جيمس كلير',type:'course',genre:'تطوير الذات',icon:'sprout',lang:'ar',
+ blurb:'كيف تبني عادات جيدة وتتخلص من السيئة بتغييرات صغيرة جدا، تتراكم حتى تصنع فرقا كبيرا.',
+ one:'لا تحتاج تغييرا كبيرا. تحتاج نظاما صغيرا تكرّره كل يوم.',
+ note:'ملخّص بأسلوب مِداد لأفكار الكتاب، مكتوب بكلماتنا. ليس نص الكتاب ولا ترجمته. إن أعجبتك الأفكار فالكتاب الكامل يستحق الشراء.',
+ sections:[
+  {summary:'التحسن الصغير اليومي يتراكم مثل الفائدة المركّبة، ونتائجه تتأخر ثم تظهر فجأة.',quote:'تحسّن صغير كل يوم يصنع فرقا كبيرا مع الوقت.',kw:['1%','one percent','compound','plateau','latent','1 بالمئة','التراكم','مركبة']},
+  {summary:'العادات الدائمة تبدأ من الهوية: من تريد أن تكون، لا ماذا تريد أن تحقق.',quote:'كل فعل صغير صوتٌ للشخص الذي تريد أن تكونه.',kw:['identity','identity-based','systems','goals','الهوية','الأنظمة','الأهداف']},
+  {summary:'كل عادة تمر بأربع مراحل: إشارة، رغبة، استجابة، مكافأة. ومنها تخرج القوانين الأربعة.',quote:'افهم الحلقة، تتحكم في العادة.',kw:['cue','craving','response','reward','habit loop','الإشارة','الرغبة','الاستجابة','المكافأة']},
+  {summary:'القانون الأول: اجعل إشارة العادة واضحة بنيّة محددة، وربطها بعادة قائمة، وتهيئة المكان.',quote:'حين تكون الإشارة أمام عينيك، يصبح الفعل أسهل.',kw:['make it obvious','implementation intention','habit stacking','environment','واضحة','تكديس','البيئة']},
+  {summary:'القانون الثاني: اجعل العادة جذابة بربطها بشيء تحبه وبالناس الذين يفعلونها.',quote:'نحن نقلّد من حولنا أكثر مما نظن.',kw:['make it attractive','temptation bundling','dopamine','tribe','جذابة','الدوبامين','الجماعة']},
+  {summary:'القانون الثالث: اجعل العادة سهلة، قلّل الخطوات، وابدأ بنسخة دقيقتين.',quote:'ابدأ صغيرا جدا حتى لا تجد عذرا.',kw:['make it easy','friction','two-minute rule','two minutes','سهلة','دقيقتين','الاحتكاك']},
+  {summary:'القانون الرابع: اجعل العادة مُرضية بمكافأة فورية، وتتبّعها، ولا تفوّتها مرتين متتاليتين.',quote:'ما يُكافَأ يتكرّر.',kw:['make it satisfying','habit tracker','never miss twice','immediate','مرضية','التتبع','مرتين']}
+ ],
+ list:[
+  {title:'سحر ⁦1%⁩',part:0,minutes:4,objective:'لماذا التغيير الصغير أقوى مما تظن'},
+  {title:'من تريد أن تكون؟',part:1,minutes:4,objective:'ابنِ عادتك على هويتك لا على هدفك'},
+  {title:'كيف تعمل أي عادة',part:2,minutes:4,objective:'الحلقة ذات المراحل الأربع'},
+  {title:'اجعلها واضحة',part:3,minutes:5,objective:'النية المحددة وربط العادات والمكان'},
+  {title:'اجعلها جذابة',part:4,minutes:4,objective:'اربطها بما تحب وبمن تحب'},
+  {title:'اجعلها سهلة',part:5,minutes:5,objective:'قاعدة الدقيقتين وتقليل الخطوات'},
+  {title:'اجعلها مُرضية',part:6,minutes:5,objective:'المكافأة الفورية وتتبّع العادة'}
+ ],
+ items:[
+  {slides:[
+    {lv:1,h:'فكرة الدرس',t:'لا تحتاج قفزة كبيرة لتتغيّر. تحسّن صغير جدا، تكرّره كل يوم، يكفي.'},
+    {lv:1,h:'الحساب البسيط',t:'لو تحسّنت قليلا كل يوم لمدة سنة، ستصل إلى مستوى أعلى بكثير مما بدأت منه. ولو تراجعت قليلا كل يوم، ستنزل تقريبا إلى الصفر.'},
+    {lv:2,t:'العادات تعمل مثل الفائدة المركّبة في المال: كل يوم يُبنى على اليوم الذي قبله. لذلك لا تحكم على عادتك بيوم واحد.'},
+    {lv:2,h:'لماذا نستسلم؟',t:'في البداية لا ترى أي نتيجة. تشعر أنك تعمل بلا فائدة. هذا طبيعي: النتائج مخزّنة، وتظهر متأخرة ثم دفعة واحدة.'},
+    {lv:3,t:'تخيّل مكعب ثلج في غرفة باردة. ترفع الحرارة درجة بعد درجة ولا يحدث شيء… ثم عند درجة معيّنة يبدأ بالذوبان. الدرجات السابقة لم تضِع، كانت تتراكم.'},
+    {lv:1,h:'الخلاصة',t:'ركّز على الاتجاه لا على النتيجة اليوم. هل عاداتك الحالية تأخذك إلى الأمام أم إلى الخلف؟'}
+   ],
+   content:'تحسن صغير يومي يتراكم مثل الفائدة المركبة. النتائج تتأخر ثم تظهر دفعة واحدة، فلا تحكم على عادتك بيوم واحد. ركّز على الاتجاه.',
+   key_points:['تحسّن صغير يومي يتراكم إلى فرق كبير','النتائج تتأخر، وهذا طبيعي','انظر إلى اتجاه عاداتك لا إلى نتيجة اليوم'],
+   example:'سعيد قرّر قراءة صفحتين فقط كل ليلة. بعد شهر لم يلاحظ شيئا، لكن بعد سنة كان قد أنهى أكثر من عشرة كتب.',
+   exercise:'اختر عادة صغيرة جدا وكرّرها اليوم.',
+   exercise_options:['اقرأ صفحتين قبل النوم','امشِ 5 دقائق بعد الغداء','اكتب 3 أشياء أنجزتها اليوم','رتّب مكتبك دقيقتين'],
+   quiz:[
+    {q:'لماذا لا نرى نتيجة العادة في الأيام الأولى؟',options:['لأن العادة خاطئة','لأن النتائج تتراكم وتظهر متأخرة','لأننا نحتاج عادة أكبر'],answer:1,why:'التحسن الصغير يتخزّن ويظهر لاحقا، مثل الثلج الذي يذوب فجأة.'},
+    {q:'ماذا يحدث إذا تراجعت قليلا كل يوم لمدة سنة؟',options:['لا شيء يذكر','تتراجع كثيرا مع الوقت','تبقى في نفس المكان'],answer:1,why:'التراجع الصغير يتراكم أيضا، تماما مثل التحسن.'},
+    {q:'على ماذا تركّز حسب هذا الدرس؟',options:['على نتيجة اليوم','على الاتجاه الذي تأخذك إليه عاداتك','على المقارنة بالآخرين'],answer:1,why:'الاتجاه أهم من النتيجة الآنية.'}
+   ],
+   cards:[{front:'لماذا التغيير الصغير قوي؟',back:'لأنه يتراكم يوما بعد يوم مثل الفائدة المركبة.'},{front:'ماذا تفعل حين لا ترى نتيجة؟',back:'تتذكر أن النتائج تتأخر، وتستمر في الاتجاه الصحيح.'}]},
+
+  {slides:[
+    {lv:1,h:'فكرة الدرس',t:'أغلب الناس يبدؤون بالسؤال: ماذا أريد أن أحقق؟ الأقوى أن تسأل: من أريد أن أكون؟'},
+    {lv:2,h:'الأهداف لا تكفي',t:'الفائز والخاسر في أي سباق لهما نفس الهدف: الفوز. الفرق ليس في الهدف، بل في النظام الذي يتبعه كل واحد يوميا.'},
+    {lv:3,t:'والهدف لحظة واحدة: بعد أن تصل إليه قد ترجع لعاداتك القديمة. أما النظام فيستمر بعد الهدف.'},
+    {lv:1,h:'العادة صوت',t:'كل مرة تفعل فيها العادة، كأنك تعطي صوتا للشخص الذي تريد أن تكونه. لا تحتاج كل الأصوات، تحتاج الأغلبية.'},
+    {lv:2,h:'غيّر الجملة',t:'بدل «أحاول أن أترك التدخين» قل «أنا لا أدخّن». وبدل «أريد أن أقرأ» قل «أنا قارئ». الجملة الثانية تغيّر قرارك في اللحظة.'},
+    {lv:1,h:'خطوتان',t:'1. قرّر من تريد أن تكون. 2. أثبت ذلك لنفسك بانتصارات صغيرة كل يوم.'}
+   ],
+   content:'ابنِ عاداتك على الهوية لا على الأهداف. الأنظمة اليومية تصنع الفرق. كل فعل صغير صوت للشخص الذي تريد أن تكونه.',
+   key_points:['اسأل من تريد أن تكون، لا ماذا تريد أن تحقق','النظام اليومي أهم من الهدف','كل فعل صغير دليل على هويتك الجديدة'],
+   example:'ليلى لم تقل «أريد أن أخسر 5 كيلو». قالت «أنا شخص يتحرك كل يوم»، فصارت تصعد الدرج بدل المصعد دون تفكير.',
+   exercise:'اكتب الهوية التي تريدها، ثم فعلا صغيرا يثبتها اليوم.',
+   exercise_options:['اكتب: «أنا شخص…» ثم فعلا واحدا يثبتها','غيّر جملة «أحاول» إلى «أنا» في عادة واحدة','اختر انتصارا صغيرا اليوم يناسب هويتك الجديدة'],
+   quiz:[
+    {q:'ما الفرق بين الفائز والخاسر حسب الدرس؟',options:['الهدف','النظام اليومي','الحظ'],answer:1,why:'لهما نفس الهدف، والفرق في النظام.'},
+    {q:'أي جملة تبني الهوية؟',options:['أحاول أن أقرأ أكثر','أنا قارئ','سأقرأ يوما ما'],answer:1,why:'الجملة التي تصف من أنت تغيّر قرارك في اللحظة.'},
+    {q:'كيف تثبت هويتك الجديدة؟',options:['بقرار كبير مرة واحدة','بانتصارات صغيرة متكررة','بانتظار الحماس'],answer:1,why:'كل فعل صغير صوت لهويتك.'}
+   ],
+   cards:[{front:'بماذا تبدأ العادة الدائمة؟',back:'بالهوية: من تريد أن تكون.'},{front:'لماذا النظام أهم من الهدف؟',back:'لأن الكل له نفس الهدف، والنظام هو ما يصنع الفرق ويستمر بعد الهدف.'}]},
+
+  {slides:[
+    {lv:1,h:'فكرة الدرس',t:'كل عادة، جيدة أو سيئة، تمر بنفس الحلقة ذات المراحل الأربع.'},
+    {lv:1,h:'1. الإشارة',t:'شيء يلفت انتباهك: إشعار في الهاتف، رائحة، وقت معيّن، أو شعور بالملل.'},
+    {lv:1,h:'2. الرغبة',t:'أنت لا تريد الهاتف نفسه، تريد الإحساس الذي يعطيك: التسلية، الراحة، الشعور بأنك لست وحدك.'},
+    {lv:1,h:'3. الاستجابة',t:'الفعل نفسه: تفتح التطبيق، تأكل الحلوى، تبدأ القراءة.'},
+    {lv:1,h:'4. المكافأة',t:'الإحساس الذي حصلت عليه. دماغك يسجّله ويقول: «لنكرّر هذا في المرة القادمة».'},
+    {lv:2,h:'القوانين الأربعة',t:'لكل مرحلة قانون: اجعلها واضحة، جذابة، سهلة، مُرضية. ولترك عادة سيئة اعكس القوانين: مخفية، منفّرة، صعبة، غير مُرضية.'},
+    {lv:3,t:'هذه الحلقة تعمل غالبا دون أن تنتبه. مجرد ملاحظتها، وتسمية كل مرحلة بصوت داخلي، يعطيك فرصة للتحكم فيها.'}
+   ],
+   content:'كل عادة تمر بأربع مراحل: إشارة، رغبة، استجابة، مكافأة. لكل مرحلة قانون: واضحة، جذابة، سهلة، مرضية. ولترك عادة سيئة اعكسها.',
+   key_points:['الإشارة ← الرغبة ← الاستجابة ← المكافأة','القوانين الأربعة: واضحة، جذابة، سهلة، مُرضية','لترك عادة سيئة: اعكس القوانين'],
+   example:'عند الملل (إشارة) تريد التسلية (رغبة)، فتفتح الهاتف (استجابة)، وتضحك قليلا (مكافأة). وهكذا تتكرر الحلقة كل يوم.',
+   exercise:'راقب عادة واحدة اليوم وسمِّ مراحلها الأربع.',
+   exercise_options:['اكتب مراحل عادة فتح الهاتف عندك','اكتب مراحل عادة جيدة تحبها','لاحظ إشارة واحدة تدفعك لعادة سيئة'],
+   quiz:[
+    {q:'ما ترتيب الحلقة الصحيح؟',options:['رغبة، إشارة، مكافأة، استجابة','إشارة، رغبة، استجابة، مكافأة','استجابة، إشارة، رغبة، مكافأة'],answer:1,why:'الإشارة تولّد الرغبة، ثم الفعل، ثم المكافأة.'},
+    {q:'ماذا تريد فعلا حين تفتح الهاتف؟',options:['الجهاز نفسه','الإحساس الذي يعطيك','لا شيء'],answer:1,why:'الرغبة في الإحساس لا في الشيء.'},
+    {q:'كيف تترك عادة سيئة؟',options:['بقوة الإرادة فقط','بعكس القوانين الأربعة','بتجاهلها'],answer:1,why:'اجعلها مخفية، منفّرة، صعبة، وغير مُرضية.'}
+   ],
+   cards:[{front:'ما مراحل العادة الأربع؟',back:'إشارة، رغبة، استجابة، مكافأة.'},{front:'ما القوانين الأربعة؟',back:'اجعلها واضحة، جذابة، سهلة، مُرضية.'}]},
+
+  {slides:[
+    {lv:1,h:'فكرة الدرس',t:'كثير من العادات لا تحدث لأننا ننسى، أو لأننا لم نقرر متى وأين بالضبط.'},
+    {lv:1,h:'النية المحددة',t:'لا تقل «سأقرأ أكثر». قل: «سأقرأ 10 دقائق، الساعة 9 ليلا، في سريري».'},
+    {lv:1,h:'اربطها بعادة قائمة',t:'اختر شيئا تفعله كل يوم دون تفكير، وألصق به العادة الجديدة: «بعد أن أشرب قهوة الصباح، أكتب هدف اليوم».'},
+    {lv:2,h:'المكان يقرّر عنك',t:'نحن نختار غالبا ما هو أمام أعيننا. ضع الكتاب على الوسادة، والفاكهة على الطاولة، وقنينة الماء بجانب الحاسوب.'},
+    {lv:3,t:'مكان واحد لعادة واحدة يساعد كثيرا: كرسي للقراءة فقط، طاولة للعمل فقط. الدماغ يربط المكان بالفعل.'},
+    {lv:2,h:'والعكس للعادات السيئة',t:'أخفِ الإشارة: أبعِد الهاتف عن السرير، ولا تُبقِ الحلوى في المطبخ. ما لا تراه، تفكر فيه أقل.'}
+   ],
+   content:'اجعل العادة واضحة: حدّد متى وأين، اربطها بعادة قائمة، ورتّب المكان ليذكّرك بها. وأخفِ إشارات العادات السيئة.',
+   key_points:['حدّد الوقت والمكان: «سأفعل كذا، الساعة كذا، في مكان كذا»','اربط العادة الجديدة بعادة قائمة','اجعل إشارة العادة الجيدة أمامك، وأخفِ إشارة السيئة'],
+   example:'مريم وضعت سجادة الرياضة مفروشة بجانب السرير. صباحا لم تحتج أن تتذكر، السجادة ذكّرتها.',
+   exercise:'اكتب نيّة محددة واحدة، أو رتّب مكانا واحدا اليوم.',
+   exercise_options:['اكتب: «بعد أن [عادة قائمة] سأ[عادة جديدة]»','ضع شيئا يذكّرك بعادة جيدة أمام عينيك','أبعِد الهاتف عن السرير الليلة','حدّد وقتا ومكانا لعادة تريدها'],
+   quiz:[
+    {q:'أي نية أوضح؟',options:['سأتمرن أكثر','سأمشي 10 دقائق بعد العشاء أمام البيت','سأحاول أن أتحرك'],answer:1,why:'الوقت والمكان المحددان يجعلان العادة واضحة.'},
+    {q:'ما معنى ربط العادات؟',options:['فعل عادتين في نفس الوقت','إلصاق عادة جديدة بعادة تفعلها يوميا','ترك عادة لأجل أخرى'],answer:1,why:'العادة القائمة تصبح إشارة للجديدة.'},
+    {q:'كيف تساعد البيئة على ترك عادة سيئة؟',options:['بإخفاء إشارتها','بوضعها أمامك','لا علاقة للبيئة'],answer:0,why:'ما لا تراه تفكر فيه أقل.'}
+   ],
+   cards:[{front:'صيغة النية المحددة؟',back:'سأفعل [العادة] في [الوقت] في [المكان].'},{front:'صيغة ربط العادات؟',back:'بعد أن [عادة قائمة]، سأ[عادة جديدة].'}]},
+
+  {slides:[
+    {lv:1,h:'فكرة الدرس',t:'كلما كانت العادة أكثر جاذبية، زادت فرصة أن تفعلها. الدماغ يتحرك نحو ما يتوقع أن يفرحه.'},
+    {lv:1,h:'اربطها بما تحب',t:'اجمع شيئا تحتاجه مع شيء تحبه: «أسمع البودكاست المفضل فقط وأنا أمشي».'},
+    {lv:2,h:'الصيغة الكاملة',t:'بعد [عادة قائمة] أفعل [ما أحتاجه]، وبعد [ما أحتاجه] أحصل على [ما أحبه].'},
+    {lv:1,h:'الناس من حولك',t:'نحن نقلّد من حولنا: العائلة، الأصدقاء، والمجموعة التي نحب أن ننتمي إليها. ادخل وسطا تكون فيه عادتك الجديدة شيئا عاديا.'},
+    {lv:3,t:'إن كنت تريد القراءة، ابحث عن نادي قراءة أو مجموعة تشارك فيها ما قرأت. حين يفعل الكل الشيء، يصبح سهلا عليك.'},
+    {lv:2,h:'غيّر نظرتك',t:'بدل «يجب أن أذهب للرياضة» قل «أستطيع أن أقوّي جسدي اليوم». نفس الفعل، لكن بإحساس فرصة لا عبء.'}
+   ],
+   content:'اجعل العادة جذابة: اربطها بشيء تحبه، ادخل وسطا يفعلها، وغيّر نظرتك من «يجب» إلى «أستطيع».',
+   key_points:['اربط ما تحتاجه بما تحبه','الوسط الذي تعيش فيه يصنع عاداتك','قل «أستطيع» بدل «يجب»'],
+   example:'يوسف لا يشرب قهوته المفضلة إلا بعد أن يراجع دروسه 15 دقيقة. صارت المراجعة مرتبطة بشيء ينتظره.',
+   exercise:'اجعل عادة واحدة أكثر جاذبية اليوم.',
+   exercise_options:['اربط عادة ثقيلة بشيء تحبه','ابحث عن شخص أو مجموعة تشاركك العادة','أعد صياغة «يجب» إلى «أستطيع» في عادة واحدة'],
+   quiz:[
+    {q:'ما فكرة الربط بالمحبوب؟',options:['تفعل ما تحب فقط','تجمع ما تحتاجه مع ما تحبه','تكافئ نفسك بعد شهر'],answer:1,why:'الشيء المحبوب يجعل العادة الثقيلة جذابة.'},
+    {q:'لماذا الوسط مهم؟',options:['لأننا نقلّد من حولنا','لأنه يراقبنا','ليس مهما'],answer:0,why:'نتبنّى عادات المجموعة التي ننتمي إليها.'},
+    {q:'أي جملة تجعل العادة أجذب؟',options:['يجب أن أقرأ','أستطيع أن أتعلم شيئا جديدا اليوم','لا مفر من القراءة'],answer:1,why:'الفرصة أجذب من العبء.'}
+   ],
+   cards:[{front:'ما الربط بالمحبوب؟',back:'تسمح لنفسك بشيء تحبه فقط أثناء أو بعد عادة تحتاجها.'},{front:'كيف يساعدك الوسط؟',back:'حين تكون العادة شيئا عاديا عند من حولك، تفعلها بسهولة.'}]},
+
+  {slides:[
+    {lv:1,h:'فكرة الدرس',t:'لا تحتاج حماسا أكبر. تحتاج أن تجعل العادة سهلة لدرجة أنك لا تجد عذرا.'},
+    {lv:1,h:'قاعدة الدقيقتين',t:'اختصر أي عادة جديدة في نسخة تأخذ دقيقتين فقط: «أقرأ كتابا» تصبح «أقرأ صفحة». «أتمرن» تصبح «ألبس حذاء الرياضة».'},
+    {lv:2,h:'لماذا تنجح؟',t:'الهدف في البداية ليس النتيجة، بل أن تحضر كل يوم. عادة لا تبدأ لا يمكن تحسينها. ابدأ صغيرا، ثم كبّرها.'},
+    {lv:1,h:'قلّل الخطوات',t:'كل خطوة زائدة بينك وبين العادة تنقص احتمال أن تفعلها. جهّز ملابس الرياضة من الليل، وافتح الكتاب على الصفحة.'},
+    {lv:3,t:'وزِد الخطوات أمام العادة السيئة: احذف التطبيق من الشاشة الرئيسية، أو سجّل الخروج بعد كل استعمال. كل خطوة إضافية فرصة للتراجع.'},
+    {lv:2,h:'الكثرة قبل الكمال',t:'التكرار يبني العادة أكثر من التخطيط الطويل. عشر محاولات ناقصة أفضل من خطة كاملة لم تبدأ.'}
+   ],
+   content:'اجعل العادة سهلة: ابدأ بنسخة دقيقتين، قلّل الخطوات أمام العادة الجيدة وزِدها أمام السيئة، وكرّر قبل أن تبحث عن الكمال.',
+   key_points:['ابدأ بنسخة دقيقتين من العادة','قلّل الخطوات أمام الجيدة وزِدها أمام السيئة','التكرار أهم من الخطة الكاملة'],
+   example:'كريم أراد أن يكتب يوميا. بدأ بجملة واحدة فقط كل صباح. بعد أسبوعين صارت الجملة فقرة، ثم صفحة.',
+   exercise:'طبّق قاعدة الدقيقتين على عادة واحدة اليوم.',
+   exercise_options:['اقرأ صفحة واحدة فقط','جهّز ما تحتاجه لعادة الغد من الليلة','احذف تطبيقا مشتّتا من الشاشة الرئيسية','افعل عادة واحدة لمدة دقيقتين فقط'],
+   quiz:[
+    {q:'ما قاعدة الدقيقتين؟',options:['تمرن دقيقتين فقط طوال حياتك','ابدأ بنسخة من العادة تأخذ دقيقتين','انتظر دقيقتين قبل أي عادة'],answer:1,why:'النسخة الصغيرة تجعل البداية سهلة، ثم تكبر.'},
+    {q:'كيف تصعّب عادة سيئة؟',options:['بإضافة خطوات أمامها','بالتفكير فيها كثيرا','بتجاهلها'],answer:0,why:'كل خطوة إضافية تقلل احتمال فعلها.'},
+    {q:'ما الأهم في البداية؟',options:['النتيجة الكبيرة','الحضور كل يوم','الخطة الكاملة'],answer:1,why:'عادة لا تبدأ لا يمكن تحسينها.'}
+   ],
+   cards:[{front:'ما قاعدة الدقيقتين؟',back:'اختصر أي عادة جديدة في نسخة تأخذ دقيقتين، ثم كبّرها.'},{front:'كيف تجعل العادة الجيدة سهلة؟',back:'قلّل الخطوات بينك وبينها وجهّز ما تحتاجه مسبقا.'}]},
+
+  {slides:[
+    {lv:1,h:'فكرة الدرس',t:'نكرّر ما يعطينا إحساسا جيدا فورا. المشكلة: كثير من العادات الجيدة تعطي نتيجتها بعد وقت طويل.'},
+    {lv:1,h:'مكافأة فورية',t:'أعطِ نفسك مكافأة صغيرة مباشرة بعد العادة الجيدة: علامة على ورقة، أو مبلغ صغير في حصّالة لشيء تحبه.'},
+    {lv:1,h:'تتبّع العادة',t:'ضع علامة كل يوم تفعل فيه العادة. رؤية السلسلة تكبر تعطيك متعة، وتذكّرك ألا تقطعها.'},
+    {lv:2,h:'لا تفوّتها مرتين',t:'كلنا نفوّت يوما. المهم ألا يصبح يومين. يوم واحد صدفة، يومان بداية عادة جديدة سيئة.'},
+    {lv:3,t:'وللعادة السيئة اجعلها مؤلمة فورا: اتفق مع صديق أن تدفع له مبلغا صغيرا كل مرة تفعلها. حين يكون للفعل ثمن فوري، تفكر مرتين.'},
+    {lv:1,h:'الخلاصة الكاملة',t:'واضحة، جذابة، سهلة، مُرضية. أربعة أسئلة تسألها لأي عادة. وتذكّر: التغيير الصغير، مع الوقت، يصبح كبيرا.'}
+   ],
+   content:'اجعل العادة مرضية: مكافأة فورية، تتبّع يومي، ولا تفوّتها مرتين. واجعل للعادة السيئة ثمنا فوريا.',
+   key_points:['أضف مكافأة فورية صغيرة بعد العادة','تتبّع العادة ولا تقطع السلسلة','لا تفوّتها مرتين متتاليتين'],
+   example:'سلمى تضع علامة خضراء في رزنامة على باب الثلاجة كل يوم تمشي فيه. بعد 20 علامة لم تعد تريد قطع السلسلة.',
+   exercise:'أضف مكافأة أو أداة تتبّع لعادة واحدة اليوم.',
+   exercise_options:['ارسم جدولا صغيرا وضع أول علامة اليوم','اختر مكافأة فورية صغيرة بعد عادتك','اتفق مع صديق على «ثمن» عادة سيئة','إن فوّتّ عادة أمس، افعلها اليوم ولو دقيقتين'],
+   quiz:[
+    {q:'لماذا يصعب الاستمرار في العادات الجيدة؟',options:['لأن نتيجتها متأخرة','لأنها سيئة','لأنها طويلة'],answer:0,why:'الدماغ يحب المكافأة الفورية.'},
+    {q:'ما قاعدة «لا تفوّتها مرتين»؟',options:['لا تفوّت أي يوم أبدا','يوم واحد مقبول، يومان لا','فوّت يومين ثم ارجع'],answer:1,why:'يومان متتاليان بداية عادة جديدة.'},
+    {q:'ما الأسئلة الأربعة لأي عادة؟',options:['متى، أين، كيف، لماذا','واضحة، جذابة، سهلة، مُرضية','كبيرة، صعبة، طويلة، مكلفة'],answer:1,why:'هي القوانين الأربعة.'}
+   ],
+   cards:[{front:'كيف تجعل العادة مُرضية؟',back:'مكافأة فورية صغيرة، وتتبّع يومي ترى فيه السلسلة.'},{front:'ماذا تفعل إذا فوّتّ يوما؟',back:'ارجع في اليوم التالي، ولو بنسخة دقيقتين. لا تفوّتها مرتين.'}]}
+ ]};
+
+
+/* ---------- ready library ---------- */
+/* قصص مشهورة بأسلوب مِداد: نحكيها بكلماتنا مشهدا مشهدا، بلا نص الكتاب. */
+const NOTE_S='قصة محكية بأسلوب مِداد، بكلماتنا. ليست نص الرواية ولا ترجمتها. إن أعجبتك، فالرواية الكاملة تستحق القراءة.';
+const LIB_ALCH={id:'lib-alchemist',month:'2026-12',kind:'idea',lang:'ar',type:'story',title:'الخيميائي',orig:'The Alchemist',author:'باولو كويلو',genre:'روايات',icon:'compass',cc:['#E0A458','#8A4B1C'],note:NOTE_S,
+ blurb:'راعي غنم شاب يحلم مرتين نفس الحلم: كنز ينتظره عند أهرامات مصر. فيترك كل شيء ويسافر ليعرف هل الحلم حقيقة.',
+ one:'رحلة راعٍ يتبع حلمه من إسبانيا إلى الصحراء.',
+ chars:[{name:'سانتياغو',role:'الراعي',desc:'شاب أندلسي ترك الدراسة ليرعى الغنم ويرى العالم.',first_scene:0},{name:'الملك العجوز',role:'رجل غامض',desc:'شيخ يظهر فجأة ويعرف عن سانتياغو أشياء لم يخبر بها أحدا.',first_scene:1},{name:'تاجر البلّور',role:'صاحب دكان',desc:'رجل طيب في طنجة، يخاف أن يحقق حلمه حتى لا يفقده.',first_scene:2},{name:'فاطمة',role:'فتاة الواحة',desc:'فتاة من الصحراء تفهم معنى الانتظار.',first_scene:3},{name:'الخيميائي',role:'الحكيم',desc:'رجل يعرف لغة الصحراء ويعلّم بالأفعال لا بالكلام.',first_scene:3}],
+ sections:[{summary:'سانتياغو يرعى غنمه ويحلم بكنز عند الأهرامات.'},{summary:'لقاء الملك العجوز وفكرة «الأسطورة الشخصية».'},{summary:'طنجة: يُسرق ماله فيعمل عند تاجر البلّور.'},{summary:'القافلة والواحة: فاطمة والخيميائي.'},{summary:'الطريق الأخير إلى الأهرامات.'}],
+ list:[{title:'الحلم الذي تكرّر',part:0,minutes:4},{title:'ملك في ساحة صغيرة',part:1,minutes:4},{title:'طنجة ودكان البلّور',part:2,minutes:5},{title:'واحة في قلب الصحراء',part:3,minutes:5},{title:'عند الأهرامات',part:4,minutes:5}],
+ items:[
+  {text:'كان سانتياغو راعيا شابا في الأندلس. ترك المدرسة التي أرادها له أبوه، لأنه كان يريد شيئا واحدا: أن يرى العالم. فاشترى قطيعا صغيرا، وصار يتنقل به من قرية إلى قرية.\nفي ليلة، نام تحت شجرة جمّيز كبيرة نبتت داخل كنيسة قديمة مهجورة. ورأى حلما غريبا: طفل يمسك يده ويأخذه إلى أهرامات مصر، ويقول له: «هنا ستجد كنزا». ثم يستيقظ قبل أن يعرف المكان بالضبط.\nكان قد رأى الحلم نفسه من قبل. مرتين.\nذهب إلى عجوز تفسّر الأحلام، فقالت له بجدية: الحلم واضح، اذهب إلى الأهرامات. وطلبت عُشر الكنز أجرا. ضحك سانتياغو في نفسه وخرج، وهو يظن أن الأمر انتهى هنا.',hook:'لكن رجلا غريبا كان ينتظره في الساحة، ويعرف اسمه…',new_characters:[{name:'سانتياغو',desc:'راعٍ شاب يحب السفر ويقرأ الكتب'}]},
+  {text:'جلس سانتياغو في ساحة المدينة يقرأ كتابا. اقترب منه شيخ بثياب غريبة، وبدأ يكلمه كأنه يعرفه منذ زمن. ذكر له أشياء عن حياته لم يخبر بها أحدا.\nقال الشيخ إنه ملك، وإن لكل إنسان «أسطورة شخصية»: الشيء الذي يتمناه بصدق منذ صغره. وقال جملة بقيت مع سانتياغو طوال الرحلة: حين تريد شيئا بصدق، يساعدك الكون كله لتحققه.\nثم طلب عُشر الغنم مقابل أن يدله على الطريق. وأعطاه حجرين صغيرين، أبيض وأسود، وقال: حين لا تعرف ماذا تقرر، اسألهما بنعم أو لا. ولكن حاول أن تقرر وحدك.\nفي تلك الليلة، باع سانتياغو غنمه، وركب البحر إلى طنجة.',hook:'وفي أول يوم له في إفريقيا، خسر كل ما يملك…',new_characters:[{name:'الملك العجوز',desc:'يتكلم عن «الأسطورة الشخصية» وعن العلامات'}]},
+  {text:'في طنجة، لم يفهم سانتياغو اللغة. صادق شابا يتكلم الإسبانية وعده أن يأخذه إلى الأهرامات، وأعطاه كل ماله ليشتري جملين. وفي زحام السوق، اختفى الشاب، ومعه المال.\nجلس سانتياغو وحيدا وبكى. كان قبل يوم راعيا عنده قطيع، والآن غريب بلا شيء. ثم تذكر كلام الملك: الخيار بين أن يرى نفسه ضحية لص، أو مغامرا يبحث عن كنز.\nدخل دكان تاجر بلّور على ربوة، فاشتغل عنده. نظّف الأواني، واقترح أفكارا جديدة: عرض البلّور في الخارج، ثم بيع الشاي في كؤوس جميلة للصاعدين المتعبين. فكثر الزبائن.\nبعد سنة، صار عنده مال يكفي ليعود ويشتري ضعف غنمه. لكن التاجر قال له شيئا غريبا: أنا أحلم بالحج منذ سنين، ولن أذهب، لأني أخاف أن أفقد الحلم إن حققته.',hook:'فهل يعود سانتياغو إلى غنمه، أم يكمل نحو الصحراء؟',new_characters:[{name:'تاجر البلّور',desc:'يعيش مع حلمه ولا يجرؤ على تحقيقه'}]},
+  {text:'اختار سانتياغو أن يكمل. انضم إلى قافلة تعبر الصحراء، وفيها رجل إنجليزي يبحث عن خيميائي يعرف سرّ تحويل المعادن إلى ذهب. الإنجليزي يقرأ الكتب طوال الطريق، وسانتياغو يراقب الصحراء والجمال والنجوم، ويتعلم منها.\nوصلوا إلى واحة كبيرة، وتوقفت القافلة بسبب حروب القبائل. هناك، عند البئر، رأى سانتياغو فتاة اسمها فاطمة، فعرف من أول نظرة أنها المرأة التي يحبها.\nفكر أن يبقى معها وينسى الكنز. لكن فاطمة قالت له: أنا امرأة من الصحراء، أعرف أن الرجال يرحلون. اذهب وراء حلمك، وسأنتظرك.\nوفي الواحة رأى علامة في طيران صقرين: جيش سيهاجم الواحة. أخبر الشيوخ، فاستعدوا، ونجت الواحة. وبعدها جاءه فارس بثياب سوداء: الخيميائي نفسه.',hook:'قال له الخيميائي: سأرافقك عبر الصحراء. لكن الطريق لن يكون سهلا…',new_characters:[{name:'فاطمة',desc:'فتاة الواحة'},{name:'الخيميائي',desc:'حكيم يعلّم بالأفعال'}]},
+  {text:'عبر سانتياغو والخيميائي الصحراء أياما. لم يعطه الخيميائي دروسا طويلة، بل قال له: أنصت إلى قلبك، فهو يعرف كل شيء.\nقبض عليهما محاربون في منطقة حرب، فقال الخيميائي إن سانتياغو يستطيع أن يتحول إلى ريح. ولم يكن سانتياغو يعرف كيف! لكنه أمضى ثلاثة أيام يكلم الصحراء والريح والشمس، حتى هبّت عاصفة كبيرة، ونجيا.\nافترقا قرب الأهرامات. حفر سانتياغو في المكان الذي بكى فيه فرحا، فلم يجد شيئا. وجاء رجال وضربوه وأخذوا ماله. وقال له قائدهم ساخرا: أنا أيضا حلمت مرتين بكنز تحت شجرة جمّيز في كنيسة مهجورة في إسبانيا، ولم أكن غبيا لأسافر من أجل حلم.\nابتسم سانتياغو. فقد عرف أخيرا أين الكنز.\nالفكرة التي تبقى: الرحلة نفسها هي التي صنعته، والكنز كان قريبا منه منذ البداية.',hook:'',new_characters:[]}
+ ]};
+const LIB_SEA={id:'lib-oldsea',month:'2026-12',kind:'idea',lang:'ar',type:'story',title:'الشيخ والبحر',orig:'The Old Man and the Sea',author:'إرنست همنغواي',genre:'روايات',icon:'wave',cc:['#3E8FB0','#123A57'],note:NOTE_S,
+ blurb:'صياد عجوز لم يصطد شيئا منذ 84 يوما، يخرج وحده إلى البحر العميق، فتعلق بخيطه أكبر سمكة رآها في حياته.',
+ one:'معركة رجل عجوز مع سمكة عملاقة، ومع نفسه.',
+ chars:[{name:'سانتياغو',role:'الصياد العجوز',desc:'صياد كوبي فقير، عيناه بلون البحر ولا تعرفان الهزيمة.',first_scene:0},{name:'مانولين',role:'الصبي',desc:'صبي تعلّم الصيد من العجوز ويحبه كأبيه.',first_scene:0},{name:'السمكة',role:'الخصم',desc:'سمكة مارلين عملاقة، قوية وهادئة.',first_scene:1}],
+ sections:[{summary:'84 يوما بلا صيد، والصبي الوفي.'},{summary:'الخروج بعيدا وتعلق السمكة الكبيرة.'},{summary:'أيام الصراع مع السمكة.'},{summary:'أسماك القرش.'},{summary:'العودة إلى الشاطئ.'}],
+ list:[{title:'84 يوما بلا سمكة',part:0,minutes:4},{title:'أبعد من كل الصيادين',part:1,minutes:4},{title:'يدان متعبتان وقلب لا يستسلم',part:2,minutes:5},{title:'رائحة الدم في الماء',part:3,minutes:4},{title:'ما بقي من الحلم',part:4,minutes:4}],
+ items:[
+  {text:'في قرية صغيرة على شاطئ كوبا، كان يعيش صياد عجوز اسمه سانتياغو. مرّ عليه 84 يوما ولم يصطد سمكة واحدة. صار الناس يقولون إنه منحوس، وأمر أهل الصبي مانولين ابنهم أن يصطاد مع قارب آخر.\nلكن مانولين لم يترك العجوز. كان يساعده في حمل الحبال، ويأتيه بالطعام، ويجلس معه يتحدثان عن البيسبول وعن الأيام الجميلة.\nكل شيء في العجوز كان قديما ومتعبا، إلا عينيه. كانتا بلون البحر، مرحتين، لا تعرفان الهزيمة.\nقال سانتياغو للصبي: غدا سأذهب بعيدا. أبعد من الجميع.',hook:'وفي الصباح، دفع قاربه الصغير في الظلام نحو البحر العميق…',new_characters:[{name:'سانتياغو',desc:'صياد عجوز لا يستسلم'},{name:'مانولين',desc:'الصبي الوفي'}]},
+  {text:'خرج العجوز قبل الفجر، وابتعد حتى لم يعد يرى الشاطئ. أنزل خيوطه في الماء العميق، وانتظر وهو يكلم نفسه والطيور والبحر، لأنه لم يكن معه أحد.\nقرب الظهر، شعر بشدّ خفيف في أحد الخيوط. ثم شدّ أقوى. كانت سمكة كبيرة جدا. لكنها لم تقفز ولم تهرب إلى الأعماق. بدأت تسحب القارب كله، ببطء وقوة، نحو البحر المفتوح.\nأمسك العجوز الحبل على ظهره، وترك السمكة تسحبه. قال في نفسه: ليت الصبي كان هنا.\nغابت الشمس، والسمكة ما زالت تسحب، والعجوز ما زال يمسك.',hook:'كم يستطيع رجل عجوز أن يصمد أمام سمكة أقوى منه؟',new_characters:[{name:'السمكة',desc:'مارلين عملاقة تسحب القارب'}]},
+  {text:'مرّ الليل، ثم يوم آخر. انقبضت يد العجوز اليسرى من التعب، فأكل سمكا نيئا ليحافظ على قوته، وكلم يده كأنها صديق يرجوه ألا يخذله.\nحين قفزت السمكة أخيرا فوق الماء، رآها: أطول من قاربه، فضية لامعة. شعر باحترام كبير لها. قال: أنتِ تقتلينني يا أختي، ولا أرى في حياتي شيئا أجمل ولا أنبل منك.\nفي اليوم الثالث، بدأت السمكة تدور حول القارب. وكل دورة تقترب أكثر. جمع العجوز آخر ما بقي فيه من قوة، وانتصر عليها. ربطها إلى جانب القارب، لأنها كانت أكبر من أن تدخله.\nكان منهكا، لكنه سعيد. الآن يعود إلى القرية بأكبر سمكة رآها أحد.',hook:'لكن الطريق إلى الشاطئ كان طويلا… والبحر لم ينته بعد.',new_characters:[]},
+  {text:'بعد ساعة، جاء أول قرش. شمّ الدم في الماء، وهاجم السمكة وأخذ منها قطعة كبيرة. قاتله العجوز بحربته وقتله، لكنه خسر الحربة.\nقال: الإنسان قد يُدمَّر، لكنه لا يُهزم.\nثم جاءت قروش أخرى. ربط سكينه في مجداف وقاتل بها، حتى انكسرت. ثم قاتل بالهراوة. ثم بقطعة من دفة القارب. كان يعرف أنه لا يستطيع حماية السمكة كلها، لكنه لم يتوقف.\nمع الليل، صارت القروش تأتي جماعات. وفي النهاية، لم يبق من السمكة الجميلة إلا هيكلها العظمي الطويل.',hook:'فهل كانت الرحلة كلها بلا فائدة؟',new_characters:[]},
+  {text:'وصل العجوز إلى الشاطئ في الظلام. حمل الصاري على كتفه وصعد إلى كوخه، يسقط ويقوم، ونام على بطنه من التعب.\nفي الصباح، تجمع الصيادون حول القارب. قاسوا هيكل السمكة، فكان أطول من أي سمكة رأوها في حياتهم. فهموا أن العجوز لم يكن منحوسا.\nجاء مانولين إلى الكوخ، فرأى يدي العجوز الجريحتين، وبكى. ثم جلس بجانبه وقال: من الآن سأصطاد معك. ما زال عندي الكثير لأتعلمه منك.\nونام العجوز، وحلم بالأسود على شاطئ إفريقيا، كما كان يحلم وهو شاب.\nالفكرة التي تبقى: قيمة الإنسان ليست فيما يعود به، بل في الطريقة التي يقاتل بها.',hook:'',new_characters:[]}
+ ]};
+const LIBART_S={'lib-alchemist':'<path d="M10 78 Q50 64 90 78" stroke="#FBF3E0" stroke-width="1.4" fill="none" opacity=".55"/><path d="M28 78 L50 40 L72 78Z" fill="none" stroke="#FBF3E0" stroke-width="1.8"/><path d="M50 40 L60 78" stroke="#FBF3E0" stroke-width="1" opacity=".5"/><circle cx="74" cy="26" r="7" fill="#E9B949"/><path d="M20 30l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z" fill="#FBF3E0" opacity=".8"/>','lib-oldsea':'<circle cx="70" cy="28" r="9" fill="#E9B949"/><path d="M8 62 Q20 56 32 62 T56 62 T80 62 T104 62" stroke="#FBF3E0" stroke-width="1.6" fill="none" opacity=".8"/><path d="M8 72 Q20 66 32 72 T56 72 T80 72 T104 72" stroke="#FBF3E0" stroke-width="1.2" fill="none" opacity=".5"/><path d="M30 58 L56 58 L52 64 L34 64Z" fill="#FBF3E0"/><path d="M43 58 V40 L54 56Z" fill="#FBF3E0" opacity=".85"/>'};
+
+Object.assign(LIBART,LIBART_S);
+const LIBS=[LIB_AH,LIB_ALCH,LIB_RICH,LIB_SEA,LIB_DEEP,LIB_PSY];
+[[LIB_ALCH,{1:['لقاء الملك','شيخ غريب يعرف أسرار سانتياغو، ويكشف له فكرة «الأسطورة الشخصية». من هنا تبدأ الرحلة الحقيقية.'],2:['سُرق كل شيء','في أول يوم بإفريقيا، يختفي المرشد ومعه كل المال. سانتياغو يختار: ضحية أم مغامر؟'],3:['فاطمة عند البئر','في الواحة يلتقي سانتياغو بالحب، فيصير أمام سؤال صعب: يبقى أم يكمل الحلم؟']}],
+ [LIB_SEA,{1:['السمكة تعلق','بعد 84 يوما، تعلق بالخيط سمكة ضخمة تسحب القارب كله إلى البحر المفتوح.'],3:['هجوم القروش','الدم في الماء يجلب القروش، والعجوز يقاتلها بكل ما بقي معه.']}]].forEach(([L,m])=>Object.entries(m).forEach(([k,v])=>{if(L.items[k])L.items[k].event={title:v[0],text:v[1]}}));
+const isStoryL=L=>L.type==='story';
+const PAID=()=>['full_m','full_y'].includes(curPlan());
+const libLocked=b=>!!(b&&b.lib&&!b.unlocked&&!PAID());
+const LIB_NEW=LIBS.reduce((m,x)=>x.month>m?x.month:m,'');
+const inMine=id=>S.books.some(b=>b.id===id);
+const libOf=b=>b&&b.lib?LIBS.find(x=>x.id===b.id):null;
+const isIdea=b=>!!(b&&b.lib&&b.kind==='idea');
+const MINE={};
+function mineOf(b){if(MINE[b.id])return MINE[b.id];try{const t=localStorage.getItem('midad.mine.'+b.id);if(t)return MINE[b.id]=JSON.parse(t)}catch(e){}return null}
+const hasSrc=b=>!isIdea(b)||!!b.link||!!(b.mine&&mineOf(b));
+function libItem(it,d){const mx=d==='simple'?1:d==='deep'?3:2;const j=JSON.parse(JSON.stringify(it));if(j.slides)j.slides=j.slides.filter(x=>(x.lv||2)<=mx);return j}
+function addLib(id){const L=LIBS.find(x=>x.id===id);if(!L)return null;let b=S.books.find(x=>x.id===id);if(b)return b;
+ b={id:L.id,lib:1,kind:L.kind||'pd',title:L.title,orig:L.orig||'',author:L.author,type:L.type,genre:L.genre,icon:L.icon,pages:null,lang:'ar',depth:S.set.depth||'medium',engine:S.set.engine==='free'?'free':'claude',created:Date.now(),sections:L.sections.map(x=>({...x})),outline:null,items:{},done:[],at:Date.now(),cards:[],chars:(L.chars||[]).map(c=>({...c})),list:L.list.map(x=>({...x})),one:L.one,note:L.note||''};
+ S.books.unshift(b);save();return b}
+function chunkSlides(text){const out=[];const W=t=>t.split(/\s+/).filter(Boolean).length;
+ for(const p of String(text||'').split(/\n+/).map(x=>x.trim()).filter(Boolean)){
+  if(W(p)<=60){out.push(p);continue}
+  let cur='';for(const se of p.split(/(?<=[.!?؟…])\s+/)){if(cur&&W(cur+' '+se)>55){out.push(cur);cur=se}else cur=cur?cur+' '+se:se}if(cur)out.push(cur)}
+ const m=[];for(const x of out){const l=m[m.length-1];if(l&&W(l)<18&&W(l+' '+x)<=55)m[m.length-1]=l+'\n'+x;else m.push(x)}return m}
+function slidesOf(b,j,i){const isS=b.type==='story';let s=[];
+ if(j.slides)s=j.slides.map(x=>({h:x.h,t:x.t}));else s=chunkSlides(isS?j.text:j.content).map(t=>({t}));
+ if(!isS){if(j.key_points?.length)s.push({k:'kp',h:'خذ معك',l:j.key_points});if(j.example)s.push({k:'ex',h:'مثال من الحياة',t:j.example})}
+ if(j.quote&&hasSrc(b)&&!isIdea(b))s.push({k:'q',h:'من النص الأصلي',t:'«'+j.quote+'»'});
+ if(isS&&j.event?.title)s.push({k:'ev',h:j.event.title,t:j.event.text||''});
+ if(isS&&j.new_characters?.length)s.push({k:'ch',h:'تعرّفت على',l:j.new_characters});
+ if(isS&&i>0&&recapDue(b,i)){const prev=[...b.done].filter(k=>k<i).sort((a,c)=>a-c);const parts=[...new Set(prev.map(k=>b.list[k].part))];const last=b.items?.[`${i-1}|${b.depth}|${b.lang}`]?.event;
+  s.unshift({k:'rc',h:'أين وصلنا؟',l:parts.map(p=>b.sections[p]?.summary).filter(Boolean).slice(-3),last:last?.title?last:null,ch:b.chars.filter(c=>(+c.first_scene||0)<i).slice(0,4)})}
+ s.push({k:'end'});return s}
+function recapDue(b,i){if(!b.done.includes(i-1))return false;if(b.rcSeen===i)return true;const gap=Date.now()-(b.lastAt||0);if(b.lastAt&&gap>18*3600e3){b.rcSeen=i;return true}return false}
+function findMine(b,part){const m=mineOf(b);if(!m||!m.c?.length)return null;const sec=b.sections[part]||{};const kw=(sec.kw||[]).map(x=>x.toLowerCase());const tw=toks(b.list.filter(x=>x.part===part).map(x=>x.title).join(' ')+' '+(sec.summary||''));
+ let best=null,bs=-1;m.c.forEach((c,k)=>{const lo=c.t.toLowerCase();let sc=0;for(const w of kw)sc+=(lo.split(w).length-1)*3;const ct=new Set(toks(c.t));for(const w of tw)if(ct.has(w))sc++;if(sc>bs){bs=sc;best={...c,k}}});return bs>0?best:null}
+function chunkMine(text,starts){text=text.replace(/[ \t]+/g,' ').replace(/\n{3,}/g,'\n\n').trim();const out=[];let i=0;const N=text.length,size=1800;
+ const pf=x=>{if(!starts||!starts.length)return null;let k=0;while(k+1<starts.length&&starts[k+1]<=x)k++;return k+1};
+ while(i<N&&out.length<700){let e=Math.min(N,i+size);if(e<N){const nb=text.lastIndexOf('\n',e);if(nb>i+size*.5)e=nb}const t=text.slice(i,e).trim();if(t.length>40)out.push({t,pg:pf(i)});i=e}return out}
+async function attachFile(b,f){toast('أقرأ نسختك…');try{const r=await readFile(f);if(r.text.replace(/\s/g,'').length<300){toast('لم أجد نصا في هذا الملف');return}
+ const c=chunkMine(r.text,r.starts);const m={name:f.name,c};MINE[b.id]=m;try{localStorage.setItem('midad.mine.'+b.id,JSON.stringify(m))}catch(e){toast('الملف كبير: سيبقى مربوطا حتى تغلق التطبيق')}
+ b.mine={name:f.name,n:c.length};save();closeSheet();toast('رُبطت نسختك ✓ يمكنك الآن رؤية المقطع الأصلي');render()}catch(e){toast(errText(e))}}
+const libRow=L=>{const on=inMine(L.id),n=L.list.length,isS=L.type==='story';return `<button class="bk" data-a="libv" data-id="${esc(L.id)}">${coverEl(L)}<span class="tx"><b>${esc(L.title)}${L.month===LIB_NEW?'<span class="lbadge">جديد</span>':''}</b><small>${esc(L.author)} · ${n} ${isS?'مشاهد':'دروس'} · ${L.list.reduce((a,x)=>a+x.minutes,0)} دقيقة${on?' · في مكتبتك':''}</small></span><span class="ch">${IC.chev}</span></button>`};
+const LIBSHELF=()=>`<div class="sec"><h2>المكتبة</h2><button class="lk" data-a="store">الكل</button></div><div class="shelf">${LIBS.map(L=>`<button class="sb" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small class="mute sm">${esc(L.author)}</small></button>`).join('')}</div>`;
+
+/* واجهة مِداد: ترجمة الواجهة للفرنسية والإنجليزية. المفتاح نص عربي، والأرقام تصبح {n}. */
+const TR={
+'الرئيسية':['Accueil','Home'],'مكتبتي':['Bibliothèque','Library'],'كل كتاب يصبح رحلة قصيرة: رواية تعيشها في مشاهد، أو كتاب تعليمي يصبح دورة. لنجهّز التطبيق على مقاسك في 3 خطوات.':['Chaque livre devient un court voyage : un roman vécu en scènes, ou un livre pratique transformé en cours. Préparons l’app pour toi en 3 étapes.','Every book becomes a short journey: a novel lived in scenes, or a non-fiction book turned into a course. Let’s set up the app in 3 steps.'],'حُفظت صورة البوست ✓':['Image du post enregistrée ✓','Post image saved ✓'],'حُفظت صورة الستوري ✓':['Image de la story enregistrée ✓','Story image saved ✓'],'من أفكار «{t}»':['',''],'المكتبة الجاهزة · {n}':['',''],'أقل من كتاب في الشهر':['Moins d’un livre par mois','Less than a book a month'],'من 1 إلى 3 كتب':['De 1 à 3 livres','1 to 3 books'],'من 4 إلى 6 كتب':['De 4 à 6 livres','4 to 6 books'],'من 7 إلى 15 كتابا':['De 7 à 15 livres','7 to 15 books'],'أكثر من 15 كتابا':['Plus de 15 livres','More than 15 books'],'أقرأ أحيانا فقط':['Je lis de temps en temps','I read now and then'],'قارئ هادئ':['Lecteur tranquille','Calm reader'],'قارئ نشيط':['Lecteur actif','Active reader'],'قارئ نَهِم':['Lecteur avide','Avid reader'],'الكتب حياتي':['Les livres, c’est ma vie','Books are my life'],'مقترح':['Suggéré','Suggested'],'المكتبة الجاهزة كاملة + كتب جديدة كل شهر':['Toute la bibliothèque + nouveaux livres chaque mois','Full library + new books monthly'],'الاستماع بالصوت':['Écoute audio','Listen with audio'],'تبرّع إن أحببت':['Fais un don si tu veux','Donate if you like'],'كتاب كامل كل شهر':['Un livre complet par mois','One full book a month'],'اشتراك شهري':['Abonnement mensuel','Monthly'],'في الشهر':['par mois','per month'],'درهم':['MAD','MAD'],'{n} درهم':['{n} MAD','{n} MAD'],'+ أول درسين من أي كتاب':['+ 2 premières leçons de tout livre','+ first 2 lessons of any book'],'المحرك المجاني بلا حدود':['Moteur gratuit illimité','Unlimited free engine'],'مسار القصة والدورة واختيار العمق':['Parcours histoire et cours, choix de profondeur','Story & course paths, depth choice'],'سعر المؤسسين':['Prix fondateur','Founder price'],'{n} كتب في الشهر':['{n} livres par mois','{n} books a month'],'{n} كتابا في الشهر':['{n} livres par mois','{n} books a month'],'سنوي':['Annuel','Yearly'],'شهري':['Mensuel','Monthly'],'في السنة · {n} درهم للشهر':['par an · {n} MAD/mois','per year · {n} MAD/month'],'تدفع مرة واحدة ولا تنتهي صلاحيتها':['Paiement unique, sans expiration','Pay once, never expires'],'بلا تجديد تلقائي':['Sans renouvellement automatique','No auto-renewal'],'مناسبة لمن يقرأ في فترات':['Pour ceux qui lisent par périodes','For on-and-off readers'],'اسأل الكتاب':['Demande au livre','Ask the book'],'تعليق Claude على تمارينك':['Retour de Claude sur tes exercices','Claude feedback on your practice'],'قراءة الكتب الممسوحة ضوئيا':['Lecture des livres scannés','Scanned books'],'أولوية في التجهيز':['Préparation prioritaire','Priority processing'],'كل مزايا نشيط':['Tout Actif inclus','Everything in Active'],'ضمان مِداد':['Garantie Midad','Midad guarantee'],'تقدّمي':['Progrès','Progress'],'الإعدادات':['Réglages','Settings'],
+'صباح الخير':['Bonjour','Good morning'],'طاب يومك':['Bonne journée','Good afternoon'],'مساء الخير':['Bonsoir','Good evening'],
+'فكرة اليوم':['Citation du jour','Quote of the day'],'مختار لك اليوم':['Choisi pour toi','Picked for you'],'جديد هذا الشهر':['Nouveau ce mois-ci','New this month'],'الكل':['Tout','All'],
+'كتبي':['Mes livres','My books'],'عندك كتاب آخر؟':['Un autre livre ?','Have another book?'],'ارفعه (PDF أو EPUB) ونحوّله لك إلى دورة أو قصة':['Importe-le (PDF ou EPUB), on le transforme en cours ou en histoire','Upload it (PDF or EPUB) and we turn it into a course or a story'],
+'أكمل الدورة':['Continuer le cours','Continue course'],'أكمل القصة':['Continuer l’histoire','Continue story'],'إلى الدرس التالي':['Leçon suivante','Next lesson'],'لنكمل القصة':['Continuons l’histoire','Continue the story'],
+'أحسنت! حقّقت هدفك اليوم':['Bravo ! Objectif du jour atteint','Well done! Daily goal reached'],'كمّل درسا قصيرا وحافظ على سلسلتك':['Termine une courte leçon et garde ta série','Finish a short lesson and keep your streak'],
+'هدف اليوم: {n} من {n} دقائق':['Objectif du jour : {n} sur {n} min','Daily goal: {n} of {n} min'],'{n} دقيقة':['{n} min','{n} min'],'{n} نقطة':['{n} points','{n} points'],
+'ابدأ · أول درسين مجانا':['Commencer · 2 premières leçons gratuites','Start · first 2 lessons free'],'أكمل القراءة':['Continuer la lecture','Continue reading'],'ابدأ القراءة':['Commencer la lecture','Start reading'],
+'المال':['Argent','Money'],'تطوير الذات':['Développement personnel','Self-growth'],'الإنتاجية':['Productivité','Productivity'],
+'أضف كتابا جديدا':['Ajouter un livre','Add a new book'],'المكتبة الجاهزة':['Bibliothèque prête','Ready library'],'أقرأ الآن':['En cours','Reading now'],'أكملتها':['Terminés','Finished'],
+'{n} كتب · {n} جديدة هذا الشهر · أول درسين مجانا':['{n} livres · {n} nouveaux ce mois · 2 leçons gratuites','{n} books · {n} new this month · first 2 lessons free'],
+'مكتبتك فارغة الآن. أضف أول كتاب، أو ابدأ بكتاب من المكتبة الجاهزة.':['Ta bibliothèque est vide. Ajoute un livre ou commence par la bibliothèque prête.','Your library is empty. Add a book or start with the ready library.'],
+'كل الكتب':['Tous les livres','All books'],'مكتوبة بكلماتنا، ليست نص الكتاب. عندك الكتاب؟ اربطه لترى المقطع الأصلي.':['Écrits avec nos mots, pas le texte du livre. Tu as le livre ? Relie-le pour voir le passage original.','Written in our own words, not the book’s text. Have the book? Link it to see the original passage.'],
+'ملخّصات بأسلوب مِداد لكتب مشهورة. أول درسين من كل كتاب مجانا، والمكتبة كاملة داخل نشيط ونَهِم. نضيف كتبا جديدة كل شهر.':['Résumés Midad de livres célèbres. Les 2 premières leçons sont gratuites ; toute la bibliothèque est incluse dans Actif et Avide. Nouveaux livres chaque mois.','Midad summaries of famous books. First 2 lessons of each are free; the full library comes with Active and Avid. New books every month.'],
+'دورة':['Cours','Course'],'قصة':['Histoire','Story'],'مسار القصة':['Parcours histoire','Story path'],'مسار الدورة':['Parcours cours','Course path'],'خطة الدورة':['Plan du cours','Course plan'],'الرحلة':['Le voyage','The journey'],
+'الآن':['Maintenant','Now'],'خيارات':['Options','Options'],'خيارات الكتاب':['Options du livre','Book options'],'بطاقات المراجعة':['Cartes de révision','Review cards'],'اسأل الكتاب':['Demande au livre','Ask the book'],'الشخصيات':['Personnages','Characters'],'أين وصلنا؟':['Où en sommes-nous ?','Where were we?'],
+'ابدأ · الدرس {n}':['Commencer · Leçon {n}','Start · Lesson {n}'],'أكمل · الدرس {n}':['Continuer · Leçon {n}','Continue · Lesson {n}'],'ابدأ · المشهد {n}':['Commencer · Scène {n}','Start · Scene {n}'],'أكمل · المشهد {n}':['Continuer · Scène {n}','Continue · Scene {n}'],
+'{n} من {n}':['{n} sur {n}','{n} of {n}'],'{n} درس':['{n} leçons','{n} lessons'],'{n} دقائق':['{n} min','{n} min'],
+'{n} دقائق · {n}':['{n} min · {n}','{n} min · {n}'],
+'عندك الكتاب؟':['Tu as le livre ?','Have the book?'],'ملخّص بأسلوبنا، ليس نص الكتاب. اربط ملفك أو رابطه لترى المقطع الأصلي':['Résumé avec nos mots, pas le texte du livre. Relie ton fichier ou un lien pour voir le passage original','Our own summary, not the book’s text. Link your file or a link to see the original passage'],
+'نسختك مربوطة ✓':['Ton exemplaire est relié ✓','Your copy is linked ✓'],'معاينة مجانية · {n} دروس':['Aperçu gratuit · {n} leçons','Free preview · {n} lessons'],'اضغط لتكمل الكتاب كاملا':['Touche pour lire le livre en entier','Tap to unlock the full book'],
+'العمق':['Profondeur','Depth'],'مبسّط':['Simple','Simple'],'متوسط':['Moyen','Medium'],'مفصّل':['Détaillé','Detailed'],'حجم الخط':['Taille du texte','Text size'],'صغير':['Petit','Small'],'عادي':['Normal','Normal'],'كبير':['Grand','Large'],'كبير جدا':['Très grand','Extra large'],
+'القراءة':['Lecture','Reading'],'الكتاب':['Le livre','Book'],'نسختك من الكتاب':['Ton exemplaire','Your copy'],'غير مربوطة':['Non relié','Not linked'],'مربوطة ✓':['Relié ✓','Linked ✓'],'لترى المقطع الأصلي':['Pour voir le passage original','To see the original passage'],'احذف الكتاب':['Supprimer le livre','Delete book'],
+'الدرس {n} من {n}':['Leçon {n} sur {n}','Lesson {n} of {n}'],'المشهد {n} من {n}':['Scène {n} sur {n}','Scene {n} of {n}'],'{n}/{n}':['{n}/{n}','{n}/{n}'],
+'التالي':['Suivant','Next'],'اضغط أو اسحب للبطاقة التالية':['Touche ou glisse pour la carte suivante','Tap or swipe for the next card'],'خذ معك':['À retenir','Takeaways'],'مثال من الحياة':['Exemple concret','Real-life example'],'من النص الأصلي':['Du texte original','From the original text'],
+'نهاية الدرس':['Fin de la leçon','End of lesson'],'نهاية المشهد':['Fin de la scène','End of scene'],'اختبر نفسك':['Teste-toi','Quiz yourself'],'تمرين اليوم':['Exercice du jour','Today’s practice'],'اختر تمرينا وطبّقه':['Choisis un exercice et applique-le','Pick an exercise and do it'],
+'أكملت الدرس ✓':['Leçon terminée ✓','Lesson done ✓'],'أكملت المشهد ✓':['Scène terminée ✓','Scene done ✓'],'أكملت الدورة':['Cours terminé','Course done'],'أكملت القصة':['Histoire terminée','Story done'],
+'{n} أسئلة · +{n} نقاط لكل جواب صحيح':['{n} questions · +{n} points par bonne réponse','{n} questions · +{n} points per right answer'],
+'درس رائع!':['Super leçon !','Great lesson!'],'مشهد رائع!':['Belle scène !','Great scene!'],'أكملت الدورة!':['Cours terminé !','Course complete!'],'أكملت القصة!':['Histoire terminée !','Story complete!'],'الدرس التالي':['Leçon suivante','Next lesson'],'العودة إلى الكتاب':['Retour au livre','Back to book'],'شارك إنجازك':['Partage ta réussite','Share your win'],
+'كل دقيقة تُحتسب':['Chaque minute compte','Every minute counts'],'المستوى':['Niveau','Level'],'هذا الأسبوع':['Cette semaine','This week'],'الإنجازات':['Succès','Achievements'],'كتب أكملتها هذه السنة':['Livres finis cette année','Books finished this year'],'مشاهد ودروس':['Scènes et leçons','Scenes & lessons'],'دقيقة قراءة':['Minutes de lecture','Reading minutes'],'أجوبة صحيحة':['Bonnes réponses','Right answers'],
+'لغة التطبيق':['Langue de l’app','App language'],'لغة الشرح':['Langue du contenu','Content language'],'العمق الافتراضي':['Profondeur par défaut','Default depth'],'من يقرأ الكتاب':['Qui lit le livre','Who reads the book'],'هدف اليوم':['Objectif du jour','Daily goal'],'خطتي':['Mon offre','My plan'],
+'تطبيقاتي':['Mes apps','My apps'],'شارك':['Partager','Share'],'ادعُ صديقا':['Invite un ami','Invite a friend'],'كتاب مجاني له':['Un livre offert','A free book for them'],'حول':['À propos','About'],'حول مِداد':['À propos de Midad','About Midad'],'نسخة تجريبية':['Version bêta','Beta'],'ابدأ من الصفر':['Tout réinitialiser','Start over'],'تبرّع':['Faire un don','Donate'],
+'ضيف':['Invité','Guest'],'سجّل الدخول بـ Google للمزامنة · نفس الحساب في كل التطبيقات':['Connecte-toi avec Google pour synchroniser · même compte pour toutes les apps','Sign in with Google to sync · one account for all apps'],
+'ساهم في استمرار مِداد':['Aide Midad à continuer','Help keep Midad going'],'المجاني كتاب كامل كل شهر. تبرّعك يساعدنا على تغطية تكلفة الذكاء الاصطناعي والبقاء بلا إعلانات.':['Le gratuit, c’est un livre complet par mois. Ton don couvre le coût de l’IA et nous garde sans pub.','Free means one full book a month. Your donation covers AI costs and keeps us ad-free.'],
+'مخطط النهار بالصلاة':['Planning rythmé par la prière','Prayer-based day planner'],'الديون والمال':['Dettes et argent','Debts & money'],'تطبيق الزوجين':['L’app du couple','Couples app'],'الكتب والدورات':['Livres et cours','Books & courses'],'افتح':['Ouvrir','Open'],'مفتوح':['Ouvert','Open'],
+'المجاني':['Gratuit','Free'],'مجاني':['Gratuit','Free'],'نشيط':['Actif','Active'],'نَهِم':['Avide','Avid'],'باقات بلا اشتراك':['Packs sans abonnement','Packs, no subscription'],
+'أضف كتابا':['Ajouter un livre','Add a book'],'اختر كتابا من هاتفك':['Choisis un livre sur ton téléphone','Pick a book from your phone'],'أو اسحبه إلى هنا':['ou glisse-le ici','or drop it here'],'الكتب التي ترفعها تبقى خاصة بك، ولا تُشارك مع أي أحد.':['Tes livres restent privés et ne sont partagés avec personne.','Your books stay private and are never shared.'],
+'جرّب بكتاب تجريبي':['Essaie avec un livre démo','Try a demo book'],'نص قصير لترى كيف يعمل':['Un texte court pour voir comment ça marche','A short text to see how it works'],
+'كيف تريد أن تقرأه؟':['Comment veux-tu le lire ?','How do you want to read it?'],'لنبدأ الرحلة':['Commençons','Let’s start'],'قابلة للتغيير في أي وقت':['Modifiable à tout moment','Change any time'],
+'مرحبا بك في مِداد':['Bienvenue sur Midad','Welcome to Midad'],'لنبدأ':['Commençons','Let’s start'],'متابعة':['Continuer','Continue'],'اختر خطتك':['Choisis ton offre','Choose your plan'],'مقترح لك':['Recommandé','Recommended'],
+'كم كتابا تقرأ عادة في الشهر؟':['Combien de livres lis-tu par mois ?','How many books do you read a month?'],'لنقترح عليك هدفا وخطة تناسبك. لا يوجد جواب خاطئ.':['Pour te proposer un objectif et une offre. Pas de mauvaise réponse.','So we can suggest a goal and plan. No wrong answer.'],
+'كم دقيقة تريد أن تقرأ يوميا؟':['Combien de minutes par jour ?','How many minutes a day?'],'أنت من يختار. اقترحنا لك هدفا حسب قراءتك، ويمكنك تغييره في أي وقت.':['C’est toi qui choisis. Objectif suggéré selon ta lecture, modifiable à tout moment.','You choose. We suggested a goal from your reading; change it any time.'],
+'اختر لغة التطبيق':['Choisis la langue','Choose your language'],'يمكنك تغييرها لاحقا من الإعدادات.':['Tu pourras la changer dans les réglages.','You can change it later in Settings.'],
+'شارك كستوري':['Partager en story','Share as story'],'شارك كبوست':['Partager en post','Share as post'],'اقتباس اليوم':['Citation du jour','Quote of the day'],'شاركه مع أصدقائك':['Partage-la','Share it'],'ستوري':['Story','Story'],'بوست':['Post','Post'],'اضغط للاقتباس التالي':['Touche pour la citation suivante','Tap for the next quote'],'أعجبك الاقتباس؟':['Cette idée te plaît ?','Like this idea?'],
+'أكمل الكتاب كاملا':['Lire le livre en entier','Unlock the full book'],'اشترك في نشيط أو نَهِم':['Abonne-toi à Actif ou Avide','Subscribe to Active or Avid'],
+'نعم، احذفه':['Oui, supprimer','Yes, delete'],'لا، أبقِه':['Non, garder','No, keep it'],'حذف الكتاب؟':['Supprimer le livre ?','Delete book?'],'تم ✓':['Fait ✓','Done ✓'],'لا':['Non','No'],'أعد':['Réessayer','Retry'],
+'أدوات':['Outils','Tools'],'المقطع الأصلي':['Passage original','Original passage'],'أبلغ عن مشكلة':['Signaler un problème','Report a problem'],'نرجع لك الكتاب + كتابا زائدا':['On te rend le livre + un livre bonus','We refund the book + one extra'],
+'اربط نسختك من الكتاب':['Relie ton exemplaire','Link your copy'],'ارفع ملف الكتاب':['Importer le fichier','Upload the file'],'احفظ الرابط':['Enregistrer le lien','Save link'],'ألغِ الربط':['Retirer le lien','Unlink'],
+'يوم':['jour','day'],'أيام':['jours','days'],'من صنعه؟':['Qui l’a fait ?','Who made it?']
+};
+const AR_RE=/[؀-ۿ]/;
+function trText(t,l){const k0=t.trim();if(!k0||!AR_RE.test(k0))return null;const k=k0.replace(/^[\s·]+|[\s·]+$/g,'');const one=trOne(k,l);if(one!=null)return t.replace(k,one);if(k.includes(' · ')){const ps=k.split(' · ');const tr=ps.map(p=>trOne(p,l)??p);if(tr.some((x,i)=>x!==ps[i]))return t.replace(k,tr.join(' · '))}return null}
+function trOne(k,l){const i=l==='fr'?0:1;let v=TR[k];if(v&&v[i])return v[i];const nums=k.match(/\d+/g);if(nums){const kk=k.replace(/\d+/g,'{n}');v=TR[kk];if(v&&v[i]){let j=0;return v[i].replace(/\{n\}/g,()=>nums[j++]??'')}}return null}
+function trNode(root){const l=S.set.ui||'ar';if(l==='ar')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const todo=[];while((n=w.nextNode())){if(n.parentElement&&n.parentElement.closest('.prose,.st,.slide p,.dcard,.ct,.qtx,[data-notr]'))continue;const r=trText(n.nodeValue,l);if(r!=null)todo.push([n,r])}todo.forEach(([n,r])=>n.nodeValue=r);
+ root.querySelectorAll?.('[placeholder],[aria-label]').forEach(e=>{for(const a of ['placeholder','aria-label']){const v=e.getAttribute(a);if(v){const r=trText(v,l);if(r!=null)e.setAttribute(a,r)}}})}
+
+const VIEWS={
+ onb(){
+  const st=V.st||0;const dots=`<div class="odots">${[0,1,2,3].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div>`;
+  const top=`<div class="otop">${st?`<button class="ib" data-a="ob" aria-label="رجوع">${IC.back}</button>`:'<span style="width:44px"></span>'}${dots}<span style="width:44px"></span></div>`;
+  if(st===0)return `<div class="onb0">${STARBG}<div class="obig">${IC.book}</div><h1>مرحبا بك في مِداد</h1><p>كل كتاب يصبح رحلة قصيرة: رواية تعيشها في مشاهد، أو كتاب تعليمي يصبح دورة. لنجهّز التطبيق على مقاسك في 3 خطوات.</p><button class="btn xl gold" data-a="on">لنبدأ ${IC.chev}</button></div>`;
+  if(st===1)return `${top}<div class="wrap"><h1 class="oh">كم كتابا تقرأ عادة في الشهر؟</h1><p class="mute">لنقترح عليك هدفا وخطة تناسبك. لا يوجد جواب خاطئ.</p>${optList('orate',RATES,G.rate)}</div>`;
+  if(st===2){const sug=GOAL_FOR[G.rate]||'10';return `${top}<div class="wrap"><h1 class="oh">كم دقيقة تريد أن تقرأ يوميا؟</h1><p class="mute">أنت من يختار. اقترحنا لك هدفا حسب قراءتك، ويمكنك تغييره في أي وقت.</p><div class="list">${GOALS.map(x=>`<button class="opt ${String(V.g||'')===x[0]?'on':''}" data-a="ogoal" data-k="${x[0]}"><span class="dot"></span><span class="tx"><b>${x[1]}${x[0]===sug?' <em class="sugg">مقترح لك</em>':''}</b><small>${x[2]}</small></span></button>`).join('')}</div><div class="sticky"><button class="btn" data-a="on" ${V.g?'':'disabled'}>متابعة</button></div></div>`}
+  return `${top}<div class="wrap"><h1 class="oh">اختر خطتك</h1><p class="mute">اقترحنا لك خطة حسب قراءتك (${RATES.find(r=>r[0]===G.rate)?.[1]||''})، لكن الاختيار لك. يمكنك تغييرها في أي وقت.</p>${allPlans()}${GUAR}<div class="sticky"><button class="btn" data-a="odone">متابعة · ${PLAN_NAME[curPlan()]}</button></div></div>`;
+ },
+ home(){
+  const d=new Date(),st=streak(),mt=G.days[today()]||0,c=cont(),q=quoteOfDay();const seen=G.seen||{};
+  const h=c[0];let hero='';
+  if(h){const b=h.b,isS=b.type==='story';hero=`<button class="hero" data-a="item" data-id="${esc(b.id)}" data-i="${h.nx}">${STARBG}<div class="hrow">${coverEl(b,'md')}<div class="htx"><span class="pill">${isS?'أكمل القصة':'أكمل الدورة'}</span><b>${esc(b.title)}</b><small>${isS?'المشهد':'الدرس'} ${h.nx+1} من ${b.list.length} · ${b.list[h.nx].minutes} دقائق</small></div></div><div class="hbar"><span style="width:${pct(b)*100}%"></span></div><div class="hgo">${isS?'لنكمل القصة':'إلى الدرس التالي'} ${IC.chev}</div></button>`}
+  const stories=`<div class="stor">${LIBS.map(L=>`<button class="stc ${seen[L.id]?'seen':''}" data-a="story" data-id="${esc(L.id)}"><span class="rg">${coverEl(L,'st')}</span><small>${esc(L.title.split(' ').slice(0,2).join(' '))}</small></button>`).join('')}</div>`;
+  const pick=LIBS.find(L=>!inMine(L.id))||LIBS[0];
+  const pm=pick.list.reduce((a,x)=>a+x.minutes,0),pgo=inMine(pick.id)?'أكمل القراءة':'ابدأ · أول درسين مجانا',pq=(QUOTES[pick.id]||[pick.blurb])[0],fv=window.FV||'c';
+  const feat=`<div class="sec"><h2>مختار لك اليوم</h2></div>`+({
+  a:`<button class="fa" data-a="libv" data-id="${esc(pick.id)}" style="${coverStyle(pick.title)}">${STARBG}<span class="fcv">${coverEl(pick,'lg')}</span><span class="ftx"><small>${esc(pick.genre)} · ${pm} دقيقة · ${pick.list.length} دروس</small><b>${esc(pick.title)}</b><span class="au">${esc(pick.author)}</span><p>${esc(pick.blurb)}</p><span class="fgo">${pgo} ${IC.chev}</span></span></button>`,
+  b:`<button class="fb" data-a="libv" data-id="${esc(pick.id)}"><span class="fart" style="${coverStyle(pick.title)}">${STARBG}<span class="fcv">${coverEl(pick,'hx')}</span><span class="fov"><small>${esc(pick.genre)}</small><b>${esc(pick.title)}</b><span>${esc(pick.author)}</span></span></span><span class="ftx"><p>${esc(pick.blurb)}</p><span class="frow"><span class="chip">${U.star} ${pm} دقيقة</span><span class="chip">${U.book} ${pick.list.length} دروس</span><span class="fgo">${pgo} ${IC.chev}</span></span></span></button>`,
+  c:`<button class="fpc" data-a="libv" data-id="${esc(pick.id)}"><span class="fcv" style="${coverStyle(pick.title)}">${coverEl(pick,'lg')}</span><span class="ftx"><span class="pill">${U.star} مختار لك</span><b>${esc(pick.title)}</b><span class="au">${esc(pick.author)}</span><p>${esc(pick.blurb)}</p><span class="fmeta">${pm} دقيقة · ${pick.list.length} دروس · أول درسين مجانا</span><span class="fgo">${inMine(pick.id)?'أكمل':'ابدأ الآن'} ${IC.chev}</span></span></button>`,
+  d:`<button class="fd" data-a="libv" data-id="${esc(pick.id)}"><span class="qm">”</span><p>${esc(pq)}</p><span class="fbot"><span class="fcv">${coverEl(pick,'st')}</span><span class="ftx"><b>${esc(pick.title)}</b><small>${esc(pick.author)} · ${pm} دقيقة</small></span><span class="fgo">${IC.chev}</span></span></button>`}[fv]);
+  const genres=[...new Set(LIBS.map(L=>L.genre))];
+  const shelf=(t,arr)=>`<div class="sec"><h2>${t}</h2><button class="lk" data-a="tab" data-tab="lib">الكل</button></div><div class="shelf">${arr.map(L=>`<button class="sb big" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'xl')}<b>${esc(L.title)}</b><small class="mute sm">${L.list.reduce((a,x)=>a+x.minutes,0)} دقيقة</small></button>`).join('')}</div>`;
+  return `<header class="hdr"><div><h1>${greet()}</h1><div class="sub">${(S.set.ui||'ar')==='ar'?`${AR_DAYS[d.getDay()]} ${d.getDate()} ${AR_MON[d.getMonth()]}`:d.toLocaleDateString(S.set.ui==='fr'?'fr-FR':'en-GB',{weekday:'long',day:'numeric',month:'long'})}</div></div><div class="hpills"><button class="lvp" data-tab="me" data-a="tab">${IC.star}<span><b>${level()}</b><small>${lvName(level())}</small></span></button><button class="streak ${mt?'on':''}" data-tab="me" data-a="tab">${U.fire} ${st}</button></div></header>
+  <div class="wrap">
+   ${V.err?`<div class="err">${esc(V.err)}</div>`:''}
+   ${hero}
+   <button class="goal" data-a="sg"><span class="rg">${ring(mt/G.goal,40)}</span><span class="tx"><b>هدف اليوم: ${mt} من ${G.goal} دقائق</b><small>${mt>=G.goal?'أحسنت! حقّقت هدفك اليوم':'كمّل درسا قصيرا وحافظ على سلسلتك'} · ${U.star} ${G.xp} نقطة</small></span></button>
+   <div class="sec"><h2>اقتباس اليوم</h2><small>شاركه مع أصدقائك</small></div>
+   <div class="qcs">${qOrder().map(L=>{const qs=QUOTES[L.id]||[L.one];const k=(d.getDate()+hash(L.id))%qs.length;return `<div class="qc" style="background:linear-gradient(160deg,${coverCol(L.title).join(',')})"><div class="qm">“</div><p class="qtx" dir="auto">${esc(qs[k])}</p><div class="qby">${esc(L.title)} · ${esc(L.author)}</div><div class="qrow"><button class="qb" data-a="qshare" data-id="${esc(L.id)}" data-k="${k}" data-f="story">${U.spark}<span>ستوري</span></button><button class="qb" data-a="qshare" data-id="${esc(L.id)}" data-k="${k}" data-f="post">${IC.cards}<span>بوست</span></button><button class="qb go" data-a="libv" data-id="${esc(L.id)}">${IC.book}<span>الكتاب</span></button></div></div>`}).join('')}</div>
+   ${feat}
+   ${shelf('جديد هذا الأسبوع',LIBS.filter(L=>L.month===LIB_NEW))}
+   ${genres.map(g=>{const arr=LIBS.filter(L=>L.genre===g);return arr.length>1?shelf(g,arr):''}).join('')}
+   <div class="sec"><h2>كتبي</h2>${S.books.length?'<button class="lk" data-a="mine">الكل</button>':''}</div><div class="shelf">${ADDT}${S.books.map(b=>`<button class="sb" data-a="open" data-id="${esc(b.id)}">${coverEl(b,'lg')}<b>${esc(b.title)}</b><div class="mini"><span style="width:${pct(b)*100}%"></span></div></button>`).join('')}</div>
+  </div>`;
+ },
+ libp(){const L=LIBS.find(x=>x.id===V.id);if(!L)return VIEWS.home();const X=LIBX[L.id]||{},on=inMine(L.id),mins=L.list.reduce((a,x)=>a+x.minutes,0),free=!PAID();const q=(QUOTES[L.id]||[])[0];
+  const sim=LIBS.filter(x=>x.id!==L.id);
+  return `<div class="lp"><div class="lphero" style="${coverStyle(L.title)}">${STARBG}<div class="lpnav"><button class="ib gl" data-a="lpback" aria-label="رجوع">${IC.back}</button><button class="ib gl" data-a="qshare" data-f="post" data-k="0" data-id="${esc(L.id)}" aria-label="شارك">${SHI}</button></div><div class="lpcv">${coverEl(L,'hx')}</div></div>
+  <div class="wrap lpb"><small class="lpg">${esc(L.genre||'')}</small><h1 class="lpt">${esc(L.title)}</h1><div class="mute">${esc(L.author)}${L.orig?` · <span dir="ltr">${esc(L.orig)}</span>`:''}</div>
+  <div class="lpm"><div><b>${mins}</b><small>دقيقة</small></div><div><b>${L.list.length}</b><small>${isStoryL(L)?'مشاهد':'دروس'}</small></div><div><b>${isStoryL(L)?(L.chars||[]).length:(X.learn||[]).length||L.list.length}</b><small>${isStoryL(L)?'شخصيات':'أفكار رئيسية'}</small></div></div>
+  <div class="lpbtn"><button class="btn" data-a="addlib" data-id="${esc(L.id)}">${IC.book} ${on?'أكمل القراءة':free?'اقرأ · أول درسين مجانا':'ابدأ القراءة'}</button></div>
+  <h2 class="lph">عن ماذا يتحدث الكتاب؟</h2><p class="lpp">${esc(X.about||L.blurb)}</p>
+  ${X.learn?`<h2 class="lph">ماذا ستتعلّم</h2><div class="lpl">${X.learn.map(t=>`<div><span class="ck">${CKI}</span><span>${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${X.who?`<h2 class="lph">لمن هذا الكتاب؟</h2><div class="lpw">${X.who.map(t=>`<div>${U.heart}<span>${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${q?`<div class="lpq" style="${coverStyle(L.title)}"><span class="qm">”</span><p>${esc(q)}</p><small>من أفكار الكتاب</small></div>`:''}
+  <h2 class="lph">ما في داخل الكتاب</h2><div class="lpi">${L.list.map((x,k)=>{const lk=free&&!on&&k>=PREVIEW||(on&&isLockedPreview(S.books.find(b=>b.id===L.id),k));return `<div class="${lk?'lk':''}"><span class="n">${k+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.minutes} دقائق</small></span>${lk?`<span class="lki">${U.lock}</span>`:k<PREVIEW&&free?'<span class="fr">مجاني</span>':''}</div>`}).join('')}</div>
+  ${X.bio?`<h2 class="lph">عن المؤلف</h2><div class="lpa"><span class="av">${esc(L.author.trim()[0]||'')}</span><p>${esc(X.bio)}</p></div>`:''}
+  <p class="lnote">${esc(L.note||'ملخص بأسلوب مِداد، بكلماتنا. ليس نص الكتاب.')}</p>
+  <div class="sec"><h2>كتب قد تعجبك</h2></div><div class="shelf">${sim.map(x=>`<button class="sb big" data-a="libv" data-id="${esc(x.id)}">${coverEl(x,'xl')}<b>${esc(x.title)}</b><span class="mute sm">${x.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></button>`).join('')}</div>
+  </div></div>`},
+ store(){
+  const nw=LIBS.filter(L=>L.month===LIB_NEW),idea=LIBS;
+  return `${back('lib','كل الكتب')}<div class="wrap">
+   <p class="lnote">ملخّصات بأسلوب مِداد لكتب مشهورة. أول درسين من كل كتاب مجانا، والمكتبة كاملة داخل «مِداد كامل». نضيف كتابا جديدا كل أسبوع.</p>
+   <div class="sec"><h2>جديد هذا الأسبوع</h2><small>${nw.length}</small></div><div class="shelf">${nw.map(L=>`<button class="sb" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small class="mute sm">${esc(L.author)}</small></button>`).join('')}</div>
+   ${idea.length?`<div class="sec"><h2>كل الكتب</h2></div><p class="lnote">مكتوبة بكلماتنا، ليست نص الكتاب. عندك الكتاب؟ اربطه لترى المقطع الأصلي.</p><div class="list">${idea.map(libRow).join('')}</div>`:''}
+  </div>`;
+ },
+ lib(){
+  const k=S.set.libk||'all',arr=LIBS.filter(L=>k==='all'||(k==='story')===isStoryL(L));
+  const card=L=>`<button class="sb" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'xl')}<b>${esc(L.title)}</b><small class="mute sm">${L.list.reduce((a,x)=>a+x.minutes,0)} دقيقة${inMine(L.id)?' · في كتبي':''}</small></button>`;
+  const ask=!S.set.libk?`<div class="lkq"><h3>ماذا تحب أن تقرأ؟</h3><p>اختر، ويمكنك التغيير في أي وقت من الأعلى.</p>${optList('libk',[['story','قصص وروايات','تعيش القصة مشهدا بعد مشهد، بلا حرق'],['growth','تطوير الذات والعلوم','أفكار عملية، دروس قصيرة واختبارات'],['all','الكل','أرني كل الكتب']],'')}</div>`:'';
+  return `<header class="hdr"><div><h1>المكتبة</h1><div class="sub">${LIBS.length} كتب · كتاب جديد كل أسبوع</div></div></header><div class="wrap">
+   <button class="row" data-a="mine"><span class="ic c2 em">${U.book}</span><span class="tx"><b>مكتبتي</b><small>${S.books.length?S.books.length+' كتاب · ما تقرؤه وما رفعته':'كتبك وما رفعته يظهر هنا'}</small></span><span class="ch">${IC.chev}</span></button>
+   ${ask}
+   <div class="seg tabs" style="margin:14px 0">${[['all','الكل'],['story','قصص وروايات'],['growth','تطوير الذات']].map(x=>`<button class="${k===x[0]?'on':''}" data-a="libk" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>
+   <div class="lgrid">${arr.map(card).join('')}${ADDT}</div>
+   <p class="lnote" style="margin-top:16px">ملخّصات بأسلوب مِداد، بكلماتنا. أول درسين من كل كتاب مجانا، والمكتبة كاملة داخل «مِداد كامل».</p>
+  </div>`;
+ },
+ mine(){
+  const reading=S.books.filter(b=>b.list&&pct(b)<1),done=S.books.filter(b=>b.list&&pct(b)>=1);
+  const row=b=>`<button class="bk" data-a="open" data-id="${esc(b.id)}">${coverEl(b)}<span class="tx"><b>${esc(b.title)}</b><small>${b.type==='story'?'مسار القصة':'دورة'} · ${b.done.length} من ${b.list.length} · ${b.lib?'من المكتبة':b.engine==='free'?'مجاني':'Claude'}</small><div class="mini"><span style="width:${pct(b)*100}%"></span></div></span><span class="pc">${Math.round(pct(b)*100)}%</span></button>`;
+  return `${back('lpback2','مكتبتي')}<div class="wrap"><p class="mute sm" style="margin:0 0 12px">${S.books.length} كتاب · خاصة بك وحدك</p>
+   <button class="btn" data-a="add">${IC.up.replace('<svg','<svg width="20" height="20"')} أضف كتابا جديدا</button>
+   ${reading.length?`<div class="sec"><h2>أقرأ الآن</h2><small>${reading.length}</small></div><div class="list">${reading.map(row).join('')}</div>`:''}
+   ${done.length?`<div class="sec"><h2>أكملتها</h2><small>${done.length}</small></div><div class="list">${done.map(row).join('')}</div>`:''}
+   ${S.books.length?'':`<div class="empty">${IC.book}<p>مكتبتك فارغة الآن. أضف أول كتاب، أو ابدأ بكتاب من المكتبة.</p></div>`}
+  </div>`;
+ },
+ me(){
+  const p=VIEWS.prog();const body=p.slice(p.indexOf('<div class="wrap">')+18);
+  const sh=`<div class="sec"><h2>كتبي</h2>${S.books.length?'<button class="lk" data-a="mine">الكل</button>':''}</div><div class="shelf">${ADDT}${S.books.map(b=>`<button class="sb" data-a="open" data-id="${esc(b.id)}">${coverEl(b,'lg')}<b>${esc(b.title)}</b><div class="mini"><span style="width:${pct(b)*100}%"></span></div></button>`).join('')}</div>`;
+  const i=body.indexOf('<div class="card"><h3>هذا الأسبوع');
+  return `<header class="hdr"><div><h1>حسابي</h1><div class="sub">كتبك وتقدّمك في مكان واحد</div></div></header><div class="wrap"><div class="acct"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">م</span><div class="tx"><b>ضيف</b><small>${PLAN_NAME[curPlan()]} · سجّل الدخول بـ Google للمزامنة</small></div></div>`+body.slice(0,i)+sh+body.slice(i);
+ },
+ prog(){
+  const st=streak(),lv=level();const week=[...Array(7)].map((_,k)=>{const d=dayAdd(k-6);return {d,m:G.days[dk(d)]||0}});const mx=Math.max(G.goal,...week.map(w=>w.m));
+  const items=S.books.reduce((a,b)=>a+b.done.length,0),mins=Object.values(G.days).reduce((a,x)=>a+x,0),booksDone=S.books.filter(b=>b.list&&pct(b)>=1).length;
+  return `<header class="hdr"><div><h1>تقدّمي</h1><div class="sub">كل دقيقة تُحتسب</div></div></header><div class="wrap">
+   <div class="hero lvl">${STARBG}<div class="hrow"><div class="lvn"><small>المستوى</small><b>${lv}</b></div><div class="htx"><b>${lvName(lv)} · ${G.xp} نقطة</b><small>${100-G.xp%100} نقطة باقية للمستوى ${lv+1}</small></div><div class="fl">${U.fire}<b>${st}</b><small>يوم</small></div></div><div class="hbar"><span style="width:${G.xp%100}%"></span></div></div>
+   <div class="card"><h3>هذا الأسبوع</h3><div class="week">${week.map(w=>`<div class="wd ${w.m>=G.goal?'full':w.m?'some':''}"><div class="wb"><span style="height:${Math.max(6,w.m/mx*100)}%"></span></div><small>${AR_DAYS[w.d.getDay()].slice(0,3)}</small></div>`).join('')}</div><p class="note" style="margin:8px 0 0">الهدف: ${G.goal} دقائق في اليوم · يمكنك تغييره من الإعدادات</p></div>
+   ${(()=>{if(curPlan()==='free'||!G.planAt)return '';const st=G.planAt,end=st+14*864e5;if(Date.now()>st+30*864e5)return '';const n=Object.keys(G.days).filter(k=>{const t=new Date(k).getTime();return t>=st-864e5&&t<=end&&G.days[k]>0}).length;const left=Math.max(0,Math.ceil((end-Date.now())/864e5));const fin=S.books.some(b=>b.fin&&b.fin>=st);return `<div class="card"><h3>${U.medal} ضمان أول 14 يوما</h3><p class="mute sm" style="margin:0 0 8px">${fin?'أكملت كتابا، أحسنت! الضمان حقّق هدفه.':`اقرأ 10 أيام من أول 14. إن لم تكمل كتابا، الشهر التالي علينا. ${left?`باقي ${left} أيام.`:''}`}</p><div class="mini"><span style="width:${Math.min(1,n/10)*100}%"></span></div><small class="mute">${n} من 10 أيام</small></div>`})()}
+   <div class="tiles four"><div class="tile"><div class="big">${S.books.filter(b=>b.fin&&new Date(b.fin).getFullYear()===new Date().getFullYear()).length}</div><span>كتب أكملتها هذه السنة</span></div><div class="tile"><div class="big">${items}</div><span>مشاهد ودروس</span></div><div class="tile"><div class="big">${mins}</div><span>دقيقة قراءة</span></div><div class="tile"><div class="big">${G.quiz}</div><span>أجوبة صحيحة</span></div></div>
+   <div class="sec"><h2>الإنجازات</h2><small>${G.badges.length} من ${BADGES.length}</small></div>
+   <div class="list">${BADGES.map(b=>{const on=G.badges.includes(b[0]);return `<div class="row ${on?'':'off'}"><span class="ic badge ${on?'on':''}">${on?U.medal:U.lock}</span><span class="tx"><b>${b[1]}</b><small>${b[2]}</small></span>${on?'<span class="okk">✓</span>':''}</div>`}).join('')}</div>
+   ${booksDone?`<p class="note">أكملت ${booksDone} كتاب. أحسنت!</p>`:''}
+  </div>`;
+ },
+ set(){
+  const grp=(t,rows)=>`<div class="gt">${t}</div><div class="grp">${rows.join('')}</div>`;
+  const r=(a,ic,t,v)=>`<button class="gr" data-a="${a}"><span class="gi">${ic}</span><span class="tx">${t}</span><span class="gv">${v||''}</span><span class="ch">${IC.chev}</span></button>`;
+  return `<header class="hdr"><div><h1>الإعدادات</h1></div></header><div class="wrap">
+   ${USER?`<div class="acct"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">${esc(userName()[0]||'م')}</span><div class="tx"><b>${esc(userName())}</b><small>${esc(USER.email||'')} · ${syncState==='err'?'تعذّرت المزامنة':syncState==='busy'?'أزامن…':'متزامن'}</small></div><button class="lk" data-a="logout">خروج</button></div>`:`<button class="acct" data-a="login" style="width:100%;text-align:start"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">م</span><div class="tx"><b>سجّل الدخول بـ Google</b><small>للمزامنة واستعمال Claude · نفس الحساب في كل التطبيقات</small></div></button>`}
+   ${grp('القراءة',[r('sl',IC.chat,'لغة الشرح',langOf(S.set.lang)[1]),r('sd',IC.doc,'العمق الافتراضي',depthOf(S.set.depth)[1]),r('se',IC.star,'من يقرأ الكتاب',S.set.engine==='free'?'مجاني':'Claude'),r('sg',IC.rew,'هدف اليوم',G.goal+' دقيقة'),r('plan',IC.star,'خطتي',PLAN_NAME[curPlan()]),r('smode',IC.cards,'طريقة القراءة',S.set.mode==='full'?'نص كامل':'بطاقات قصيرة'),r('sf',IC.book,'حجم الخط',{17:'صغير',18:'عادي',20:'كبير',22:'كبير جدا'}[S.set.fs]||'عادي'),r('sth',S.set.theme==='dark'?MOONI:SUNI,'المظهر',{light:'فاتح',dark:'داكن'}[S.set.theme]||'تلقائي')])}
+   ${grp('تطبيقاتي',[['ميقات','miqat','مخطط النهار بالصلاة'],['دين','dayn','الديون والمال'],['حب','hob','تطبيق الزوجين'],['مِداد','','الكتب والدورات']].map(a=>{const u=a[1]&&(CFG.APPS||{})[a[1]];const img=`<span class="gi"><img src="icons/app-${a[1]||'midad'}.png" alt="" width="34" height="34" style="border-radius:9px;display:block"></span><span class="tx">${a[0]}<small>${a[2]}</small></span>`;return u?`<a class="gr" href="${u}">${img}<span class="gv">افتح</span><span class="ch">${IC.chev}</span></a>`:`<div class="gr">${img}<span class="gv">مفتوح</span></div>`}))}
+   ${grp('رأيك',[r('fb',IC.chat,'أرسل ملاحظة',(G.fb||[]).length?`أرسلت ${(G.fb||[]).length}`:'اقتراح أو مشكلة')])}
+   ${grp('شارك',[r('invite',U.heart,'ادعُ صديقا','كتاب مجاني له')])}
+   <div class="donate"><b>${U.hand} ساهم في استمرار مِداد</b><p>المجاني فيه أول درسين من كل كتاب. تبرّعك يساعدنا على تغطية تكلفة الذكاء الاصطناعي والبقاء بلا إعلانات.</p><button class="btn gold" data-a="donate">تبرّع</button></div>
+   ${grp('حول',[r('about',IC.doc,'حول مِداد','نسخة تجريبية'),r('reset',IC.trash,'ابدأ من الصفر','')])}
+  </div>`;
+ },
+ add(){
+  return `${back('home','أضف كتابا')}<div class="wrap">
+   <button class="drop" id="drop" data-a="pick"><div class="ico">${IC.up}</div><b>اختر كتابا من هاتفك</b><span class="mute sm">PDF · EPUB · TXT</span><span class="mute sm">أو اسحبه إلى هنا</span></button>
+   ${V.err?`<div class="err">${esc(V.err)}</div>`:''}
+   <div class="grp" style="margin-top:14px"><button class="gr" data-a="se"><span class="gi">${IC.star}</span><span class="tx">من يقرأ الكتاب</span><span class="gv">${S.set.engine==='free'?'مجاني':'Claude'}</span><span class="ch">${IC.chev}</span></button></div>
+   ${!USER&&!isFree()?`<button class="row" data-a="login" style="margin-top:10px"><span class="ic">${IC.star}</span><span class="tx"><b>سجّل الدخول لتستعمل Claude</b><small>بحساب Google، نفس الحساب في كل تطبيقاتي. أو اختر «مجاني».</small></span><span class="ch">${IC.chev}</span></button>`:''}
+   ${isFree()?'':`<div class="lim">${IC.star}<span>${PLAN_NAME[curPlan()]}: ${Math.min(S.used||0,quota())} من ${quota()} هذا الشهر${G.credits?` · رصيد ${G.credits}`:''}</span><div class="mini" style="flex:1"><span style="width:${Math.min(S.used||0,quota())/quota()*100}%"></span></div></div>${fullLeft()?'':`<p class="note">انتهت كتب هذا الشهر. يمكنك رفع كتاب ورؤية أول ${PREVIEW} دروس مجانا، ثم تكمله برصيد أو خطة.</p>`}`}
+   ${DEMOS()}
+   <p class="note">الكتب التي ترفعها تبقى خاصة بك، ولا تُشارك مع أي أحد.</p>
+  </div>`;
+ },
+ build(){
+  const st=V.steps,n=V.note;const L=[['read','قراءة الكتاب'],['detect','معرفة النوع'],['sum',isFree()?'اختيار أهم الجمل':'قراءة الأجزاء بـ Claude'],['path','بناء المسار']];
+  return `<div class="bscr"><div class="bcov">${coverEl({title:V.title,type:''},'xl')}<div class="orb"></div></div><h1>${esc(V.title)}</h1><p class="mute">نجهّز لك رحلتك…</p><div class="hbar big"><span style="width:${V.pct||4}%"></span></div>
+  <div class="steps">${L.map(([k,t],i)=>`<div class="step ${st[k]}"><span class="ic">${st[k]==='done'?'✓':st[k]==='run'?'<span class="spin"></span>':i+1}</span><div class="tx"><b>${t}</b>${n[k]?`<div class="mute sm">${esc(n[k])}</div>`:''}</div></div>`).join('')}</div>
+  <p class="note">كتاب من 300 صفحة يأخذ دقيقة أو دقيقتين. ابقَ في هذه الصفحة حتى ينتهي.</p></div>`;
+ },
+ detect(){
+  const P=pending;const isS=P.type==='story';
+  return `${back('add','')}<div class="wrap">
+   <div class="dcard">${coverEl({title:P.title,type:P.type},'xl')}<span class="pill dark">${IC.star} ${isS?'رواية / قصة':'كتاب تعليمي'}</span><h1>${esc(P.title)}</h1>${P.author?`<div class="mute">${esc(P.author)}</div>`:''}<p class="why">${esc(P.why)}</p></div>
+   <div class="sec"><h2>كيف تريد أن تقرأه؟</h2></div>
+   <div class="list">${[['story','مسار القصة','مشاهد قصيرة دون حرق، شخصيات، و«أين وصلنا؟»'],['course','مسار الدورة','دروس قصيرة، اختبارات، وبطاقات مراجعة']].map(o=>`<button class="opt ${P.type===o[0]?'on':''}" data-a="ptype" data-k="${o[0]}"><span class="dot"></span><span class="tx"><b>${o[1]}</b><small>${o[2]}</small></span></button>`).join('')}</div>
+   <div class="sec"><h2>الإعدادات</h2><small>قابلة للتغيير في أي وقت</small></div>
+   <div class="grp"><button class="gr" data-a="dd"><span class="gi">${IC.doc}</span><span class="tx">العمق</span><span class="gv">${depthOf(P.depth)[1]}</span><span class="ch">${IC.chev}</span></button>${P.engine==='free'?'':`<button class="gr" data-a="dl"><span class="gi">${IC.chat}</span><span class="tx">لغة الشرح</span><span class="gv">${langOf(P.lang)[1]}</span><span class="ch">${IC.chev}</span></button>`}</div>
+   ${P.engine==='free'?`<p class="note">المحرك المجاني يعطيك أهم الجمل من الكتاب بلغته الأصلية.</p>`:''}
+   <div class="sticky"><button class="btn" data-a="build">لنبدأ الرحلة</button></div>
+  </div>`;
+ },
+ book(){
+  const b=book();if(!b){V={name:'home'};return VIEWS.home()}
+  const isS=b.type==='story',n=b.list.length,d=b.done.length,next=b.list.findIndex((x,i)=>!b.done.includes(i));
+  const tile=(a,ic,t,s,dis)=>`<button class="tb" data-a="${a}" ${dis?'disabled':''}><span class="ic">${ic}</span><small>${t}</small></button>`;
+  return `${back('home','',`<button class="ib" data-a="bopts" aria-label="خيارات">${IC.sliders}</button>`)}<div class="wrap">
+   <div class="bhero" style="${coverStyle(b.title)}">${STARBG}<div class="hrow">${coverEl(b,'lg')}<div class="htx"><span class="pill">${isS?'مسار القصة':'دورة'} · ${b.lib?'المكتبة':b.engine==='free'?'مجاني':'Claude'}</span><b>${esc(b.title)}</b>${b.author?`<small>${esc(b.author)}</small>`:''}</div></div>${b.one?`<p dir="auto">${esc(b.one)}</p>`:''}
+   <div class="meta"><span>${n} ${isS?'مشهد':'درس'}</span><span>${b.list.reduce((a,x)=>a+x.minutes,0)} دقيقة</span><span>${depthOf(b.depth)[1]}</span></div><div class="hbar"><span style="width:${d/n*100}%"></span></div></div>
+   ${isIdea(b)?`<button class="srcb" data-a="linksrc"><span class="ai">${IC.doc}</span><span class="tx"><b>${hasSrc(b)?'نسختك مربوطة ✓':'عندك الكتاب؟'}</b><small>${hasSrc(b)?esc(b.mine?.name||b.link||''):'ملخّص بأسلوبنا، ليس نص الكتاب. اربط ملفك أو رابطه لترى المقطع الأصلي'}</small></span><span class="ch">${IC.chev}</span></button>`:''}
+   ${b.preview||libLocked(b)?`<button class="pvb" data-a="unl"><span class="ai">${U.lock}</span><span class="tx"><b>معاينة مجانية · ${PREVIEW} ${isS?'مشاهد':'دروس'}</b><small>اضغط لتكمل الكتاب كاملا</small></span><span class="ch">${IC.chev}</span></button>`:''}
+   ${next>=0?`<button class="btn xl" data-a="item" data-i="${next}">${d?'أكمل':'ابدأ'} · ${isS?'المشهد':'الدرس'} ${next+1}</button>`:`<div class="card fin"><div class="big">${U.trophy}</div><h2>${isS?'أكملت القصة!':'أكملت الدورة!'}</h2><p class="mute">${isS?'الآن يمكنك أن تسأل الكتاب عن أي شيء دون خوف من حرق الأحداث.':'راجع البطاقات لتبقى المعلومات في ذهنك.'}</p></div>`}
+   <div class="tbar">
+    ${isS?tile('chars',IC.users,'الشخصيات',`${b.chars.filter(c=>(+c.first_scene||0)<=Math.max(...b.done,-1)+1).length} لحد الآن`)+tile('recap',IC.rew,'أين وصلنا؟',d?'ملخص 30 ثانية':'من بعد أول مشهد',!d):tile('cards',IC.cards,'بطاقات المراجعة',`${b.cards.length} بطاقة`)+tile('askb',IC.chat,'اسأل الكتاب','مع رقم الجزء')}
+    ${isS?tile('askb',IC.chat,'اسأل الكتاب','بلا حرق'):''}
+    ${tile('bopts',IC.sliders,'خيارات','')}
+   </div>
+   <div class="sec"><h2>${isS?'الرحلة':'خطة الدورة'}</h2><small>${d} من ${n}</small></div>
+   <div class="path">${b.list.map((x,i)=>{const done=b.done.includes(i),pv=isLockedPreview(b,i),now=i===next&&!pv,lock=pv||(isS&&!done&&!now);return `<button class="pn ${done?'done':''} ${now?'now':''} ${lock?'lock':''}" data-a="item" data-i="${i}"><span class="nd">${done?'✓':lock?U.lock:i+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${pv?'بعد المعاينة: أكمل الكتاب كاملا':lock?'مخفيّ حتى لا تُحرق عليك الأحداث':`${x.minutes} دقائق${x.objective?' · '+esc(x.objective):''}`}</small></span>${now?'<span class="nowt">الآن</span>':''}</button>`}).join('')}</div>
+  </div>`;
+ },
+ item(){
+  const b=book();const i=V.i,it=b.list[i],isS=b.type==='story';
+  const j=b.items[`${i}|${b.depth}|${b.lang}`];
+  const head=`<div class="rtop"><button class="ib" data-a="book" aria-label="رجوع">${IC.x}</button><div class="rbar"><span style="width:${(i+(j?.5:0))/b.list.length*100}%"></span></div><span class="rc">${i+1}/${b.list.length}</span>${j?`${('speechSynthesis' in window)?`<button class="ib sm" id="speak" data-a="speak" aria-label="اسمع">${speakLabel(b)}</button>`:''}<button class="ib sm" data-a="more" aria-label="أدوات">⋯</button>`:''}</div><div class="rhead"><small>${isS?'المشهد':'الدرس'} ${i+1} · ${it.minutes} دقائق · ${depthOf(b.depth)[1]}</small><h1>${esc(it.title)}</h1></div>`;
+  if(V.err)return `${head}<div class="wrap"><div class="err">${esc(V.err)}</div><button class="btn" data-a="item" data-i="${i}">أعد</button></div>`;
+  if(!j)return `${head}<div class="wrap"><div class="mute sm" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">${IC.star} ${b.engine==='free'?'أختار أهم الجمل…':isS?'Claude يكتب مشهدك…':'Claude يحضّر درسك…'}</div>${[100,92,96,70,88,94,60].map(w=>`<div class="shim" style="width:${w}%"></div>`).join('')}</div>`;
+  const sec=b.sections[it.part];const pg=sec?.pg?` · ص ${sec.pg[0]}–${sec.pg[1]}`:'';
+  const og=hasSrc(b)?`<button class="ogl" data-a="orig">${IC.doc} ${isIdea(b)?'المقطع الأصلي من نسختك':'اقرأ المقطع الأصلي من الكتاب'}${isIdea(b)?'':pg}</button>`:'';
+  if(S.set.mode!=='full')return cardView(b,i,it,j,head,og);
+  const fin=`${og}<div class="endbox"><button class="btn xl" data-a="finish">${i<b.list.length-1?(isS?'أكملت المشهد ✓':'أكملت الدرس ✓'):(isS?'أكملت القصة':'أكملت الدورة')}</button></div>`;
+  if(isS){
+   return `${head}<div class="wrap"><div class="prose" style="font-size:${S.set.fs}px" dir="auto">${paras(j.text)}</div>${j.hook?`<div class="hook"><small>${U.lock} المشهد التالي</small>${esc(j.hook)}</div>`:''}
+   ${j.quote?`<div class="quote" dir="auto">«${esc(j.quote)}»<small>من النص الأصلي</small></div>`:''}
+   ${j.new_characters?.length?`<div class="sec"><h2>تعرّفت على</h2></div><div class="chips">${j.new_characters.map(c=>charRow(c)).join('')}</div>`:''}
+   ${fin}</div>`;
+  }
+  const q=V.q||0,quiz=j.quiz||[];const cur=quiz[q];
+  return `${head}<div class="wrap"><div class="prose" style="font-size:${S.set.fs}px" dir="auto">${paras(j.content)}</div>
+   ${j.key_points?.length?`<div class="kpc"><h3>${IC.star} خذ معك</h3><ol>${j.key_points.map(k=>`<li dir="auto">${esc(k)}</li>`).join('')}</ol></div>`:''}
+   ${j.example?`<div class="card"><h3>${U.bulb} مثال من الحياة</h3><p style="margin:0" dir="auto">${esc(j.example)}</p></div>`:''}
+   ${j.quote?`<div class="quote" dir="auto">«${esc(j.quote)}»<small>من النص الأصلي</small></div>`:''}
+   <div class="acts">${quiz.length?`<button class="act" data-a="oquiz"><span class="ai">${U.spark}</span><span class="tx"><b>اختبر نفسك</b><small>${quiz.length} أسئلة · +5 نقاط لكل جواب صحيح${V.qd?` · ${V.qd} صحيحة`:''}</small></span><span class="ch">${IC.chev}</span></button>`:''}${j.exercise?`<button class="act" data-a="oex"><span class="ai">${U.pen}</span><span class="tx"><b>تمرين اليوم</b><small>${(()=>{const e=(G.ex||{})[`${b.id}|${i}`];return e?.a?'سجّلت نتيجتك ✓':e?'اخترت تمرينك · اكتب النتيجة':'اختر تمرينا من الكتاب وطبّقه'})()}</small></span><span class="ch">${IC.chev}</span></button>`:''}</div>
+   ${fin}</div>`;
+ },
+ yay(){
+  const b=book(),i=V.i,isS=b.type==='story',last=i>=b.list.length-1,st=streak(),mt=G.days[today()]||0;
+  const j=b.items[`${i}|${b.depth}|${b.lang}`];
+  return `<div class="yay">${STARBG}<div class="conf">${[...Array(22)].map((_,k)=>`<i style="--x:${(k*37)%100}%;--d:${(k%7)*.12}s;--c:${['#E9B949','#FBF3E0','#B6A3FF','#fff'][k%4]}"></i>`).join('')}</div>
+   <div class="burst">${last?U.trophy:U.star}</div><h1>${last?(isS?'أكملت القصة!':'أكملت الدورة!'):(isS?'مشهد رائع!':'درس رائع!')}</h1>
+   <div class="gain"><span>${Math.round(pct(b)*100)}% من الكتاب</span><span>+${V.xp} نقطة</span><span>${U.fire} ${st} ${st===1?'يوم':'أيام'}</span><span>${mt}/${G.goal} دقائق</span></div>
+   ${V.gift?`<div class="nb">${U.medal} هدية: كتاب مجاني أُضيف لرصيدك</div>`:''}${V.nb?.length?V.nb.map(x=>`<div class="nb">${U.medal} إنجاز جديد: <b>${x[1]}</b></div>`).join(''):''}
+   ${!last?`<div class="next"><small>${isS?'المشهد التالي':'الدرس التالي'} · ${b.list[i+1].minutes} دقائق</small><b>${isS?esc(j?.hook||'الأحداث ستنقلب… وليس هناك إلا طريقة واحدة لتعرف.'):esc(b.list[i+1].title)}</b></div><button class="btn xl gold" data-a="gonext">${isS?'أكمل القصة':'الدرس التالي'} ${IC.chev}</button>`:`<div class="next"><b>${isS?'الآن يمكنك أن تسأل الكتاب عن أي شيء دون خوف من حرق الأحداث.':'راجع البطاقات من حين لآخر حتى لا تنسى.'}</b></div><button class="btn xl gold" data-a="sharefin">شارك إنجازك</button>`}
+   <button class="btn ghostw" data-a="book">العودة إلى الكتاب</button></div>`;
+ }
+};
+const AVC=['#6A4AF0','#3A6FC4','#1B8A63','#E4405C','#7A58CC','#9C7420'];
+const charRow=c=>`<div class="char"><span class="av" style="background:${AVC[hash(c.name)%AVC.length]}">${esc(initial(c.name))}</span><div><b>${esc(c.name)}</b>${c.role?` <span class="mute sm">· ${esc(c.role)}</span>`:''}<div class="mute sm" dir="auto">${esc(c.desc||'')}</div></div></div>`;
+const speakLabel=()=>speaking?IC.stop:IC.ear;
+
+async function loadItem(){
+ const b=book(),i=V.i;V.loading=false;
+ try{await genItem(b,i)}catch(e){if(V.name==='item'&&V.i===i){V.err=errText(e)}}
+ if(V.name==='item'&&V.i===i){$('#scr').innerHTML=VIEWS.item()}
+ if(b.engine!=='free'&&i+1<b.list.length&&!isLockedPreview(b,i+1)&&!b.items[`${i+1}|${b.depth}|${b.lang}`])genItem(b,i+1).catch(()=>{});
+}
+
+function cardView(b,i,it,j,head,og){const isS=b.type==='story';const sl=slidesOf(b,j,i);const c=Math.min(V.c||0,sl.length-1);V.c=c;const x=sl[c];
+ const cc=coverCol(b.title);const left=Math.max(1,Math.round((it.minutes||5)*(sl.length-1-c)/Math.max(1,sl.length-1)));
+ const tools=`${('speechSynthesis' in window)?`<button class="ib sm" id="speak" data-a="speak" aria-label="اسمع">${speakLabel(b)}</button>`:''}<button class="ib sm" data-a="more" aria-label="أدوات">⋯</button>`;
+ const top=`<div class="rtop"><button class="ib" data-a="book" aria-label="رجوع">${IC.x}</button><div class="segs">${sl.map((_,k)=>`<i class="${k<c?'on':k===c?'on cur':''}"></i>`).join('')}</div>${tools}</div>
+  <div class="rstrip">${coverEl(b,'rmini')}<div class="rsx"><small>${isS?'المشهد':'الدرس'} ${i+1} من ${b.list.length} · ${esc(b.title)}</small><b dir="auto">${esc(it.title)}</b></div><span class="rtime">${U.clock}${x.k==='end'?'انتهى':left+' د'}</span></div>`;
+ const fs=`--sfs:${S.set.fs}px;--c1:${cc[0]};--c2:${cc[1]}`;let body;
+ const KT={p:[isS?U.feather:U.bulb,isS?'مشهد':'فكرة'],kp:[CKI,'خذ معك'],ex:[U.bulb,'مثال من الحياة'],q:[U.book,'من النص الأصلي'],ch:[U.mask,'شخصيات'],ev:[U.spark,'حدث مهم'],rc:[U.book,'أين وصلنا؟']};
+ if(x.k==='end'){const quiz=j.quiz||[];
+  body=`<div class="slide end" style="${fs}"><div class="endhd">${STARBG}<span class="endic">${U.trophy}</span><small>${isS?'نهاية المشهد':'نهاية الدرس'}</small><b dir="auto">${esc(it.title)}</b><div class="endst"><span>${sl.length-1} بطاقات</span><span>+${isS?10:15} نقطة</span><span>${it.minutes||5} دقائق</span></div></div>
+   ${isS&&j.hook?`<div class="hook"><small>${U.lock} المشهد التالي</small>${esc(j.hook)}</div>`:''}
+   ${!isS?`<div class="acts">${quiz.length?`<button class="act" data-a="oquiz"><span class="ai">${U.spark}</span><span class="tx"><b>اختبر نفسك</b><small>${quiz.length} أسئلة · +5 نقاط لكل جواب صحيح${V.qd?` · ${V.qd} صحيحة`:''}</small></span><span class="ch">${IC.chev}</span></button>`:''}${j.exercise?`<button class="act" data-a="oex"><span class="ai">${U.pen}</span><span class="tx"><b>تمرين اليوم</b><small>${(()=>{const e=(G.ex||{})[`${b.id}|${i}`];return e?.a?'سجّلت نتيجتك ✓':e?'اخترت تمرينك · اكتب النتيجة':'اختر تمرينا وطبّقه'})()}</small></span><span class="ch">${IC.chev}</span></button>`:''}</div>`:''}
+   ${og}<div class="endbox"><button class="btn xl" data-a="finish">${i<b.list.length-1?(isS?'أكملت المشهد ✓':'أكملت الدرس ✓'):(isS?'أكملت القصة':'أكملت الدورة')}</button></div></div>`}
+ else{const first=x.k==='rc'?false:(c===0||(c===1&&sl[0].k==='rc'));const kt=KT[x.k]||KT.p;const num=sl.slice(0,c+1).filter(y=>!y.k).length;
+  const inner=x.k==='kp'?`<div class="kpl">${x.l.map((k,n)=>`<div class="kpr" style="--d:${n*.07}s"><span class="kck">${CKI}</span><span dir="auto">${esc(k)}</span></div>`).join('')}</div>`:x.k==='ch'?`<div class="chips">${x.l.map(charRow).join('')}</div>`:x.k==='rc'?`<div class="rcbox"><b class="rch">أين وصلنا؟</b><p class="rcs">مرّ وقت منذ آخر مرة. هذا ما حدث حتى الآن، باختصار:</p><div class="rcl">${x.l.map((t,n)=>`<div class="rci"><span>${n+1}</span><p dir="auto">${esc(t)}</p></div>`).join('')}</div>${x.last?`<div class="rclast"><small>${U.spark} آخر لحظة مهمة</small><b dir="auto">${esc(x.last.title)}</b></div>`:''}${x.ch.length?`<div class="rcch">${x.ch.map(c=>`<span><i style="background:${AVC[hash(c.name)%AVC.length]}">${esc(initial(c.name))}</i>${esc(c.name)}</span>`).join('')}</div>`:''}</div>`:x.k==='ev'?`<div class="evbox"><span class="evic">${U.spark}</span><b dir="auto">${esc(x.h)}</b><p dir="auto">${esc(x.t)}</p></div>`:x.k==='ex'?`<div class="exbox"><p class="st" dir="auto">${esc(x.t).replace(/\n/g,'<br>')}</p></div>`:`<p class="st" dir="auto">${esc(x.t).replace(/\n/g,'<br>')}</p>`;
+  const hero=first?`<div class="shero">${STARBG}<div class="shcv">${coverEl(b,'')}</div><div class="shtx"><small>${isS?'المشهد':'الدرس'} ${i+1}</small><p class="tt" dir="auto">${esc(it.title)}</p><span>${sl.length-1} بطاقات · ${it.minutes||5} دقائق</span></div></div>`:'';
+  body=`<div class="slide k-${x.k||'p'} ${x.k==='q'?'q':''} ${first?'first':''} ${V.cb?'back':''}" data-a="snext" style="${fs}">${hero}<div class="sbar"><span class="kb">${kt[0]}${kt[1]}${!x.k?` <i>${num}</i>`:''}</span><span class="cn">${c+1}<small>/${sl.length}</small></span></div>${x.k==='q'?'<span class="bq">”</span>':!x.k&&!first?`<span class="bnum">${String(num).padStart(2,'0')}</span>`:''}${x.h&&x.k!=='kp'&&x.k!=='ex'&&x.k!=='q'&&x.k!=='ch'&&x.k!=='ev'&&x.k!=='rc'?`<h3 class="sh" dir="auto">${esc(x.h)}</h3>`:''}<div class="sbody">${inner}</div><div class="sfoot"><span>${esc(b.title)}</span>${first?'<span class="tap">اضغط أو اسحب للمتابعة</span>':`<span>${c+1} من ${sl.length}</span>`}</div></div>`}
+ V.cb=false;const rem=sl.length-1-c;
+ return `${top}<div class="deck ${isS?'sto':'crs'} rs-${window.RS||(isS?(x.k==='ch'||x.k==='end'||x.k==='ev'||x.k==='rc'?'b':'c'):({kp:'d',ex:'d',q:'b',end:'x'}[x.k]||'x'))}" id="deck" style="--c1:${cc[0]};--c2:${cc[1]}">${body}</div><div class="dnav">${c>0?`<button class="ib nvb" data-a="sprev" aria-label="السابق">${IC.chev.replace('<svg','<svg style="transform:scaleX(-1)"')}</button>`:''}${x.k!=='end'?`<button class="btn nxt" data-a="snext"><span>${rem===1?'إلى نهاية '+(isS?'المشهد':'الدرس'):'التالي'}</span>${rem>1?`<small>${rem-1} بطاقات باقية</small>`:''}${IC.chev}</button>`:''}</div>`}
+const SHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>',CKI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function qOrder(){const d=new Date(),seed=d.getFullYear()*400+d.getMonth()*32+d.getDate();const mine=LIBS.filter(L=>inMine(L.id)),rest=LIBS.filter(L=>!inMine(L.id));const sh=a=>a.map(x=>[hash(x.id+seed),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return [...sh(mine),...sh(rest)]}
+const ADDT=`<button class="sb addt" data-a="add"><span class="cover lg addc"><i>+</i><small>PDF · EPUB</small></span><b>أضف كتابك</b><small class="mute sm">بالذكاء الاصطناعي</small></button>`;
+const LIBX={
+'lib-alchemist':{about:'رواية قصيرة عن راعٍ شاب يترك حياته الهادئة ليتبع حلما رآه مرتين. في الطريق يتعلم أن يقرأ العلامات، وأن ينصت إلى قلبه، وأن الرحلة نفسها هي أعظم ما يحصل عليه. من أكثر الروايات قراءة في العالم.',learn:['معنى «الأسطورة الشخصية» وكيف تكتشف حلمك','لماذا نخاف أحيانا من تحقيق أحلامنا','كيف تحوّل خسارة إلى بداية جديدة','أن الرحلة تصنعك أكثر من الوصول'],who:['من يحب القصص القصيرة الملهمة','من يقف أمام قرار كبير في حياته','من يبحث عن رواية سهلة لبداية عادة القراءة'],bio:'باولو كويلو كاتب برازيلي، نُشرت «الخيميائي» سنة 1988 وتُرجمت إلى عشرات اللغات وبيعت منها ملايين النسخ.'},
+'lib-oldsea':{about:'رواية قصيرة عن صياد كوبي عجوز يخرج وحده إلى البحر بعد 84 يوما بلا صيد، فيخوض أطول معركة في حياته. قصة بسيطة عن الصبر والكرامة، وعن رجل يرفض أن يُهزم.',learn:['معنى الصمود حين يكون كل شيء ضدك','كيف تحترم خصمك وأنت تقاتله','قيمة الوفاء بين العجوز والصبي','أن قيمة الإنسان في محاولته لا في نتيجتها'],who:['من يحب القصص القوية القصيرة','من يمر بفترة صعبة ويحتاج دفعة','من يريد أن يعرف لماذا صارت هذه الرواية كلاسيكية'],bio:'إرنست همنغواي كاتب أمريكي، نُشرت «الشيخ والبحر» سنة 1952، وحصل بعدها على جائزة نوبل للأدب سنة 1954.'},
+'lib-atomic':{about:'لماذا تفشل أغلب محاولاتنا للتغيير؟ لأننا نركّز على الأهداف الكبيرة وننسى الأنظمة الصغيرة. يشرح الكتاب كيف تتراكم تحسينات بنسبة ⁦1%⁩ حتى تصنع فرقا ضخما، ويعطيك 4 قوانين بسيطة لبناء أي عادة جيدة والتخلص من أي عادة سيئة.',learn:['لماذا تحسّن ⁦1%⁩ يوميا يغيّر حياتك خلال سنة','القوانين الأربعة لبناء أي عادة','كيف تجعل العادة السيئة صعبة وغير جذابة','كيف تغيّر هويتك، لا أهدافك فقط'],who:['من يبدأ عادات جديدة ثم يتوقف بعد أيام','من يريد نظاما بسيطا بدل الحماس المؤقت','الطلاب والموظفون وكل من يريد تحسين يومه'],bio:'جيمس كلير كاتب ومتحدث أمريكي، يكتب عن العادات واتخاذ القرار والتحسّن المستمر. «العادات الذرية» من أكثر كتب تطوير الذات مبيعا في العالم.'},
+'lib-richdad':{about:'قصة الكاتب مع أبوين: أبوه المتعلّم الذي يعمل بجد من أجل المال، ووالد صديقه الذي لم يكمل دراسته لكنه صار غنيا. من خلال المقارنة بينهما يشرح الكتاب أفكارا بسيطة عن المال لا تُدرَّس في المدرسة.',learn:['الفرق الحقيقي بين الأصل والخصم','لماذا لا يكفي الراتب وحده','لماذا تدفع لنفسك أولا قبل أي مصروف','كيف تتعامل مع الخوف من الخسارة'],who:['من يشعر أن راتبه يختفي كل شهر','الشباب في بداية حياتهم المهنية','من يريد أن يفهم المال بلغة سهلة'],bio:'روبرت كيوساكي رجل أعمال ومستثمر وكاتب أمريكي. نُشر «الأب الغني والأب الفقير» سنة 1997 وصار من أشهر كتب المال الشخصي.'},
+'lib-deepwork':{about:'العمل العميق هو التركيز الكامل على مهمة صعبة دون تشتيت. في زمن الإشعارات صارت هذه القدرة نادرة، ولهذا صارت ثمينة. يشرح الكتاب لماذا يهم التركيز، ويقدّم طرقا عملية لتدريبه وحمايته.',learn:['لماذا صار التركيز مهارة نادرة وثمينة','كيف تختار طريقة تركيز تناسب حياتك','كيف تدرّب عقلك على تحمّل الملل','كيف تقلّل الأعمال السطحية في يومك'],who:['من يتشتت بالهاتف والإشعارات','الطلاب في فترة المراجعة','كل من يعمل بعقله ويريد نتائج أفضل'],bio:'كال نيوبورت أستاذ علوم الحاسوب في جامعة جورجتاون، يكتب عن التركيز والعمل في العصر الرقمي.'},
+'lib-psymoney':{about:'النجاح المالي لا يعتمد على الذكاء أو المعادلات، بل على السلوك. عبر قصص قصيرة يشرح الكتاب كيف يفكر الناس في المال، ولماذا يتخذون قرارات تبدو غريبة، وكيف تبني علاقة هادئة مع المال.',learn:['لماذا لا أحد «مجنون» في قراراته المالية','قوة الوقت والتراكم','لماذا الثروة هي ما لا تراه','كيف تعرف متى تكتفي'],who:['من يريد أن يفهم نفسه مع المال','من يقارن نفسه بالآخرين دائما','من يبحث عن هدوء مالي، لا عن ثراء سريع'],bio:'مورغان هاوسل كاتب ومستثمر، كتب لسنوات عن المال والسلوك. «سيكولوجية المال» من أكثر كتب المال قراءة في السنوات الأخيرة.'}};
+const QUOTES={'lib-alchemist':['حين تريد شيئا بصدق، تبدأ الطريق إليه خطوة بعد خطوة.','الرحلة نفسها هي التي تصنعك، لا الكنز وحده.','الخوف من الفشل يوقف أحلاما أكثر مما يوقفها الفشل نفسه.'],'lib-oldsea':['الإنسان قد يُدمَّر، لكنه لا يُهزم.','قيمتك ليست فيما تعود به، بل في الطريقة التي تقاتل بها.','كل يوم جديد فرصة جديدة.'],'lib-atomic':['تحسّن صغير كل يوم يصنع فرقا كبيرا مع الوقت.','كل فعل صغير صوتٌ للشخص الذي تريد أن تكونه.','لا تعتمد على الإرادة، رتّب المكان.','ابدأ صغيرا جدا حتى لا تجد عذرا.','يوم واحد صدفة، يومان بداية عادة جديدة.'],
+ 'lib-richdad':['الثراء لا يأتي من الراتب الكبير، بل مما تفعله بالمال الذي يبقى.','اسأل «كيف أستطيع؟» بدل «لا أستطيع».','الادخار ليس ما يتبقى، بل ما تأخذه أولا.','اختر عملك بما يعلّمك، لا بالراتب وحده.'],
+ 'lib-deepwork':['ساعة تركيز حقيقي تساوي يوما كاملا من العمل المشتّت.','الانشغال ليس إنتاجية.','لا تخف من الملل، فيه يتدرّب عقلك على التركيز.','خذ استراحات من التشتيت، لا من التركيز.'],
+ 'lib-psymoney':['طريقة تصرفك مع المال أهم بكثير مما تعرفه عنه.','أصعب مهارة مالية أن تعرف متى يكفي.','الصبر والاستمرار يتفوقان على الذكاء والسرعة.','الثروة هي المال الذي لم تصرفه.']};
+function storySlides(id){const L=LIBS.find(x=>x.id===id);return [...(QUOTES[id]||[L.one]).map(t=>({q:t})),{end:1}]}
+function storyRender(){const st=V.story;const L=LIBS.find(x=>x.id===st.id);const sl=storySlides(st.id),x=sl[st.k];$('#story')?.remove();const d=document.createElement('div');d.id='story';d.style.background=`linear-gradient(170deg,${coverCol(L.title).join(',')})`;
+ d.innerHTML=`<div class="sseg">${sl.map((_,k)=>`<i class="${k<=st.k?'on':''}"></i>`).join('')}</div><div class="shd">${coverEl(L,'st')}<b>${esc(L.title)}<br><small style="opacity:.8;font-weight:400">فكرة اليوم</small></b><button class="x" data-a="stclose" aria-label="إغلاق">${IC.x}</button></div>
+ ${x.end?`<div class="sbody"><div class="qmark">“</div><small>أعجبك الاقتباس؟</small><p class="qtx">${esc(L.one)}</p><span style="opacity:.85">${L.list.length} ${L.type==='story'?'مشاهد':'دروس'} · ${L.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></div><button class="btn xl" data-a="stgo">${inMine(L.id)?'أكمل القراءة':'ابدأ · أول درسين مجانا'}</button>`
+ :`<div class="sbody" data-a="stnext"><div class="qmark">“</div><p class="qtx" dir="auto">${esc(x.q)}</p><div class="qby">من أفكار «${esc(L.title)}» · ${esc(L.author)}</div></div><div class="qact"><button class="qb" data-a="qshare" data-f="story">${U.spark} <span>شارك كستوري</span></button><button class="qb" data-a="qshare" data-f="post">${IC.cards} <span>شارك كبوست</span></button></div><p style="text-align:center;opacity:.7;font-size:12px;margin:8px 0 0">اضغط للاقتباس التالي</p>`}`;
+ $('#app').appendChild(d)}
+async function shareQuote(fmt,id,k){const L=LIBS.find(x=>x.id===id);if(!L)return;const q=(QUOTES[id]||[L.one])[k]||L.one;
+ const W=1080,H=fmt==='story'?1920:1080;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');const [c1,c2]=coverCol(L.title);
+ const gr=g.createLinearGradient(0,0,W*0.4,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.arc(W*0.85,H*0.12,W*0.35,0,7);g.fill();g.beginPath();g.arc(W*0.1,H*0.9,W*0.3,0,7);g.fill();
+ const ff=getComputedStyle(document.body).fontFamily;const rtl=/[؀-ۿ]/.test(q);g.direction=rtl?'rtl':'ltr';g.textAlign=rtl?'right':'left';const X=rtl?W-110:110;
+ g.fillStyle='#E9B949';g.font=`700 ${fmt==='story'?260:200}px Georgia,serif`;g.fillText('“',X,fmt==='story'?620:330);
+ let fs=fmt==='story'?84:70;g.fillStyle='#fff';const wrap=()=>{g.font=`700 ${fs}px ${ff}`;const words=q.split(/\s+/),lines=[];let cur='';for(const w of words){const t=cur?cur+' '+w:w;if(g.measureText(t).width>W-220&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines};
+ let lines=wrap();while(lines.length>(fmt==='story'?8:6)&&fs>44){fs-=6;lines=wrap()}
+ const lh=fs*1.6,top=(fmt==='story'?720:420);lines.forEach((l,k)=>g.fillText(l,X,top+k*lh));
+ const by=top+lines.length*lh+40;g.fillStyle='#E9B949';g.fillRect(rtl?X-120:X,by,120,6);g.fillStyle='rgba(255,255,255,.85)';g.font=`500 ${fmt==='story'?40:34}px ${ff}`;g.fillText(`من أفكار «${L.title}» · ${L.author}`,X,by+70);
+ g.textAlign='center';g.direction='rtl';g.fillStyle='#fff';g.font=`700 ${fmt==='story'?48:40}px ${ff}`;g.fillText('مِداد',W/2,H-(fmt==='story'?170:80));g.fillStyle='rgba(255,255,255,.7)';g.font=`400 ${fmt==='story'?32:26}px ${ff}`;g.fillText('كل كتاب يصبح رحلة قصيرة',W/2,H-(fmt==='story'?115:40));
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`midad-${fmt}.png`,{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'مِداد'});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:file.name,data:blob});toast(fmt==='story'?'حُفظت صورة الستوري ✓':'حُفظت صورة البوست ✓');return}if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'مِداد'});return}const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('حُفظت الصورة ✓');return}catch(e){toast('لم تُحفظ الصورة');return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast(fmt==='story'?'حُفظت صورة الستوري ✓':'حُفظت صورة البوست ✓')}
+
+let tx0=null,ty0=null;
+document.addEventListener('touchstart',e=>{if(!e.target.closest('#deck'))return;tx0=e.touches[0].clientX;ty0=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;tx0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){V.swiped=Date.now();if(dx>0)A.snext();else A.sprev()}},{passive:true});
+document.addEventListener('keydown',e=>{if(V.name!=='item'||$('#sh')||/input|textarea/i.test(e.target.tagName))return;if(e.key==='ArrowLeft')A.snext();else if(e.key==='ArrowRight')A.sprev()});
+
+/* ---------- sheets ---------- */
+function sheet(title,html){closeSheet();const d=document.createElement('div');d.className='sheet-bg';d.id='sh';d.innerHTML=`<div class="sheet" role="dialog" aria-label="${esc(title)}"><div class="grab"></div><div class="hd"><h2>${esc(title)}</h2><button class="x" data-a="close" aria-label="إغلاق">${IC.x}</button></div><div id="shb">${html}</div></div>`;d.addEventListener('click',e=>{if(e.target===d)closeSheet()});$('#app').appendChild(d)}
+function closeSheet(){$('#sh')?.remove()}
+const shb=h=>{const x=$('#shb');if(x)x.innerHTML=h};
+function toast(t){$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;$('#app').appendChild(d);setTimeout(()=>d.remove(),2600)}
+let chat=[];
+function fbHTML(){return `<p class="mute sm">مِداد في مرحلة التجربة. كل ملاحظة نقرؤها بأنفسنا ونحسّن بها التطبيق.</p>${optList('fbk',[['idea','اقتراح أو فكرة'],['bug','مشكلة أو خطأ'],['like','شيء أعجبني'],['book','كتاب أريده في المكتبة']],V.fbk)}<textarea id="fbt" rows="4" placeholder="اكتب هنا…" style="width:100%;margin-top:12px;border-radius:14px;border:1px solid var(--line);padding:12px;font:inherit;background:var(--card);color:var(--ink)"></textarea><button class="btn" data-a="fbsend" style="margin-top:12px">أرسل</button>`}
+function chatHTML(b){return `${chat.length?'':`<p class="mute sm">${b.type==='story'?'اسأل عن الشخصيات أو الأحداث أو معنى أي شيء. الجواب يبقى في حدود ما قرأته فقط.':'اسأل عن أي فكرة في الكتاب، أو كيف تطبّقها.'}</p>`}${chat.map(m=>`<div class="msg ${m.me?'me':'ai'}" dir="auto">${esc(m.t)}${m.ref?`<small>${esc(m.ref)}</small>`:''}</div>`).join('')}<div class="inrow"><textarea id="q" rows="2" placeholder="اكتب سؤالك…"></textarea><button class="send" data-a="sendq" aria-label="أرسل">${IC.send}</button></div>`}
+const SUNI='<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOONI='<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function applyTheme(){const t=S.set.theme;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0F1412':'#F7F5F0'}
+const optList=(a,items,cur)=>`<div class="list">${items.map(x=>`<button class="opt ${cur===x[0]?'on':''}" data-a="${a}" data-k="${x[0]}"><span class="dot"></span><span class="tx"><b>${x[1]}</b>${x[2]?`<small>${x[2]}</small>`:''}</span></button>`).join('')}</div>`;
+function stopSpeak(){if(speaking){try{TTS?.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}speaking=false}}
+
+/* ---------- actions ---------- */
+const A={
+ ptype(e){pending.type=e.dataset.k;render()},
+ pdepth(e){pending.depth=e.dataset.k;S.set.depth=e.dataset.k;save();closeSheet();render()},
+ plang(e){pending.lang=e.dataset.k;S.set.lang=e.dataset.k;save();closeSheet();render()},
+ dd(){sheet('العمق',optList('pdepth',DEPTHS,pending.depth))},
+ dl(){sheet('لغة الشرح',optList('plang',LANGS,pending.lang))},
+ more(){const b=book(),s=b.sections[b.list[V.i].part];sheet('أدوات',`<div class="grp">${hasSrc(b)?`<button class="gr" data-a="orig"><span class="gi">${IC.doc}</span><span class="tx">المقطع الأصلي</span><span class="gv">${!isIdea(b)&&s?.pg?`ص ${s.pg[0]}–${s.pg[1]}`:''}</span><span class="ch">${IC.chev}</span></button>`:`<button class="gr" data-a="linksrc"><span class="gi">${IC.doc}</span><span class="tx">عندك الكتاب؟<small>اربطه لترى المقطع الأصلي</small></span><span class="ch">${IC.chev}</span></button>`}<button class="gr" data-a="smode"><span class="gi">${IC.cards}</span><span class="tx">طريقة القراءة</span><span class="gv">${S.set.mode==='full'?'نص كامل':'بطاقات'}</span><span class="ch">${IC.chev}</span></button><button class="gr" data-a="depth"><span class="gi">${IC.cap}</span><span class="tx">العمق</span><span class="gv">${depthOf(b.depth)[1]}</span><span class="ch">${IC.chev}</span></button><button class="gr" data-a="sf"><span class="gi" style="font-weight:700">Aa</span><span class="tx">حجم الخط</span><span class="gv"></span><span class="ch">${IC.chev}</span></button>${b.engine!=='free'?`<button class="gr" data-a="report"><span class="gi">${U.spark}</span><span class="tx">أبلغ عن مشكلة<small>نرجع لك الكتاب + كتابا زائدا</small></span><span class="gv">${b.reported?'تم ✓':''}</span><span class="ch">${IC.chev}</span></button>`:''}</div>`)},
+ report(){const b=book();if(b.reported){toast('أبلغت عن هذا الكتاب سابقا، شكرا لك');return}sheet('ما المشكلة؟',`<p class="mute sm">رأيك يحسّن مِداد. سنرجع لك رصيد هذا الكتاب + كتابا زائدا.</p>${optList('reportok',[['wrong','معلومات غير موجودة في الكتاب أو خاطئة'],['missing','أجزاء مهمة ناقصة'],['lang','اللغة أو الأسلوب سيئ'],['other','مشكلة أخرى']],'')}`)},
+ reportok(e){const b=book();if(b.reported)return;b.reported={why:e.dataset.k,i:V.i,at:Date.now()};G.credits=(G.credits||0)+2;save();closeSheet();toast('شكرا! أضفنا كتابين إلى رصيدك')},
+ unl(){unlockSheet(book())},
+ unlock(e){const b=book();if(!b)return;if(e.dataset.k==='quota'&&(S.used||0)<quota())S.used=(S.used||0)+1;else if(e.dataset.k==='credit'&&(G.credits||0)>0)G.credits--;else{toast('لا يوجد رصيد كاف');return}b.preview=false;if(b.lib)b.unlocked=true;save();closeSheet();toast('الكتاب مفتوح كاملا الآن ✓');render()},
+ async invite(){const code=G.code||(G.code=Math.random().toString(36).slice(2,8));save();const url=location.origin+location.pathname+'?ref='+code;const text='جرّب مِداد: يحوّل أي كتاب إلى رحلة قصة أو دورة قصيرة. بهذا الرابط تحصل على كتاب مجاني:';try{if(navigator.share){await navigator.share({title:'مِداد',text,url});return}}catch(e){return}try{await navigator.clipboard.writeText(text+' '+url);toast('نُسخ رابط الدعوة ✓')}catch(e){toast(url)}},
+ async sharefin(){const b=book();const days=Object.keys(G.days).length;const text=`أكملت «${b.title}» على مِداد 🎉 ${b.list.length} ${b.type==='story'?'مشاهد':'دروس'}، ${G.xp} نقطة.`;try{if(navigator.share){await navigator.share({title:'مِداد',text,url:location.origin+location.pathname});return}}catch(e){return}try{await navigator.clipboard.writeText(text);toast('نُسخ ✓ ألصقه في الستوري')}catch(e){toast(text)}},
+
+ snext(){if(V.name!=='item')return;if(V.swiped&&Date.now()-V.swiped<350&&event?.type==='click')return;const b=book();const j=b.items[`${V.i}|${b.depth}|${b.lang}`];if(!j)return;const n=slidesOf(b,j,V.i).length;if((V.c||0)<n-1){stopSpeak();V.c=(V.c||0)+1;rerenderItem();$('#scr').scrollTop=0}},
+ sprev(){if(V.name!=='item'||!(V.c>0))return;stopSpeak();V.c--;V.cb=true;rerenderItem();$('#scr').scrollTop=0},
+ bopts(){const b=book();const r=(a,ic,t,v,sm)=>`<button class="gr" data-a="${a}"><span class="gi">${ic}</span><span class="tx">${t}${sm?`<small>${sm}</small>`:''}</span><span class="gv">${v||''}</span><span class="ch">${IC.chev}</span></button>`;
+  sheet('خيارات الكتاب',`<div class="gt">القراءة</div><div class="grp">${r('depth',IC.cap,'العمق',depthOf(b.depth)[1])}${r('smode',IC.cards,'طريقة القراءة',S.set.mode==='full'?'نص كامل':'بطاقات')}${r('sf',`<span style="font-weight:700">Aa</span>`,'حجم الخط',{17:'صغير',18:'عادي',20:'كبير',22:'كبير جدا'}[S.set.fs]||'عادي')}</div>
+  <div class="gt">الكتاب</div><div class="grp">${isIdea(b)?r('linksrc',IC.doc,'نسختك من الكتاب',hasSrc(b)?'مربوطة ✓':'غير مربوطة','لترى المقطع الأصلي'):''}${b.type==='story'?'':r('cards',IC.cards,'بطاقات المراجعة',b.cards.length+' بطاقة')}${r('askb',IC.chat,'اسأل الكتاب','')}${!b.lib&&b.engine!=='free'?r('report',U.spark,'أبلغ عن مشكلة','','نرجع لك الكتاب + كتابا زائدا'):''}</div>
+  <div class="grp" style="margin-top:14px"><button class="gr" data-a="del" style="color:var(--bad)"><span class="gi" style="color:var(--bad)">${IC.trash}</span><span class="tx">احذف الكتاب</span><span class="gv"></span></button></div>`)},
+ smode(){sheet('طريقة القراءة',optList('setmode',[['cards','بطاقات قصيرة','فكرة واحدة في كل شاشة، بحال القصص'],['full','نص كامل','كل الدرس في صفحة واحدة']],S.set.mode==='full'?'full':'cards'))},
+ setmode(e){S.set.mode=e.dataset.k;save();closeSheet();if(V.name==='item'){V.c=0;rerenderItem()}else{const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y}},
+ store(){V={name:'store'};render()},
+ lib(){V={name:'lib'};render()},
+ libv(e){const L=LIBS.find(x=>x.id===e.dataset.id);if(!L)return;closeSheet();V={name:'libp',id:L.id,from:V.name==='libp'?V.from:V.name};render();$('#scr').scrollTop=0},
+ mine(){V={name:'mine',from:TABS.includes(V.name)?V.name:'me'};render()},
+ lpback2(){V={name:V.from||'me'};render()},
+ libk(e){S.set.libk=e.dataset.k;save();const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y},
+ lpback(){V={name:V.from&&VIEWS[V.from]&&V.from!=='book'?V.from:'home'};render()},
+ addlib(e){const b=addLib(e.dataset.id);if(!b)return;closeSheet();chat=[];V={name:'book',id:b.id};render()},
+ linksrc(){const b=book();sheet('اربط نسختك من الكتاب',`<p class="mute sm">هذا ملخّص بأسلوب مِداد. إن كان عندك الكتاب، اربطه لترى المقطع الأصلي في كل درس. الملف يبقى في هاتفك ولا يُرفع لأي مكان.</p><div class="grp"><button class="gr" data-a="pick2"><span class="gi">${IC.up}</span><span class="tx">ارفع ملف الكتاب<small>PDF · EPUB · TXT</small></span><span class="gv">${b.mine?esc(b.mine.name):''}</span><span class="ch">${IC.chev}</span></button></div><p class="mute sm" style="margin:14px 0 0">أو ضع رابط الكتاب (متجر، Google Books، مكتبتك…)</p><input class="urlin" id="lurl" type="url" placeholder="https://" value="${esc(b.link||'')}"><button class="btn" data-a="savelink">احفظ الرابط</button>${b.mine||b.link?`<button class="btn line" style="margin-top:8px" data-a="unlink">ألغِ الربط</button>`:''}`)},
+ pick2(){$('#file2').click()},
+ savelink(){const b=book();const u=($('#lurl')?.value||'').trim();if(!/^https?:\/\/\S+\.\S+/.test(u)){toast('اكتب رابطا صحيحا يبدأ بـ https://');return}b.link=u;save();closeSheet();toast('حُفظ الرابط ✓');render()},
+ unlink(){const b=book();b.link='';b.mine=null;delete MINE[b.id];try{localStorage.removeItem('midad.mine.'+b.id)}catch(e){}save();closeSheet();toast('أُلغي الربط');render()},
+
+ story(e){const L=LIBS.find(x=>x.id===e.dataset.id);if(!L)return;G.seen=G.seen||{};G.seen[L.id]=1;save();V.story={id:L.id,k:0};storyRender()},
+ stnext(){const st=V.story;if(!st)return;const n=storySlides(st.id).length;if(st.k<n-1){st.k++;storyRender()}},
+ stprev(){const st=V.story;if(st&&st.k>0){st.k--;storyRender()}},
+ stclose(){$('#story')?.remove();V.story=null;if(V.name==='home'){const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y}},
+ stgo(){const id=V.story?.id;$('#story')?.remove();V.story=null;const b=addLib(id);if(b){chat=[];V={name:'book',id:b.id};render()}},
+
+ pickui(e){const was=S.set.ui;S.set.ui=e.dataset.k;if(was&&was!=='ar'&&e.dataset.k!==was){if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();location.reload();return}if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();closeSheet();applyLang();render()},
+ sui(){sheet('لغة التطبيق',optList('pickui',UILANGS,S.set.ui||'ar'))},
+ qshare(e){shareQuote(e.dataset.f,e.dataset.id,+e.dataset.k)},
+ build(){build()},
+ nextq(){const j=book().items[`${V.i}|${book().depth}|${book().lang}`];if(V.q>=j.quiz.length-1){V.q=0;V.pick=null;closeSheet();V.sh=null;toast(`أنهيت الاختبار · ${V.qd||0} من ${j.quiz.length} صحيحة`);rerenderItem();return}V.q++;V.pick=null;refreshAct()},
+ oquiz(){V.sh='quiz';V.q=0;V.pick=null;V.qd=0;sheet('اختبر نفسك',quizHTML())},
+ expick(e){const b=book();G.ex=G.ex||{};G.ex[`${b.id}|${V.i}`]={pick:+e.dataset.k};save();refreshAct()},
+ exre(){const b=book();delete G.ex[`${b.id}|${V.i}`];V.exa='';V.exfb='';save();refreshAct()},
+ oex(){V.sh='ex';sheet('تمرين اليوم',exHTML())},
+ async exfb(){const b=book(),j=b.items[`${V.i}|${b.depth}|${b.lang}`];const a=$('#ex').value.trim();if(!a){toast('اكتب ما حدث أولا');return}V.exa=a;const key=`${b.id}|${V.i}`;G.ex=G.ex||{};const st=G.ex[key]||{pick:-1};const first=!st.a;st.a=a;G.ex[key]=st;if(first){G.xp+=10;checkBadges();toast('+10 نقاط على التطبيق')}save();const task=st.pick>=0?exOpts(j)[st.pick]:'an action of their own choice from the lesson';
+  if(b.engine==='free'){V.exfb='أحسنت على التطبيق! الكتابة عن النتيجة تثبّت العادة. مع Claude ستحصل على تعليق شخصي وخطوة للغد.';refreshAct();return}V.exfb='Claude يقرأ نتيجتك…';refreshAct();
+  try{V.exfb=await ask(`A learner of the book "${b.title}" (lesson: "${b.list[V.i].title}") chose this practice: "${task}". They report what they did and the result: "${a}". Reply warmly in 2 to 4 sentences: acknowledge the result, link it to an idea from the book, and give ONE concrete next step for tomorrow. Write in ${langOf(b.lang)[2]}. Output only the reply.`,{tier:'quick',json:false})}catch(err){V.exfb=errText(err)}refreshAct()},
+ orig(){const b=book(),it=b.list[V.i],s=b.sections[it.part];
+  if(isIdea(b)){if(!hasSrc(b)){A.linksrc();return}const f=b.mine?findMine(b,it.part):null;
+   if(f){sheet('من نسختك',`<p class="mute sm">أقرب مقطع لهذا الدرس في «${esc(b.mine.name)}»${f.pg?` · الصفحة ${f.pg}`:''}. البحث تلقائي، قد لا يكون دقيقا تماما.</p><div class="card prose" dir="auto">${paras(f.t)}</div>${b.link?`<a class="btn line" href="${esc(b.link)}" target="_blank" rel="noopener">افتح الرابط</a>`:''}`);return}
+   if(b.link){sheet('الكتاب الأصلي',`<p class="mute sm">${b.mine?'لم نجد مقطعا واضحا في ملفك لهذا الدرس. ':''}افتح كتابك من الرابط الذي حفظته.</p><a class="btn" href="${esc(b.link)}" target="_blank" rel="noopener">افتح الكتاب</a>`);return}
+   sheet('من نسختك',`<p class="mute sm">لم نجد مقطعا واضحا لهذا الدرس في ملفك. جرّب ملفا آخر أو ضع رابط الكتاب.</p><button class="btn" data-a="linksrc">غيّر الملف أو الرابط</button>`);return}const raw=RAW[b.id]?.[it.part];const t=(raw||s.excerpt||'').slice(0,3000);
+  sheet('المقطع الأصلي',`<p class="mute sm">الجزء ${it.part+1}${s.pg?` · الصفحات ${s.pg[0]}–${s.pg[1]}`:''}${raw?'':' · مقتطف محفوظ'}</p><div class="card prose" dir="auto">${paras(t)}${(raw||s.excerpt||'').length>3000?'<p class="mute">…</p>':''}</div>`)},
+ async speak(){const b=book(),j=b.items[`${V.i}|${b.depth}|${b.lang}`];if(!j)return;
+  if(b.engine==='free'||!TTS){if(speaking){speechSynthesis.cancel();speaking=false;const x=$('#speak');if(x)x.innerHTML=speakLabel();return}const t=(b.type==='story'?j.text:j.content)||'';localSpeak(t.slice(0,4000),/[\u0600-\u06FF]/.test(t)?'ar':/[éèàç]/.test(t)?'fr':'en');const x=$('#speak');if(x)x.innerHTML=speakLabel();return}
+  if(!TTS)return;if(speaking){TTS.stop();return}const lg=langOf(b.lang)[3];
+  const t=(b.type==='story'?[j.text,j.hook]:[j.content]).join('\n').split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  const lines=[];for(const p of t){for(let k=0;k<p.length;k+=1800)lines.push({text:p.slice(k,k+1800),language:lg})}
+  try{await TTS.speak(lines)}catch(err){if(err&&err.code==='rate_limited')toast('انتظر قليلا وأعد المحاولة')}},
+ chars(){const b=book();const reach=Math.max(...b.done,-1)+1;const cs=b.chars.filter(c=>(+c.first_scene||0)<=reach);
+  sheet('الشخصيات',cs.length?`<p class="mute sm">فقط الشخصيات التي ظهرت حتى المشهد ${reach+1}، والوصف دون حرق.</p><div class="chips">${cs.map(charRow).join('')}</div>`:`<div class="empty">${IC.users}<p>ابدأ أول مشهد لتتعرف على الشخصيات.</p></div>`)},
+ async recap(){const b=book();if(!b.done.length)return;sheet('أين وصلنا؟',`<div class="card"><div class="mute sm">Claude يذكّرك…</div><div class="shim"></div><div class="shim" style="width:80%"></div><div class="shim" style="width:60%"></div></div>`);
+  const done=[...b.done].sort((a,c)=>a-c);const parts=[...new Set(done.map(i=>b.list[i].part))];
+  if(b.engine==='free'){shb(`<p class="mute sm">أهم جملة من كل مشهد قرأته (المحرك المجاني لا يكتب ملخصا بكلماته).</p><div class="card prose" dir="auto">${parts.map(p=>`<p>${esc(b.sections[p].quote)}</p>`).join('')}</div><button class="btn" data-a="close">لنكمل</button>`);return}
+  try{const t=await ask(`The reader of the novel "${b.title}" paused and wants a 30-second recap of what they have read so far. Scenes they finished: ${done.map(i=>b.list[i].title).join(' | ')}. Summaries of those parts: ${parts.map(p=>b.sections[p].summary).join('\n')}.
+Write a warm recap in 5 to 7 short sentences, ending with where the story stands now. NEVER mention anything after the last finished scene. Write in ${langOf(b.lang)[2]}. Output only the recap.`,{tier:'quick',json:false});
+   shb(`<div class="card prose">${paras(t)}</div><button class="btn" data-a="close">لنكمل</button>`)}catch(e){shb(`<div class="err">${esc(errText(e))}</div>`)}},
+ askb(){sheet('اسأل الكتاب',chatHTML(book()))},
+ async sendq(){const b=book();const q=$('#q')?.value.trim();if(!q)return;chat.push({me:1,t:q});chat.push({t:'…'});shb(chatHTML(b));
+  const reach=b.type==='story'?Math.max(...b.done,-1)+1:b.list.length-1;const maxPart=b.type==='story'?(b.list[Math.min(reach,b.list.length-1)]?.part??0):b.sections.length-1;
+  const secs=b.sections.slice(0,maxPart+1);const words=q.split(/\s+/).filter(w=>w.length>2);
+  let best=-1,bs=0;const raw=RAW[b.id];if(raw)for(let k=0;k<=maxPart;k++){const sc=words.reduce((a,w)=>a+(raw[k].split(w).length-1),0);if(sc>bs){bs=sc;best=k}}
+  if(b.engine==='free'){const r=localAnswer(b,q,maxPart);const s=b.sections[r.part-1];chat[chat.length-1]={t:r.answer,ref:s?`جمل من الجزء ${r.part}${s.pg?` · الصفحات ${s.pg[0]}–${s.pg[1]}`:''}`:''};shb(chatHTML(b));return}
+  try{const r=await ask(`You answer questions about the book "${b.title}" using only the book.${b.type==='story'?' The reader has only read up to the parts below: never reveal anything beyond them; if the answer needs later parts, say kindly that they will find out soon.':''}
+Book parts:
+${secs.map((s,i)=>`[Part ${i+1}${s.pg?`, pages ${s.pg[0]}-${s.pg[1]}`:''}] ${s.summary}`).join('\n')}
+${best>=0?`Original text of part ${best+1}:\n"""${raw[best].slice(0,8000)}"""\n`:''}Question: ${q}
+Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part":number of the most relevant part}`,{tier:'default'});
+   const s=b.sections[(+r.part||1)-1];chat[chat.length-1]={t:r.answer||'',ref:s?`الجزء ${r.part}${s.pg?` · الصفحات ${s.pg[0]}–${s.pg[1]}`:''}`:''}}catch(e){chat[chat.length-1]={t:errText(e)}}
+  shb(chatHTML(b));const sh=$('#sh .sheet');if(sh)sh.scrollTop=sh.scrollHeight},
+ cards(){const b=book();V.ci=0;V.cf=false;cardSheet(b)},
+ flip(){V.cf=!V.cf;$('#fc')?.classList.toggle('f',V.cf)},
+ cnext(){V.ci++;V.cf=false;cardSheet(book())},
+ tab(e){V={name:e.dataset.tab};render()},
+ add(){V={name:'add'};render()},
+ pick(){$('#file').click()},
+ demo(e){startDemo(e.dataset.k)},
+ open(e){V={name:'book',id:e.dataset.id};chat=[];render()},
+ home(){V={name:'home'};render()},
+ book(){stopSpeak();V={name:'book',id:V.id};render()},
+ item(e){const id=e.dataset.id||V.id;const i=+e.dataset.i;const b=S.books.find(x=>x.id===id);if(!b)return;if(isLockedPreview(b,i)){V.id=id;unlockSheet(b);return}if(b.type==='story'&&!b.done.includes(i)){const nx=b.list.findIndex((x,k)=>!b.done.includes(k));if(i>nx){toast('أكمل المشاهد السابقة حتى لا تُحرق عليك الأحداث');return}}stopSpeak();V={name:'item',id,i,loading:true,q:0,pick:null};render()},
+ depth(){const b=book();sheet('العمق',`<p class="mute sm">إلى أي حد تريد التفاصيل؟ يُطبَّق على ${b.type==='story'?'المشاهد':'الدروس'} القادمة، وعلى الحالي إن كنت فيه.</p>${optList('setdepth',DEPTHS,b.depth)}`)},
+ setdepth(e){const b=book();b.depth=e.dataset.k;save();closeSheet();if(V.name==='item'){V.loading=true;V.pick=null;V.q=0}render()},
+ sf(){sheet('حجم الخط',optList('setfs',[['17','صغير'],['18','عادي'],['20','كبير'],['22','كبير جدا']],String(S.set.fs)))},
+ sth(){sheet('المظهر',optList('setth',[['auto','تلقائي','حسب إعداد هاتفك'],['light','فاتح'],['dark','داكن','مريح للقراءة في الليل']],S.set.theme||'auto'))},
+ setth(e){S.set.theme=e.dataset.k==='auto'?'':e.dataset.k;applyTheme();save();closeSheet();const s=$('#scr');const y=s.scrollTop;s.innerHTML=VIEWS[V.name]();s.scrollTop=y},
+ setfs(e){S.set.fs=+e.dataset.k;save();closeSheet();const s=$('#scr');const y=s.scrollTop;s.innerHTML=VIEWS[V.name]();s.scrollTop=y},
+ finish(){const b=book(),i=V.i;b.lastAt=Date.now();b.rcSeen=null;stopSpeak();const first=!b.done.includes(i);if(first)b.done.push(i);let xp=0,nb=[],gift=false;if(first){xp=b.type==='story'?20:30;if(b.done.length>=b.list.length){xp+=50;b.fin=Date.now();if(!b.rewarded&&!b.lib&&b.engine!=='free'&&b.list.length>=5){b.rewarded=true;G.credits=(G.credits||0)+1;gift=true}}nb=award(b.list[i].minutes,xp)}save();V={name:'yay',id:b.id,i,xp,nb,gift};render()},
+ gonext(){const b=book();if(isLockedPreview(b,V.i+1)){unlockSheet(b);return}V={name:'item',id:b.id,i:V.i+1,loading:true,q:0,pick:null};render()},
+ ans(e){const b=book();V.pick=+e.dataset.k;const j=b.items[`${V.i}|${b.depth}|${b.lang}`];const cur=j.quiz[V.q||0];const key=`${b.id}|${V.i}|${V.q||0}`;if(V.pick===+cur.answer){V.qd=(V.qd||0)+1;G.ans=G.ans||{};if(!G.ans[key]){G.ans[key]=1;G.quiz++;G.xp+=5;const nb=checkBadges();save();toast(nb.length?`إنجاز جديد: ${nb[0][1]}`:'+5 نقاط')}}refreshAct()},
+ sl(){sheet('لغة الشرح',optList('slang',LANGS,S.set.lang))},
+ slang(e){S.set.lang=e.dataset.k;save();closeSheet();render()},
+ sd(){sheet('العمق الافتراضي',optList('sdepth',DEPTHS,S.set.depth))},
+ sdepth(e){S.set.depth=e.dataset.k;save();closeSheet();render()},
+ se(){sheet('من يقرأ الكتاب',optList('eng2',[['claude','Claude · جودة عالية','يفهم ويعيد الحكي بلغتك'],['free','مجاني · داخل الهاتف','أهم الجمل من الكتاب، بلا تكلفة']],S.set.engine))},
+ eng2(e){S.set.engine=e.dataset.k;save();closeSheet();render()},
+ sg(){sheet('هدف اليوم',optList('sgoal',GOALS,String(G.goal)))},
+ sgoal(e){G.goal=+e.dataset.k;save();closeSheet();render()},
+ fb(){V.fbk=V.fbk||'idea';sheet('رأيك يهمّنا',fbHTML())},
+ fbk(e){V.fbk=e.dataset.k;const t=$('#fbt')?.value||'';shb(fbHTML());$('#fbt').value=t},
+ fbsend(){const t=($('#fbt')?.value||'').trim();if(t.length<3){toast('اكتب ملاحظتك أولا');return}G.fb=G.fb||[];const first=!G.fb.length;G.fb.push({k:V.fbk,t,at:Date.now(),v:'proto'});if(first)G.xp+=20;save();closeSheet();toast(first?'شكرا! وصلتنا ملاحظتك · +20 نقطة':'شكرا! وصلتنا ملاحظتك');if(V.name==='set'||V.name==='home')render()},
+ about(){sheet('حول مِداد',`<div class="card"><p>مِداد يحوّل أي كتاب إلى رحلة قصيرة: رواية تعيشها في مشاهد دون حرق للأحداث، أو كتاب تعليمي يصبح دورة بدروس واختبارات.</p><p class="mute sm" style="margin:0">نسخة تجريبية · كتبك خاصة بك ولا تُشارَك مع أي أحد</p></div><div class="card"><h3>من صنعه؟</h3><p style="margin:0">صنعه مطوّر مغربي لأن عنده كتبا كثيرة لم يكملها. التطبيق ما زال في التجربة، ورأيك يصنع الفرق.</p></div>`)},
+ donate(){sheet('شكرا على دعمك',donateHTML())},
+ login(){signIn()},
+ logout(){signOut()},
+ cpy(e){const v=e.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('نُسخ ✓')).catch(()=>toast(v))},
+ del(){const b=book();sheet('حذف الكتاب؟',`<p>«${esc(b.title)}» وتقدّمك سيُحذفان من هذا الجهاز.</p><button class="btn" style="background:var(--bad)" data-a="delok">نعم، احذفه</button><button class="btn line" data-a="close">لا، أبقِه</button>`)},
+ delok(){S.books=S.books.filter(b=>b.id!==V.id);save();closeSheet();V={name:'lib'};render()},
+ async ping(){toast('أتواصل مع Claude…');try{await ask('Reply with the single word OK.',{tier:'quick',json:false});S.ok=true;save();V.err=null;toast('Claude مربوط ✓ يمكنك رفع الكتاب الآن');render()}catch(e){S.ok=false;save();V.err=errText(e)+(e&&e.code==='not_granted'?' إذا رفضت سابقا، أغلق الصفحة وأعد فتحها.':'');render()}},
+ eng(e){S.set.engine=e.dataset.k;save();V.err=null;render()},
+ on(){if(V.st===2&&V.g){G.goal=+V.g;save()}V.st=(V.st||0)+1;render()},
+ ob(){V.st--;render()},
+ orate(e){G.rate=e.dataset.k;save();V.st=2;V.g=null;render()},
+ ogoal(e){V.g=e.dataset.k;const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y},
+ odone(){G.onb=true;save();V={name:'home'};render()},
+ plan(){sheet('خطتي',`<p class="mute sm">خطتك الآن: <b>${PLAN_NAME[curPlan()]}</b>. اختر أي خطة أو باقة مباشرة.</p>${allPlans()}${GUAR}`)},
+ pickplan(e){G.plan=e.dataset.k;G.planAt=G.plan==='free'?null:Date.now();save();if($('#sh')){shb(`<p class="mute sm">خطتك الآن: <b>${PLAN_NAME[curPlan()]}</b>. اختر أي خطة أو باقة مباشرة.</p>${allPlans()}${GUAR}`);toast(G.plan==='free'?'رجعت للمجاني ✓':`اخترت ${PLAN_NAME[G.plan]} ✓ (الدفع قريبا، استمتع مجانا خلال التجربة)`)}else{const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y}if(V.name==='set'){const y=$('#scr').scrollTop;$('#scr').innerHTML=VIEWS.set();$('#scr').scrollTop=y}},
+ nolater(){G.dz=Date.now();save();$('#pop')?.remove()},
+ popdon(){G.dz=Date.now();save();$('#pop')?.remove();A.donate()},
+ redo(){closeSheet();V={name:'onb',st:1};render()},
+ reset(){sheet('ابدأ من الصفر؟',`<p>سيُحذف كل شيء من هذا الجهاز: الكتب، التقدم، النقاط والإعدادات، وتبدأ من شاشة الترحيب.</p><button class="btn" style="background:var(--bad)" data-a="resetok">نعم، ابدأ من الصفر</button><button class="btn line" style="margin-top:8px" data-a="close">لا</button>`)},
+ resetok(){try{Object.keys(localStorage).filter(k=>k.startsWith('midad')&&k!=='midad-auth').forEach(k=>localStorage.removeItem(k))}catch(e){}location.reload()},
+ close(){closeSheet()}
+};
+function cardSheet(b){const cs=b.cards;if(!cs.length){sheet('بطاقات المراجعة',`<div class="empty">${IC.cards}<p>أكمل أول درس، وستُضاف البطاقات هنا تلقائيا.</p></div>`);return}
+ const c=cs[V.ci%cs.length];sheet('بطاقات المراجعة',`<p class="mute sm">البطاقة ${V.ci%cs.length+1} من ${cs.length} · اضغط على البطاقة لقلبها</p><div class="flash"><div class="fc" id="fc" data-a="flip"><div class="fr" dir="auto">${esc(c.front)}</div><div class="bkk" dir="auto">${esc(c.back)}</div></div></div><button class="btn ghost" data-a="cnext">البطاقة التالية</button>`)}
+function rerenderItem(){const s=$('#scr');const y=s.scrollTop;s.innerHTML=VIEWS.item();s.scrollTop=y}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const f=A[t.dataset.a];if(f){e.preventDefault();f(t)}});
+document.addEventListener('input',e=>{if(e.target.id==='ex')V.exa=e.target.value});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='q'){e.preventDefault();A.sendq()}});
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)startFile(f)});
+
+function applyLang(){const l=S.set.ui||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';trNode(document.body)}
+new MutationObserver(ms=>{if((S.set.ui||'ar')==='ar')return;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1)trNode(n);else if(n.nodeType===3&&n.parentElement)trNode(n.parentElement)}}).observe(document.body,{childList:true,subtree:true});
+$('#file2').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';const b=book();if(f&&b)attachFile(b,f)});
+const app=$('#app');
+app.addEventListener('dragover',e=>{e.preventDefault();$('#drop')?.classList.add('hot')});
+app.addEventListener('dragleave',e=>{if(e.target===app)$('#drop')?.classList.remove('hot')});
+app.addEventListener('drop',e=>{e.preventDefault();$('#drop')?.classList.remove('hot');const f=e.dataTransfer.files[0];if(f&&(V.name==='add'||V.name==='home'))startFile(f)});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+let lastT=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastT<300&&!e.target.closest('textarea,input'))e.preventDefault();lastT=n},{passive:false});
+
+/* ---------- demo books (original sample texts) ---------- */
+const DEMO={
+story:{title:'ساعة جدّي',author:'نص تجريبي',text:`الفصل الأول
+وصل يوسف إلى بيت جدّه في فاس بعد غياب عشر سنوات. كان البيت كما تركه: باب خشبي ثقيل، ونافورة صغيرة في وسط الدار، ورائحة النعناع تملأ المكان. لكن الجدّ لم يكن هناك. استقبلته خالته زينب بعينين متعبتين وقالت: «جدّك رحل قبل أسبوع يا ولدي، وترك لك شيئاً». ثم مدّت له علبة نحاسية صغيرة.
+فتح يوسف العلبة فوجد ساعة جيب قديمة متوقفة على الساعة الثالثة وسبع دقائق، وورقة مطوية كُتب عليها بخط مرتجف: «حين تعرف لماذا توقفت، ستعرف من أنا».
+
+الفصل الثاني
+في الليل، جلس يوسف قرب النافورة يقلّب الساعة بين يديه. لاحظ أن ظهرها يحمل نقشاً لطائر وحرفين: ع . م. لم يكن هذان حرفا اسم جدّه عبد الله بن عيسى. سأل خالته في الصباح، فارتبكت وغيّرت الموضوع، وقالت إن عليه أن يزور السوق ليشتري الخبز.
+في السوق، توقف أمام دكان صغير لإصلاح الساعات. رفع الساعاتي العجوز رأسه حين رأى الساعة، وشحب وجهه وقال بصوت خافت: «من أين لك هذه؟ هذه ساعة عمر المراكشي... ظننتها ضاعت مع صاحبها».
+
+الفصل الثالث
+عرف يوسف من الساعاتي، واسمه با إدريس، أن عمر المراكشي كان صديق جدّه الأقرب، وأنهما كانا يعملان معاً في ورشة نحاس قبل خمسين عاماً. ثم في يوم من أيام الشتاء اختفى عمر فجأة، وانتشرت إشاعات أنه سافر إلى الخارج دون وداع.
+قال با إدريس: «جدّك لم يصدّق تلك الإشاعات أبداً. كان يأتي إلى هنا كل سنة في اليوم نفسه، ويسألني إن كان أحد قد رأى ساعة عمر». ثم سكت قليلاً وأضاف: «ابحث في الورشة القديمة، ربما ترك جدّك هناك ما لم يستطع قوله».
+
+الفصل الرابع
+كانت الورشة مغلقة منذ سنوات. فتحها يوسف بمفتاح وجده في علبة الساعة. الغبار يغطي كل شيء، والأدوات النحاسية مصفوفة كأن أصحابها خرجوا للتو. في درج الطاولة وجد دفتراً صغيراً بخط جدّه، آخر صفحاته تحمل تاريخاً واحداً تكرر خمسين مرة، وتحته جملة: «سامحني يا عمر، لم أصل في الوقت».
+خرج يوسف من الورشة وقلبه يخفق. وعند الباب وجد خالته زينب تنتظره، تبكي هذه المرة بلا خوف، وقالت: «أظن أن الوقت قد حان لتعرف الحقيقة كلها».
+
+الفصل الخامس
+روت زينب أن عمر كان قد طلب من جدّه أن يلقاه عند الثالثة من ذلك اليوم الشتوي، لأنه كان في ورطة مالية ويحتاج مساعدة. لكن الجدّ تأخر بسبب مرض ابنته الصغيرة، زينب نفسها. حين وصل، لم يجد إلا الساعة على الأرض متوقفة على الثالثة وسبع دقائق. عمر لم يسافر، بل غادر المدينة خجلاً وعاش بعيداً.
+وبعد أيام، وصلت رسالة من مدينة الصويرة إلى عنوان الجدّ، يقول صاحبها إنه حفيد عمر، وإن جدّه مات وهو يذكر صديقه عبد الله بالخير. أدار يوسف عقارب الساعة للمرة الأولى، فعادت تدق. وقرّر أن يسافر إلى الصويرة، ليعيد الساعة إلى عائلتها، ويكمل الطريق الذي لم يكمله جدّه.`},
+course:{title:'العادات الصغيرة',author:'نص تجريبي',text:`الفصل الأول: لماذا تفشل البدايات الكبيرة
+يبدأ أغلب الناس التغيير بحماس كبير: سأقرأ ساعة كل يوم، سأجري خمسة كيلومترات، سأتوقف عن الهاتف نهائياً. بعد أسبوع يختفي الحماس وتعود العادات القديمة. المشكلة ليست في الإرادة، بل في حجم الخطوة. الدماغ يقاوم التغييرات الكبيرة لأنها تكلّف طاقة كثيرة، ويرحّب بالتغييرات الصغيرة لأنها لا تبدو تهديداً.
+الفكرة الأساسية: اجعل العادة صغيرة إلى درجة أنه يستحيل أن تفشل فيها. صفحة واحدة بدل ساعة قراءة، دقيقتان من المشي بدل خمسة كيلومترات. الهدف في البداية ليس النتيجة، بل أن تصبح شخصاً يحضر كل يوم.
+
+الفصل الثاني: قاعدة الدقيقتين
+كل عادة جديدة يجب أن تبدأ بنسخة لا تتجاوز دقيقتين. «سأقرأ قبل النوم» تصبح «سأقرأ صفحة واحدة». «سأرتب البيت» تصبح «سأرتب الطاولة». بعد أن تثبت العادة، يمكنك أن تكبرها تدريجياً.
+السر هنا أن بدء الفعل هو أصعب جزء. حين تبدأ، غالباً ما تكمل أكثر مما خططت له. لكن حتى لو توقفت بعد دقيقتين، فقد ربحت اليوم، لأنك عززت هويتك الجديدة.
+
+الفصل الثالث: البيئة أقوى من الإرادة
+نحن نتصرف حسب ما يحيط بنا أكثر مما نظن. إذا كان الهاتف بجانب السرير، ستتصفحه قبل النوم. إذا كان الكتاب فوق الوسادة، ستقرأ. لذلك صمّم بيئتك: اجعل العادات الجيدة واضحة وسهلة، والعادات السيئة مخفية وصعبة.
+أمثلة عملية: ضع قنينة الماء على المكتب، أخرج ملابس الرياضة في الليل، احذف التطبيقات المشتتة من الشاشة الأولى. كل خطوة صغيرة في البيئة توفر عليك معركة يومية مع نفسك.
+
+الفصل الرابع: ربط العادة بعادة موجودة
+أسهل طريقة لزرع عادة جديدة هي أن تربطها بعادة تفعلها أصلاً كل يوم. الصيغة بسيطة: «بعد أن أفعل كذا، سأفعل كذا». بعد أن أصلي الفجر، سأقرأ صفحة. بعد أن أشرب قهوة الصباح، سأكتب ثلاثة أشياء أنا ممتن لها.
+العادة القديمة تصبح منبّهاً طبيعياً للعادة الجديدة، فلا تحتاج إلى تذكير أو قوة إرادة. ومع الوقت تتكون سلسلة من العادات الصغيرة التي تصنع يوماً مختلفاً، ثم حياة مختلفة.
+
+الفصل الخامس: لا تكسر السلسلة مرتين
+سيأتي يوم تنسى فيه العادة أو يمنعك ظرف ما. هذا طبيعي. القاعدة الذهبية: لا بأس أن تفوّت يوماً، لكن لا تفوّت يومين متتاليين. اليوم الضائع حادث، واليومان بداية عادة جديدة معاكسة.
+تتبّع عاداتك بعلامة بسيطة على ورقة أو في تطبيق. رؤية السلسلة تكبر يعطيك دافعاً لتحافظ عليها. وتذكّر أن التحسن بنسبة واحد في المئة كل يوم يصبح، بعد سنة، فرقاً هائلاً.`}
+};
+
+
+/* ---------- boot ---------- */
+if(!G.onb)V={name:'onb',st:0};
+S.set.ui='ar';applyLang();
+{const rf=new URLSearchParams(location.search).get('ref');if(rf&&!G.refBy&&rf!==G.code){G.refBy=rf;G.credits=(G.credits||0)+1;save();setTimeout(()=>toast('مرحبا! دعاك صديق: كتاب مجاني أُضيف لرصيدك'),2600)}}
+render();
+setTimeout(()=>$('#splash').classList.add('out'),matchMedia('(prefers-reduced-motion:reduce)').matches?300:2300);
+setTimeout(()=>$('#splash')?.remove(),3000);
+}
+{const go=new URLSearchParams(location.search).get('go');if(go){history.replaceState(null,'',location.pathname);if(go==='add'&&G.onb){V={name:'add'};render()}}}
+initCloud();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
