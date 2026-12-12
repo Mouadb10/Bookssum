@@ -37,7 +37,7 @@ const _CF={};const readable=h=>{if(_CF[h])return _CF[h];let c=h,k=1;while(1.05/(
 const coverCol=t=>{const L=typeof LIBS!=='undefined'&&LIBS.find(x=>x.title===t);const c=(L&&L.cc)||COLORS[hash(t)%COLORS.length];return [readable(c[0]),c[1]]};
 const coverStyle=t=>{const c=coverCol(t);return `--c1:${c[0]};--c2:${c[1]}`};
 const initial=t=>(String(t||'؟').trim()[0]||'؟');
-const BI={
+const BI={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
 clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',
 sprout:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 10c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
 heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
@@ -158,7 +158,7 @@ function initCloud(){
  sb.auth.onAuthStateChange((ev,session)=>{
   const was=USER&&USER.id;USER=session?session.user:null;SAMPLE=USER?serverSample:null;
   if(USER&&USER.id!==was){if(SY.owner!==USER.id){SY={owner:USER.id,h:{},last:null};saveSY()}setTimeout(sync,50)}
-  if(USER?.id!==was&&['home','set','add'].includes(V.name)&&!busy)render();
+  if(USER?.id!==was&&['home','set','add','me'].includes(V.name)&&!busy)render();
  });
  const errp=new URLSearchParams(location.hash.slice(1)).get('error_description')||new URLSearchParams(location.search).get('error_description');
  if(errp)setTimeout(()=>toast(errp),600);
@@ -482,20 +482,22 @@ const DEMOS=()=>`<div class="sec"><h2>جرّب بكتاب تجريبي</h2><smal
 const RATES=[['r0','أقل من كتاب في الشهر','أقرأ أحيانا فقط'],['r1','من 1 إلى 3 كتب','قارئ هادئ'],['r2','من 4 إلى 6 كتب','قارئ نشيط'],['r3','من 7 إلى 15 كتابا','قارئ نَهِم'],['r4','أكثر من 15 كتابا','الكتب حياتي']];
 const GOALS=[['5','5 دقائق','خفيف، مناسب للبداية'],['10','10 دقائق','مشهد أو اثنان'],['15','15 دقيقة','درس كامل يوميا'],['20','20 دقيقة','قارئ نشيط'],['30','30 دقيقة','نصف ساعة من القراءة'],['45','45 دقيقة','قارئ نَهِم'],['60','ساعة كاملة','الكتب حياتي']];
 const GOAL_FOR={r0:'5',r1:'10',r2:'20',r3:'30',r4:'45'};
-const PLANS={free:{n:'المجاني',d:'تبرّع إن أحببت',o:[['أول درسين من كل كتاب','0$','+ كتاب واحد من ملفاتك كل شهر']],f:['اقتباس اليوم وبطاقات للمشاركة','المحرك المجاني بلا حدود','مسار القصة والدورة واختيار العمق']},
+const PLANS={free:{n:'المجاني',d:'تبرّع إن أحببت',o:[['أول 3 دروس من كل كتاب','0$','+ كتاب واحد من ملفاتك كل شهر']],f:['اقتباس اليوم وبطاقات للمشاركة','المحرك المجاني بلا حدود','مسار القصة والدورة واختيار العمق']},
  full:{n:'مِداد كامل',d:'المكتبة كاملة + كتاب جديد كل أسبوع + 3 كتب من ملفاتك في الشهر',o:[['سنوي','24.99$','في السنة · 2.08$ للشهر'],['شهري','2.99$','في الشهر']],f:['كل كتب المكتبة كاملة','كتاب جديد كل أسبوع في فترة الإطلاق، وكتابان على الأقل كل شهر بعدها','3 كتب من ملفاتك في الشهر، حتى الممسوحة ضوئيا','الاستماع، اسأل الكتاب، تعليق Claude على تمارينك']},
  packs:{n:'باقات بلا اشتراك',d:'لمن يرفع كتبا كثيرة. تدفع مرة واحدة ولا تنتهي',o:[['باقة 5 كتب','3.49$','0.70$ للكتاب'],['باقة 15 كتابا','8.99$','0.60$ للكتاب'],['باقة 40 كتابا','19.99$','0.50$ للكتاب']],f:['كل رصيد يفتح كتابا من ملفاتك أو كتابا كاملا من المكتبة','بلا تجديد تلقائي']}};
 const PLAN_FOR={r0:['free','full'],r1:['free','full'],r2:['full','packs'],r3:['full','packs'],r4:['full','packs']};
 const PLAN_IDS={free:['free'],full:['full_y','full_m'],packs:['pack5','pack15','pack40']};
 const curPlan=()=>(G.plan&&PLAN_NAME[G.plan])?G.plan:'free';
-const QUOTA={free:1,full_m:3,full_y:3,pack5:5,pack15:15,pack40:40},PREVIEW=2;
-const quota=()=>QUOTA[curPlan()]||1;
+const QUOTA={free:1,full_m:3,full_y:3,pack5:5,pack15:15,pack40:40},PREVIEW=3;
+const quota=()=>TRIAL?99:(QUOTA[curPlan()]||1);
 const fullLeft=()=>Math.max(0,quota()-(S.used||0))+(G.credits||0);
 function useQuota(b){if(b.engine==='free')return;if((S.used||0)<quota())S.used=(S.used||0)+1;else if((G.credits||0)>0)G.credits--;else b.preview=true}
-const isLockedPreview=(b,i)=>!!b&&(b.preview||libLocked(b))&&i>=PREVIEW;
-const GUAR=`<div class="guar"><b>${'ضمان مِداد'}</b><div class="gl"><span class="gk">1</span><span>إذا تحوّل كتاب بشكل خاطئ أو ناقص، أبلغنا من أدوات الدرس، ونرجع لك رصيد الكتاب + كتابا زائدا.</span></div><div class="gl"><span class="gk">2</span><span>اقرأ 10 أيام من أول 14 يوما من اشتراكك. إذا لم تكمل ولو كتابا واحدا، الشهر التالي علينا.</span></div><div class="gl"><span class="gk">3</span><span>أول 100 مشترك يحتفظون بنفس الثمن مدى الحياة، ونذكّرك 3 أيام قبل أي تجديد.</span></div></div>`;
+const isGift=(b,i)=>TRIAL&&!!b&&!!b.lib&&i>=PREVIEW;
+const isLockedPreview=(b,i)=>!TRIAL&&!!b&&(b.preview||libLocked(b))&&i>=PREVIEW;
+const GLOGO=`<svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>`;
+const GUAR=`<div class="guar"><b>${U.medal} ضمان مِداد</b><div class="gl"><span class="gk">1</span><span>إذا تحوّل كتاب بشكل خاطئ أو ناقص، أبلغنا من أدوات الدرس، ونرجع لك رصيد الكتاب + كتابا زائدا.</span></div><div class="gl"><span class="gk">2</span><span>اقرأ 10 أيام من أول 14 يوما من اشتراكك. إذا لم تكمل ولو كتابا واحدا، الشهر التالي علينا.</span></div><div class="gl"><span class="gk">3</span><span>أول 100 مشترك يحتفظون بنفس الثمن مدى الحياة، ونذكّرك 3 أيام قبل أي تجديد.</span></div></div>`;
 function unlockSheet(b){const has=(G.credits||0)>0,left=Math.max(0,quota()-(S.used||0));
- if(b.lib){sheet('أكمل الكتاب كاملا',`<p class="mute sm">قرأت أول ${PREVIEW} دروس مجانا من «${esc(b.title)}». الكتاب كامل، ومعه كل المكتبة وكتاب جديد كل أسبوع، داخل «مِداد كامل».</p>
+ if(b.lib){sheet('أكمل الكتاب كاملا',`<p class="mute sm">قرأت أول ${PREVIEW} ${b.type==='story'?'مشاهد':'دروس'} مجانا من «${esc(b.title)}». الكتاب كامل، ومعه كل المكتبة وكتاب جديد كل أسبوع، داخل «مِداد كامل».</p>
  <div class="list"><button class="opt on" data-a="plan"><span class="dot"></span><span class="tx"><b>اشترك في مِداد كامل</b><small>المكتبة كاملة + كتاب جديد كل أسبوع · 2.08$ للشهر (سنوي)</small></span></button>
  ${left>0&&curPlan()!=='free'?`<button class="opt" data-a="unlock" data-k="quota"><span class="dot"></span><span class="tx"><b>افتح هذا الكتاب فقط من باقتك</b><small>باقي لك ${left}</small></span></button>`:''}
  ${has?`<button class="opt" data-a="unlock" data-k="credit"><span class="dot"></span><span class="tx"><b>افتح هذا الكتاب برصيد</b><small>عندك ${G.credits} في رصيدك</small></span></button>`:''}
@@ -506,7 +508,19 @@ function unlockSheet(b){const has=(G.credits||0)>0,left=Math.max(0,quota()-(S.us
  <button class="opt" data-a="plan"><span class="dot"></span><span class="tx"><b>اختر خطة أو حزمة</b><small>مِداد كامل 2.99$ للشهر · أو حزمة 5 كتب 3.49$</small></span></button>
  <button class="opt" data-a="invite"><span class="dot"></span><span class="tx"><b>ادعُ صديقا</b><small>يحصل صديقك على كتاب مجاني</small></span></button></div>${GUAR}`)}
 function planCard(k,rec){const p=PLANS[k];return `<div class="plan ${rec?'rec':''}">${rec?`<span class="pill dark">${IC.star} مقترح لك</span>`:''}${k!=='free'?'<span class="fnd">سعر المؤسسين</span>':''}<b class="pn2">${p.n}</b><small>${p.d}</small><div class="popts">${p.o.map((o,x)=>{const id=PLAN_IDS[k][x];const on=curPlan()===id;return `<button class="po ${on?'on':''}" data-a="pickplan" data-k="${id}"><span class="dot"></span><span class="tx"><b>${o[0]}</b><small>${o[2]}</small></span><span class="pr">${o[1]}</span></button>`}).join('')}</div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></div>`}
-const allPlans=()=>{const pl=PLAN_FOR[G.rate]||['free','packs'];const rest=['free','full','packs'].filter(k=>k!==pl[0]);return planCard(pl[0],1)+rest.map(k=>planCard(k,0)).join('')};
+const TRIALBOX=`<div class="trb"><span class="trbi">${U.heart}</span><div><b>مِداد مجاني بالكامل الآن</b><p>أول 3 دروس أو مشاهد من كل كتاب مجانية دائما، والباقي هدية منّا لك طوال فترة التجربة. الاشتراكات تبدأ بعد الإطلاق فقط.</p></div></div>`;
+const DONBOX=`<div class="dnb"><b>ساعدنا نطلق مِداد</b><p>كل تبرّع، ولو صغير، يغطي تكلفة الذكاء الاصطناعي والكتب الجديدة، ويقرّب يوم الإطلاق.</p><button class="btn gold" data-a="donate">${U.heart} تبرّع لمِداد</button></div>`;
+const packRows=(cur)=>{const po=(id,t,sub,pr,badge)=>`<button class="pwo ${cur===id?'on':''}" data-a="pickplan" data-k="${id}"><span class="dot"></span><span class="tx"><b>${t}${badge?`<i class="pwb">${badge}</i>`:''}</b><small>${sub}</small></span><span class="pr"><b>${pr}</b><small>مرة واحدة</small></span></button>`;return po('pack5','5 كتب','0.70$ للكتاب','3.49$','')+po('pack15','15 كتابا','0.60$ للكتاب','8.99$','')+po('pack40','40 كتابا','0.50$ للكتاب','19.99$','الأوفر')};
+const trialPlans=()=>`${TRIALBOX}<div class="pkb"><div class="pkh"><span class="pkic">${U.book}</span><div><b>باقات الكتب</b><small>متاحة الآن · تدفع مرة واحدة ولا تنتهي</small></div></div><p class="pkp">كل كتاب تفتحه بالباقة يبقى لك كاملا حتى بعد نهاية التجربة، وتستعملها أيضا لكتبك من ملفاتك.</p><div class="pwos">${packRows(curPlan())}</div></div>${DONBOX}<h3 class="pkt">الاشتراك بعد الإطلاق <small>للاطلاع فقط</small></h3><div class="pwinfo">${allPlans(true)}</div>${GUAR}`;
+const allPlans=(subsOnly)=>{const cur=curPlan();const po=(id,t,sub,pr,per,badge)=>`<button class="pwo ${cur===id?'on':''}" data-a="pickplan" data-k="${id}"><span class="dot"></span><span class="tx"><b>${t}${badge?`<i class="pwb">${badge}</i>`:''}</b><small>${sub}</small></span><span class="pr"><b>${pr}</b><small>${per}</small></span></button>`;
+ const covers=LIBS.slice(0,3).map(L=>coverEl(L,'')).join('');
+ const ben=[[U.book,'كل كتب المكتبة كاملة','بدل أول 3 دروس فقط'],[U.spark,'كتاب جديد كل أسبوع','في فترة الإطلاق، وكتابان على الأقل كل شهر بعدها'],[U.pen,'3 كتب من ملفاتك كل شهر','PDF أو EPUB، حتى الممسوحة ضوئيا'],[U.bulb,'اسأل الكتاب واستمع إليه','وتعليق Claude على تمارينك']];
+ return `<div class="pw"><div class="pwh">${STARBG}<div class="pwc">${covers}</div><span class="pwk">${U.star} سعر المؤسسين</span><h3>مِداد كامل</h3><p>اقرأ أكثر، بلا حدود تقريبا</p></div>
+  <div class="pwf">${ben.map(x=>`<div><span class="pwi">${x[0]}</span><span><b>${x[1]}</b><small>${x[2]}</small></span></div>`).join('')}</div>
+  <div class="pwos">${po('full_y','سنوي','24.99$ تُدفع مرة في السنة','2.08$','للشهر','وفّر \u206630%\u2069')}${po('full_m','شهري','تُجدَّد كل شهر، ألغِ متى شئت','2.99$','للشهر','')}</div>
+  <p class="pwn">نذكّرك 3 أيام قبل أي تجديد. بلا مفاجآت.</p></div>
+ ${subsOnly?'':`<div class="pwalt"><button class="pwo sm ${cur==='free'?'on':''}" data-a="pickplan" data-k="free"><span class="dot"></span><span class="tx"><b>المجاني</b><small>أول 3 دروس من كل كتاب + كتاب واحد من ملفاتك كل شهر</small></span><span class="pr"><b>0$</b></span></button>
+ <details class="pwd" ${/^pack/.test(cur)?'open':''}><summary><span><b>باقات بلا اشتراك</b><small>تدفع مرة واحدة ولا تنتهي أبدا</small></span>${IC.chev}</summary>${po('pack5','5 كتب','0.70$ للكتاب','3.49$','مرة واحدة','')}${po('pack15','15 كتابا','0.60$ للكتاب','8.99$','مرة واحدة','')}${po('pack40','40 كتابا','0.50$ للكتاب','19.99$','مرة واحدة','الأوفر')}</details></div>`}`};
 const PLAN_NAME={free:'المجاني',full_m:'مِداد كامل · شهري',full_y:'مِداد كامل · سنوي',pack5:'باقة 5 كتب',pack15:'باقة 15 كتابا',pack40:'باقة 40 كتابا'};
 /* ملخّصات بأسلوب مِداد لأفكار كتب مشهورة، بكلماتنا، بلا نص من الكتب. */
 const NOTE='ملخّص بأسلوب مِداد لأفكار الكتاب، مكتوب بكلماتنا. ليس نص الكتاب ولا ترجمته. إن أعجبتك الأفكار فالكتاب الكامل يستحق الشراء.';
@@ -815,7 +829,8 @@ const LIBS=[LIB_AH,LIB_ALCH,LIB_RICH,LIB_SEA,LIB_DEEP,LIB_PSY];
 [[LIB_ALCH,{1:['لقاء الملك','شيخ غريب يعرف أسرار سانتياغو، ويكشف له فكرة «الأسطورة الشخصية». من هنا تبدأ الرحلة الحقيقية.'],2:['سُرق كل شيء','في أول يوم بإفريقيا، يختفي المرشد ومعه كل المال. سانتياغو يختار: ضحية أم مغامر؟'],3:['فاطمة عند البئر','في الواحة يلتقي سانتياغو بالحب، فيصير أمام سؤال صعب: يبقى أم يكمل الحلم؟']}],
  [LIB_SEA,{1:['السمكة تعلق','بعد 84 يوما، تعلق بالخيط سمكة ضخمة تسحب القارب كله إلى البحر المفتوح.'],3:['هجوم القروش','الدم في الماء يجلب القروش، والعجوز يقاتلها بكل ما بقي معه.']}]].forEach(([L,m])=>Object.entries(m).forEach(([k,v])=>{if(L.items[k])L.items[k].event={title:v[0],text:v[1]}}));
 const isStoryL=L=>L.type==='story';
-const PAID=()=>['full_m','full_y'].includes(curPlan());
+const TRIAL=true; // test phase: everything free, prices shown for information only
+const PAID=()=>TRIAL||['full_m','full_y'].includes(curPlan());
 const libLocked=b=>!!(b&&b.lib&&!b.unlocked&&!PAID());
 const LIB_NEW=LIBS.reduce((m,x)=>x.month>m?x.month:m,'');
 const inMine=id=>S.books.some(b=>b.id===id);
@@ -861,12 +876,12 @@ const TR={
 'فكرة اليوم':['Citation du jour','Quote of the day'],'مختار لك اليوم':['Choisi pour toi','Picked for you'],'جديد هذا الشهر':['Nouveau ce mois-ci','New this month'],'الكل':['Tout','All'],
 'كتبي':['Mes livres','My books'],'عندك كتاب آخر؟':['Un autre livre ?','Have another book?'],'ارفعه (PDF أو EPUB) ونحوّله لك إلى دورة أو قصة':['Importe-le (PDF ou EPUB), on le transforme en cours ou en histoire','Upload it (PDF or EPUB) and we turn it into a course or a story'],
 'أكمل الدورة':['Continuer le cours','Continue course'],'أكمل القصة':['Continuer l’histoire','Continue story'],'إلى الدرس التالي':['Leçon suivante','Next lesson'],'لنكمل القصة':['Continuons l’histoire','Continue the story'],
-'أحسنت! حقّقت هدفك اليوم':['Bravo ! Objectif du jour atteint','Well done! Daily goal reached'],'كمّل درسا قصيرا وحافظ على سلسلتك':['Termine une courte leçon et garde ta série','Finish a short lesson and keep your streak'],
+'أحسنت! حقّقت هدفك اليوم':['Bravo ! Objectif du jour atteint','Well done! Daily goal reached'],'اقرأ قليلا اليوم وحافظ على سلسلتك':['Termine une courte leçon et garde ta série','Finish a short lesson and keep your streak'],
 'هدف اليوم: {n} من {n} دقائق':['Objectif du jour : {n} sur {n} min','Daily goal: {n} of {n} min'],'{n} دقيقة':['{n} min','{n} min'],'{n} نقطة':['{n} points','{n} points'],
-'ابدأ · أول درسين مجانا':['Commencer · 2 premières leçons gratuites','Start · first 2 lessons free'],'أكمل القراءة':['Continuer la lecture','Continue reading'],'ابدأ القراءة':['Commencer la lecture','Start reading'],
+'ابدأ القراءة · مجانا':['Commencer · 2 premières leçons gratuites','Start · first 2 lessons free'],'أكمل القراءة':['Continuer la lecture','Continue reading'],'ابدأ القراءة':['Commencer la lecture','Start reading'],
 'المال':['Argent','Money'],'تطوير الذات':['Développement personnel','Self-growth'],'الإنتاجية':['Productivité','Productivity'],
 'أضف كتابا جديدا':['Ajouter un livre','Add a new book'],'المكتبة الجاهزة':['Bibliothèque prête','Ready library'],'أقرأ الآن':['En cours','Reading now'],'أكملتها':['Terminés','Finished'],
-'{n} كتب · {n} جديدة هذا الشهر · أول درسين مجانا':['{n} livres · {n} nouveaux ce mois · 2 leçons gratuites','{n} books · {n} new this month · first 2 lessons free'],
+'{n} كتب · {n} جديدة هذا الشهر · مجاني':['{n} livres · {n} nouveaux ce mois · 2 leçons gratuites','{n} books · {n} new this month · first 2 lessons free'],
 'مكتبتك فارغة الآن. أضف أول كتاب، أو ابدأ بكتاب من المكتبة الجاهزة.':['Ta bibliothèque est vide. Ajoute un livre ou commence par la bibliothèque prête.','Your library is empty. Add a book or start with the ready library.'],
 'كل الكتب':['Tous les livres','All books'],'مكتوبة بكلماتنا، ليست نص الكتاب. عندك الكتاب؟ اربطه لترى المقطع الأصلي.':['Écrits avec nos mots, pas le texte du livre. Tu as le livre ? Relie-le pour voir le passage original.','Written in our own words, not the book’s text. Have the book? Link it to see the original passage.'],
 'ملخّصات بأسلوب مِداد لكتب مشهورة. أول درسين من كل كتاب مجانا، والمكتبة كاملة داخل نشيط ونَهِم. نضيف كتبا جديدة كل شهر.':['Résumés Midad de livres célèbres. Les 2 premières leçons sont gratuites ; toute la bibliothèque est incluse dans Actif et Avide. Nouveaux livres chaque mois.','Midad summaries of famous books. First 2 lessons of each are free; the full library comes with Active and Avid. New books every month.'],
@@ -916,22 +931,24 @@ const VIEWS={
  onb(){
   const st=V.st||0;const dots=`<div class="odots">${[0,1,2,3].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div>`;
   const top=`<div class="otop">${st?`<button class="ib" data-a="ob" aria-label="رجوع">${IC.back}</button>`:'<span style="width:44px"></span>'}${dots}<span style="width:44px"></span></div>`;
-  if(st===0)return `<div class="onb0">${STARBG}<div class="obig">${IC.book}</div><h1>مرحبا بك في مِداد</h1><p>كل كتاب يصبح رحلة قصيرة: رواية تعيشها في مشاهد، أو كتاب تعليمي يصبح دورة. لنجهّز التطبيق على مقاسك في 3 خطوات.</p><button class="btn xl gold" data-a="on">لنبدأ ${IC.chev}</button></div>`;
+  if(st===0)return `<div class="onb0">${STARBG}<div class="obig">${IC.book}</div><h1>مرحبا بك في مِداد</h1><p>كل كتاب يصبح رحلة قصيرة: رواية تعيشها في مشاهد، أو كتاب تعليمي يصبح دورة. لنجهّز التطبيق على مقاسك في 3 خطوات.</p><div class="obtn"><button class="btn xl gold gbtn" data-a="ologin">${GLOGO} تابع بحساب Google</button><button class="btn xl ghostw" data-a="on">تابع كضيف</button><small>بالحساب تُحفظ كتبك وتقدّمك في كل أجهزتك. يمكنك التسجيل لاحقا من الإعدادات.</small></div></div>`;
   if(st===1)return `${top}<div class="wrap"><h1 class="oh">كم كتابا تقرأ عادة في الشهر؟</h1><p class="mute">لنقترح عليك هدفا وخطة تناسبك. لا يوجد جواب خاطئ.</p>${optList('orate',RATES,G.rate)}</div>`;
   if(st===2){const sug=GOAL_FOR[G.rate]||'10';return `${top}<div class="wrap"><h1 class="oh">كم دقيقة تريد أن تقرأ يوميا؟</h1><p class="mute">أنت من يختار. اقترحنا لك هدفا حسب قراءتك، ويمكنك تغييره في أي وقت.</p><div class="list">${GOALS.map(x=>`<button class="opt ${String(V.g||'')===x[0]?'on':''}" data-a="ogoal" data-k="${x[0]}"><span class="dot"></span><span class="tx"><b>${x[1]}${x[0]===sug?' <em class="sugg">مقترح لك</em>':''}</b><small>${x[2]}</small></span></button>`).join('')}</div><div class="sticky"><button class="btn" data-a="on" ${V.g?'':'disabled'}>متابعة</button></div></div>`}
+  if(TRIAL)return `${top}<div class="wrap"><h1 class="oh">كل شيء مجاني الآن</h1><p class="mute">أنت من أوائل من يجرّبون مِداد. اقرأ كل الكتب وجرّب كل المزايا بلا حدود.</p>${TRIALBOX}${DONBOX}<button class="lk" data-a="plan" style="display:block;margin:6px auto 0">شاهد الباقات والأسعار</button><div class="sticky"><button class="btn" data-a="odone">لنبدأ القراءة</button></div></div>`;
   return `${top}<div class="wrap"><h1 class="oh">اختر خطتك</h1><p class="mute">اقترحنا لك خطة حسب قراءتك (${RATES.find(r=>r[0]===G.rate)?.[1]||''})، لكن الاختيار لك. يمكنك تغييرها في أي وقت.</p>${allPlans()}${GUAR}<div class="sticky"><button class="btn" data-a="odone">متابعة · ${PLAN_NAME[curPlan()]}</button></div></div>`;
  },
  home(){
   const d=new Date(),st=streak(),mt=G.days[today()]||0,c=cont(),q=quoteOfDay();const seen=G.seen||{};
   const h=c[0];let hero='';
   if(h){const b=h.b,isS=b.type==='story';hero=`<button class="hero" data-a="item" data-id="${esc(b.id)}" data-i="${h.nx}">${STARBG}<div class="hrow">${coverEl(b,'md')}<div class="htx"><span class="pill">${isS?'أكمل القصة':'أكمل الدورة'}</span><b>${esc(b.title)}</b><small>${isS?'المشهد':'الدرس'} ${h.nx+1} من ${b.list.length} · ${b.list[h.nx].minutes} دقائق</small></div></div><div class="hbar"><span style="width:${pct(b)*100}%"></span></div><div class="hgo">${isS?'لنكمل القصة':'إلى الدرس التالي'} ${IC.chev}</div></button>`}
+  else{const F=LIBS[0],fm=F.list.reduce((a,x)=>a+x.minutes,0);hero=`<button class="hero first" data-a="libv" data-id="${esc(F.id)}">${STARBG}<div class="hrow">${coverEl(F,'md')}<div class="htx"><span class="pill">${U.spark} ابدأ رحلتك</span><b>اقرأ كتابك الأول</b><small>نقترح عليك «${esc(F.title)}» · ${F.list.length} ${F.type==='story'?'مشاهد':'دروس'} قصيرة · ${fm} دقيقة</small></div></div><div class="hsteps"><span><i>1</i>اختر كتابا</span><span><i>2</i>اقرأ 5 دقائق</span><span><i>3</i>اربح أول شارة</span></div><div class="hgo">ابدأ الآن مجانا ${IC.chev}</div></button>`}
   const stories=`<div class="stor">${LIBS.map(L=>`<button class="stc ${seen[L.id]?'seen':''}" data-a="story" data-id="${esc(L.id)}"><span class="rg">${coverEl(L,'st')}</span><small>${esc(L.title.split(' ').slice(0,2).join(' '))}</small></button>`).join('')}</div>`;
   const pick=LIBS.find(L=>!inMine(L.id))||LIBS[0];
-  const pm=pick.list.reduce((a,x)=>a+x.minutes,0),pgo=inMine(pick.id)?'أكمل القراءة':'ابدأ · أول درسين مجانا',pq=(QUOTES[pick.id]||[pick.blurb])[0],fv=window.FV||'c';
+  const pm=pick.list.reduce((a,x)=>a+x.minutes,0),pgo=inMine(pick.id)?'أكمل القراءة':'ابدأ القراءة · مجانا',pq=(QUOTES[pick.id]||[pick.blurb])[0],fv=window.FV||'c';
   const feat=`<div class="sec"><h2>مختار لك اليوم</h2></div>`+({
   a:`<button class="fa" data-a="libv" data-id="${esc(pick.id)}" style="${coverStyle(pick.title)}">${STARBG}<span class="fcv">${coverEl(pick,'lg')}</span><span class="ftx"><small>${esc(pick.genre)} · ${pm} دقيقة · ${pick.list.length} دروس</small><b>${esc(pick.title)}</b><span class="au">${esc(pick.author)}</span><p>${esc(pick.blurb)}</p><span class="fgo">${pgo} ${IC.chev}</span></span></button>`,
   b:`<button class="fb" data-a="libv" data-id="${esc(pick.id)}"><span class="fart" style="${coverStyle(pick.title)}">${STARBG}<span class="fcv">${coverEl(pick,'hx')}</span><span class="fov"><small>${esc(pick.genre)}</small><b>${esc(pick.title)}</b><span>${esc(pick.author)}</span></span></span><span class="ftx"><p>${esc(pick.blurb)}</p><span class="frow"><span class="chip">${U.star} ${pm} دقيقة</span><span class="chip">${U.book} ${pick.list.length} دروس</span><span class="fgo">${pgo} ${IC.chev}</span></span></span></button>`,
-  c:`<button class="fpc" data-a="libv" data-id="${esc(pick.id)}"><span class="fcv" style="${coverStyle(pick.title)}">${coverEl(pick,'lg')}</span><span class="ftx"><span class="pill">${U.star} مختار لك</span><b>${esc(pick.title)}</b><span class="au">${esc(pick.author)}</span><p>${esc(pick.blurb)}</p><span class="fmeta">${pm} دقيقة · ${pick.list.length} دروس · أول درسين مجانا</span><span class="fgo">${inMine(pick.id)?'أكمل':'ابدأ الآن'} ${IC.chev}</span></span></button>`,
+  c:`<button class="fpc" data-a="libv" data-id="${esc(pick.id)}"><span class="fcv" style="${coverStyle(pick.title)}">${coverEl(pick,'lg')}</span><span class="ftx"><span class="pill">${U.star} مختار لك</span><b>${esc(pick.title)}</b><span class="au">${esc(pick.author)}</span><p>${esc(pick.blurb)}</p><span class="fmeta">${pm} دقيقة · ${pick.list.length} دروس · مجاني</span><span class="fgo">${inMine(pick.id)?'أكمل':'ابدأ الآن'} ${IC.chev}</span></span></button>`,
   d:`<button class="fd" data-a="libv" data-id="${esc(pick.id)}"><span class="qm">”</span><p>${esc(pq)}</p><span class="fbot"><span class="fcv">${coverEl(pick,'st')}</span><span class="ftx"><b>${esc(pick.title)}</b><small>${esc(pick.author)} · ${pm} دقيقة</small></span><span class="fgo">${IC.chev}</span></span></button>`}[fv]);
   const genres=[...new Set(LIBS.map(L=>L.genre))];
   const shelf=(t,arr)=>`<div class="sec"><h2>${t}</h2><button class="lk" data-a="tab" data-tab="lib">الكل</button></div><div class="shelf">${arr.map(L=>`<button class="sb big" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'xl')}<b>${esc(L.title)}</b><small class="mute sm">${L.list.reduce((a,x)=>a+x.minutes,0)} دقيقة</small></button>`).join('')}</div>`;
@@ -939,7 +956,7 @@ const VIEWS={
   <div class="wrap">
    ${V.err?`<div class="err">${esc(V.err)}</div>`:''}
    ${hero}
-   <button class="goal" data-a="sg"><span class="rg">${ring(mt/G.goal,40)}</span><span class="tx"><b>هدف اليوم: ${mt} من ${G.goal} دقائق</b><small>${mt>=G.goal?'أحسنت! حقّقت هدفك اليوم':'كمّل درسا قصيرا وحافظ على سلسلتك'} · ${U.star} ${G.xp} نقطة</small></span></button>
+   <button class="goal" data-a="sg"><span class="rg">${ring(mt/G.goal,40)}</span><span class="tx"><b>هدف اليوم: ${mt} من ${G.goal} دقائق</b><small>${mt>=G.goal?'أحسنت! حقّقت هدفك اليوم':'اقرأ قليلا اليوم وحافظ على سلسلتك'} · ${U.star} ${G.xp} نقطة</small></span></button>
    <div class="sec"><h2>اقتباس اليوم</h2><small>شاركه مع أصدقائك</small></div>
    <div class="qcs">${qOrder().map(L=>{const qs=QUOTES[L.id]||[L.one];const k=(d.getDate()+hash(L.id))%qs.length;return `<div class="qc" style="background:linear-gradient(160deg,${coverCol(L.title).join(',')})"><div class="qm">“</div><p class="qtx" dir="auto">${esc(qs[k])}</p><div class="qby">${esc(L.title)} · ${esc(L.author)}</div><div class="qrow"><button class="qb" data-a="qshare" data-id="${esc(L.id)}" data-k="${k}" data-f="story">${U.spark}<span>ستوري</span></button><button class="qb" data-a="qshare" data-id="${esc(L.id)}" data-k="${k}" data-f="post">${IC.cards}<span>بوست</span></button><button class="qb go" data-a="libv" data-id="${esc(L.id)}">${IC.book}<span>الكتاب</span></button></div></div>`}).join('')}</div>
    ${feat}
@@ -950,15 +967,15 @@ const VIEWS={
  },
  libp(){const L=LIBS.find(x=>x.id===V.id);if(!L)return VIEWS.home();const X=LIBX[L.id]||{},on=inMine(L.id),mins=L.list.reduce((a,x)=>a+x.minutes,0),free=!PAID();const q=(QUOTES[L.id]||[])[0];
   const sim=LIBS.filter(x=>x.id!==L.id);
-  return `<div class="lp"><div class="lphero" style="${coverStyle(L.title)}">${STARBG}<div class="lpnav"><button class="ib gl" data-a="lpback" aria-label="رجوع">${IC.back}</button><button class="ib gl" data-a="qshare" data-f="post" data-k="0" data-id="${esc(L.id)}" aria-label="شارك">${SHI}</button></div><div class="lpcv">${coverEl(L,'hx')}</div></div>
-  <div class="wrap lpb"><small class="lpg">${esc(L.genre||'')}</small><h1 class="lpt">${esc(L.title)}</h1><div class="mute">${esc(L.author)}${L.orig?` · <span dir="ltr">${esc(L.orig)}</span>`:''}</div>
-  <div class="lpm"><div><b>${mins}</b><small>دقيقة</small></div><div><b>${L.list.length}</b><small>${isStoryL(L)?'مشاهد':'دروس'}</small></div><div><b>${isStoryL(L)?(L.chars||[]).length:(X.learn||[]).length||L.list.length}</b><small>${isStoryL(L)?'شخصيات':'أفكار رئيسية'}</small></div></div>
-  <div class="lpbtn"><button class="btn" data-a="addlib" data-id="${esc(L.id)}">${IC.book} ${on?'أكمل القراءة':free?'اقرأ · أول درسين مجانا':'ابدأ القراءة'}</button></div>
+  return `<div class="lp"><div class="lptop"><button class="ib" data-a="lpback" aria-label="رجوع">${IC.back}</button><span>${isStoryL(L)?'قصة':'ملخص كتاب'}</span><button class="ib" data-a="qshare" data-f="post" data-k="0" data-id="${esc(L.id)}" aria-label="شارك">${SHI}</button></div>
+  <div class="wrap lpb"><div class="lpcard" style="${coverStyle(L.title)}">${STARBG}<div class="lpcr"><div class="lpcv2">${coverEl(L,'')}</div><div class="lpct"><span class="lpg2">${esc(L.genre||'')}</span><h1>${esc(L.title)}</h1><div class="lpau">${esc(L.author)}</div>${L.orig?`<div class="lpor" dir="ltr">${esc(L.orig)}</div>`:''}</div></div>
+  <div class="lpst"><span>${U.clock}${mins} دقيقة</span><span>${U.book}${L.list.length} ${isStoryL(L)?'مشاهد':'دروس'}</span><span>${isStoryL(L)?U.mask:U.bulb}${isStoryL(L)?(L.chars||[]).length+' شخصيات':((X.learn||[]).length||L.list.length)+' أفكار'}</span></div>
+  <div class="lpbtn"><button class="btn lpgo" data-a="addlib" data-id="${esc(L.id)}">${IC.book} ${on?'أكمل القراءة':free?'اقرأ الكتاب · مجانا':'ابدأ القراءة'}</button></div></div>
   <h2 class="lph">عن ماذا يتحدث الكتاب؟</h2><p class="lpp">${esc(X.about||L.blurb)}</p>
   ${X.learn?`<h2 class="lph">ماذا ستتعلّم</h2><div class="lpl">${X.learn.map(t=>`<div><span class="ck">${CKI}</span><span>${esc(t)}</span></div>`).join('')}</div>`:''}
   ${X.who?`<h2 class="lph">لمن هذا الكتاب؟</h2><div class="lpw">${X.who.map(t=>`<div>${U.heart}<span>${esc(t)}</span></div>`).join('')}</div>`:''}
   ${q?`<div class="lpq" style="${coverStyle(L.title)}"><span class="qm">”</span><p>${esc(q)}</p><small>من أفكار الكتاب</small></div>`:''}
-  <h2 class="lph">ما في داخل الكتاب</h2><div class="lpi">${L.list.map((x,k)=>{const lk=free&&!on&&k>=PREVIEW||(on&&isLockedPreview(S.books.find(b=>b.id===L.id),k));return `<div class="${lk?'lk':''}"><span class="n">${k+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.minutes} دقائق</small></span>${lk?`<span class="lki">${U.lock}</span>`:k<PREVIEW&&free?'<span class="fr">مجاني</span>':''}</div>`}).join('')}</div>
+  <h2 class="lph">ما في داخل الكتاب</h2><div class="lpi">${L.list.map((x,k)=>{const lk=free&&!on&&k>=PREVIEW||(on&&isLockedPreview(S.books.find(b=>b.id===L.id),k));return `<div class="${lk?'lk':''}"><span class="n">${k+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.minutes} دقائق</small></span>${lk?`<span class="lki">${U.lock}</span>`:k<PREVIEW?'<span class="fr">مجاني</span>':TRIAL?`<span class="gft">${U.gift} هدية</span>`:''}</div>`}).join('')}</div>
   ${X.bio?`<h2 class="lph">عن المؤلف</h2><div class="lpa"><span class="av">${esc(L.author.trim()[0]||'')}</span><p>${esc(X.bio)}</p></div>`:''}
   <p class="lnote">${esc(L.note||'ملخص بأسلوب مِداد، بكلماتنا. ليس نص الكتاب.')}</p>
   <div class="sec"><h2>كتب قد تعجبك</h2></div><div class="shelf">${sim.map(x=>`<button class="sb big" data-a="libv" data-id="${esc(x.id)}">${coverEl(x,'xl')}<b>${esc(x.title)}</b><span class="mute sm">${x.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></button>`).join('')}</div>
@@ -966,7 +983,7 @@ const VIEWS={
  store(){
   const nw=LIBS.filter(L=>L.month===LIB_NEW),idea=LIBS;
   return `${back('lib','كل الكتب')}<div class="wrap">
-   <p class="lnote">ملخّصات بأسلوب مِداد لكتب مشهورة. أول درسين من كل كتاب مجانا، والمكتبة كاملة داخل «مِداد كامل». نضيف كتابا جديدا كل أسبوع.</p>
+   <p class="lnote">ملخّصات بأسلوب مِداد لكتب مشهورة. كلها مجانية في فترة التجربة. نضيف كتابا جديدا كل أسبوع.</p>
    <div class="sec"><h2>جديد هذا الأسبوع</h2><small>${nw.length}</small></div><div class="shelf">${nw.map(L=>`<button class="sb" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small class="mute sm">${esc(L.author)}</small></button>`).join('')}</div>
    ${idea.length?`<div class="sec"><h2>كل الكتب</h2></div><p class="lnote">مكتوبة بكلماتنا، ليست نص الكتاب. عندك الكتاب؟ اربطه لترى المقطع الأصلي.</p><div class="list">${idea.map(libRow).join('')}</div>`:''}
   </div>`;
@@ -980,7 +997,7 @@ const VIEWS={
    ${ask}
    <div class="seg tabs" style="margin:14px 0">${[['all','الكل'],['story','قصص وروايات'],['growth','تطوير الذات']].map(x=>`<button class="${k===x[0]?'on':''}" data-a="libk" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>
    <div class="lgrid">${arr.map(card).join('')}${ADDT}</div>
-   <p class="lnote" style="margin-top:16px">ملخّصات بأسلوب مِداد، بكلماتنا. أول درسين من كل كتاب مجانا، والمكتبة كاملة داخل «مِداد كامل».</p>
+   <p class="lnote" style="margin-top:16px">ملخّصات بأسلوب مِداد، بكلماتنا. كلها مجانية في فترة التجربة.</p>
   </div>`;
  },
  mine(){
@@ -997,7 +1014,7 @@ const VIEWS={
   const p=VIEWS.prog();const body=p.slice(p.indexOf('<div class="wrap">')+18);
   const sh=`<div class="sec"><h2>كتبي</h2>${S.books.length?'<button class="lk" data-a="mine">الكل</button>':''}</div><div class="shelf">${ADDT}${S.books.map(b=>`<button class="sb" data-a="open" data-id="${esc(b.id)}">${coverEl(b,'lg')}<b>${esc(b.title)}</b><div class="mini"><span style="width:${pct(b)*100}%"></span></div></button>`).join('')}</div>`;
   const i=body.indexOf('<div class="card"><h3>هذا الأسبوع');
-  return `<header class="hdr"><div><h1>حسابي</h1><div class="sub">كتبك وتقدّمك في مكان واحد</div></div></header><div class="wrap"><div class="acct"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">م</span><div class="tx"><b>ضيف</b><small>${PLAN_NAME[curPlan()]} · سجّل الدخول بـ Google للمزامنة</small></div></div>`+body.slice(0,i)+sh+body.slice(i);
+  return `<header class="hdr"><div><h1>حسابي</h1><div class="sub">كتبك وتقدّمك في مكان واحد</div></div></header><div class="wrap">${USER?`<div class="acct"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">${esc(userName()[0]||'م')}</span><div class="tx"><b>${esc(userName())}</b><small>${esc(USER.email||'')} · ${syncState==='err'?'تعذّرت المزامنة':syncState==='busy'?'أزامن…':'متزامن'}</small></div><button class="lk" data-a="logout">خروج</button></div>`:`<button class="acct" data-a="login"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">${U.user}</span><div class="tx"><b>أنت تتصفّح كضيف</b><small>اضغط للدخول أو إنشاء حساب</small></div><span class="lk2">دخول ${IC.chev}</span></button>`}`+body.slice(0,i)+sh+body.slice(i);
  },
  prog(){
   const st=streak(),lv=level();const week=[...Array(7)].map((_,k)=>{const d=dayAdd(k-6);return {d,m:G.days[dk(d)]||0}});const mx=Math.max(G.goal,...week.map(w=>w.m));
@@ -1016,8 +1033,8 @@ const VIEWS={
   const grp=(t,rows)=>`<div class="gt">${t}</div><div class="grp">${rows.join('')}</div>`;
   const r=(a,ic,t,v)=>`<button class="gr" data-a="${a}"><span class="gi">${ic}</span><span class="tx">${t}</span><span class="gv">${v||''}</span><span class="ch">${IC.chev}</span></button>`;
   return `<header class="hdr"><div><h1>الإعدادات</h1></div></header><div class="wrap">
-   ${USER?`<div class="acct"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">${esc(userName()[0]||'م')}</span><div class="tx"><b>${esc(userName())}</b><small>${esc(USER.email||'')} · ${syncState==='err'?'تعذّرت المزامنة':syncState==='busy'?'أزامن…':'متزامن'}</small></div><button class="lk" data-a="logout">خروج</button></div>`:`<button class="acct" data-a="login" style="width:100%;text-align:start"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">م</span><div class="tx"><b>سجّل الدخول بـ Google</b><small>للمزامنة واستعمال Claude · نفس الحساب في كل التطبيقات</small></div></button>`}
-   ${grp('القراءة',[r('sl',IC.chat,'لغة الشرح',langOf(S.set.lang)[1]),r('sd',IC.doc,'العمق الافتراضي',depthOf(S.set.depth)[1]),r('se',IC.star,'من يقرأ الكتاب',S.set.engine==='free'?'مجاني':'Claude'),r('sg',IC.rew,'هدف اليوم',G.goal+' دقيقة'),r('plan',IC.star,'خطتي',PLAN_NAME[curPlan()]),r('smode',IC.cards,'طريقة القراءة',S.set.mode==='full'?'نص كامل':'بطاقات قصيرة'),r('sf',IC.book,'حجم الخط',{17:'صغير',18:'عادي',20:'كبير',22:'كبير جدا'}[S.set.fs]||'عادي'),r('sth',S.set.theme==='dark'?MOONI:SUNI,'المظهر',{light:'فاتح',dark:'داكن'}[S.set.theme]||'تلقائي')])}
+   ${USER?`<div class="acct"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">${esc(userName()[0]||'م')}</span><div class="tx"><b>${esc(userName())}</b><small>${esc(USER.email||'')} · ${syncState==='err'?'تعذّرت المزامنة':syncState==='busy'?'أزامن…':'متزامن'}</small></div><button class="lk" data-a="logout">خروج</button></div>`:`<button class="acct" data-a="login"><span class="av" style="background:linear-gradient(160deg,var(--a1),var(--a2))">${U.user}</span><div class="tx"><b>أنت تتصفّح كضيف</b><small>اضغط للدخول أو إنشاء حساب</small></div><span class="lk2">دخول ${IC.chev}</span></button>`}
+   ${grp('القراءة',[r('sl',IC.chat,'لغة الشرح',langOf(S.set.lang)[1]),r('sd',IC.doc,'العمق الافتراضي',depthOf(S.set.depth)[1]),r('se',IC.star,'من يقرأ الكتاب',S.set.engine==='free'?'مجاني':'Claude'),r('sg',IC.rew,'هدف اليوم',G.goal+' دقيقة'),r('plan',IC.star,TRIAL?'الباقات والأسعار':'خطتي',TRIAL?(/^pack/.test(curPlan())?PLAN_NAME[curPlan()]:'مجاني الآن'):PLAN_NAME[curPlan()]),r('smode',IC.cards,'طريقة القراءة',S.set.mode==='full'?'نص كامل':'بطاقات قصيرة'),r('sf',IC.book,'حجم الخط',{17:'صغير',18:'عادي',20:'كبير',22:'كبير جدا'}[S.set.fs]||'عادي'),r('sth',S.set.theme==='dark'?MOONI:SUNI,'المظهر',{light:'فاتح',dark:'داكن'}[S.set.theme]||'تلقائي')])}
    ${grp('تطبيقاتي',[['ميقات','miqat','مخطط النهار بالصلاة'],['دين','dayn','الديون والمال'],['حب','hob','تطبيق الزوجين'],['مِداد','','الكتب والدورات']].map(a=>{const u=a[1]&&(CFG.APPS||{})[a[1]];const img=`<span class="gi"><img src="icons/app-${a[1]||'midad'}.png" alt="" width="34" height="34" style="border-radius:9px;display:block"></span><span class="tx">${a[0]}<small>${a[2]}</small></span>`;return u?`<a class="gr" href="${u}">${img}<span class="gv">افتح</span><span class="ch">${IC.chev}</span></a>`:`<div class="gr">${img}<span class="gv">مفتوح</span></div>`}))}
    ${grp('رأيك',[r('fb',IC.chat,'أرسل ملاحظة',(G.fb||[]).length?`أرسلت ${(G.fb||[]).length}`:'اقتراح أو مشكلة')])}
    ${grp('شارك',[r('invite',U.heart,'ادعُ صديقا','كتاب مجاني له')])}
@@ -1070,7 +1087,7 @@ const VIEWS={
     ${tile('bopts',IC.sliders,'خيارات','')}
    </div>
    <div class="sec"><h2>${isS?'الرحلة':'خطة الدورة'}</h2><small>${d} من ${n}</small></div>
-   <div class="path">${b.list.map((x,i)=>{const done=b.done.includes(i),pv=isLockedPreview(b,i),now=i===next&&!pv,lock=pv||(isS&&!done&&!now);return `<button class="pn ${done?'done':''} ${now?'now':''} ${lock?'lock':''}" data-a="item" data-i="${i}"><span class="nd">${done?'✓':lock?U.lock:i+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${pv?'بعد المعاينة: أكمل الكتاب كاملا':lock?'مخفيّ حتى لا تُحرق عليك الأحداث':`${x.minutes} دقائق${x.objective?' · '+esc(x.objective):''}`}</small></span>${now?'<span class="nowt">الآن</span>':''}</button>`}).join('')}</div>
+   <div class="path">${b.list.map((x,i)=>{const done=b.done.includes(i),pv=isLockedPreview(b,i),now=i===next&&!pv,lock=pv||(isS&&!done&&!now);return `<button class="pn ${done?'done':''} ${now?'now':''} ${lock?'lock':''}" data-a="item" data-i="${i}"><span class="nd">${done?'✓':lock?U.lock:i+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${pv?'بعد المعاينة: أكمل الكتاب كاملا':lock?'مخفيّ حتى لا تُحرق عليك الأحداث':`${x.minutes} دقائق${x.objective?' · '+esc(x.objective):''}`}</small></span>${now?'<span class="nowt">الآن</span>':isGift(b,i)&&!done?`<span class="gft">${U.gift} هدية</span>`:''}</button>`}).join('')}</div>
   </div>`;
  },
  item(){
@@ -1154,7 +1171,7 @@ const QUOTES={'lib-alchemist':['حين تريد شيئا بصدق، تبدأ ا�
 function storySlides(id){const L=LIBS.find(x=>x.id===id);return [...(QUOTES[id]||[L.one]).map(t=>({q:t})),{end:1}]}
 function storyRender(){const st=V.story;const L=LIBS.find(x=>x.id===st.id);const sl=storySlides(st.id),x=sl[st.k];$('#story')?.remove();const d=document.createElement('div');d.id='story';d.style.background=`linear-gradient(170deg,${coverCol(L.title).join(',')})`;
  d.innerHTML=`<div class="sseg">${sl.map((_,k)=>`<i class="${k<=st.k?'on':''}"></i>`).join('')}</div><div class="shd">${coverEl(L,'st')}<b>${esc(L.title)}<br><small style="opacity:.8;font-weight:400">فكرة اليوم</small></b><button class="x" data-a="stclose" aria-label="إغلاق">${IC.x}</button></div>
- ${x.end?`<div class="sbody"><div class="qmark">“</div><small>أعجبك الاقتباس؟</small><p class="qtx">${esc(L.one)}</p><span style="opacity:.85">${L.list.length} ${L.type==='story'?'مشاهد':'دروس'} · ${L.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></div><button class="btn xl" data-a="stgo">${inMine(L.id)?'أكمل القراءة':'ابدأ · أول درسين مجانا'}</button>`
+ ${x.end?`<div class="sbody"><div class="qmark">“</div><small>أعجبك الاقتباس؟</small><p class="qtx">${esc(L.one)}</p><span style="opacity:.85">${L.list.length} ${L.type==='story'?'مشاهد':'دروس'} · ${L.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></div><button class="btn xl" data-a="stgo">${inMine(L.id)?'أكمل القراءة':'ابدأ القراءة · مجانا'}</button>`
  :`<div class="sbody" data-a="stnext"><div class="qmark">“</div><p class="qtx" dir="auto">${esc(x.q)}</p><div class="qby">من أفكار «${esc(L.title)}» · ${esc(L.author)}</div></div><div class="qact"><button class="qb" data-a="qshare" data-f="story">${U.spark} <span>شارك كستوري</span></button><button class="qb" data-a="qshare" data-f="post">${IC.cards} <span>شارك كبوست</span></button></div><p style="text-align:center;opacity:.7;font-size:12px;margin:8px 0 0">اضغط للاقتباس التالي</p>`}`;
  $('#app').appendChild(d)}
 async function shareQuote(fmt,id,k){const L=LIBS.find(x=>x.id===id);if(!L)return;const q=(QUOTES[id]||[L.one])[k]||L.one;
@@ -1184,7 +1201,10 @@ function closeSheet(){$('#sh')?.remove()}
 const shb=h=>{const x=$('#shb');if(x)x.innerHTML=h};
 function toast(t){$('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;$('#app').appendChild(d);setTimeout(()=>d.remove(),2600)}
 let chat=[];
-function fbHTML(){return `<p class="mute sm">مِداد في مرحلة التجربة. كل ملاحظة نقرؤها بأنفسنا ونحسّن بها التطبيق.</p>${optList('fbk',[['idea','اقتراح أو فكرة'],['bug','مشكلة أو خطأ'],['like','شيء أعجبني'],['book','كتاب أريده في المكتبة']],V.fbk)}<textarea id="fbt" rows="4" placeholder="اكتب هنا…" style="width:100%;margin-top:12px;border-radius:14px;border:1px solid var(--line);padding:12px;font:inherit;background:var(--card);color:var(--ink)"></textarea><button class="btn" data-a="fbsend" style="margin-top:12px">أرسل</button>`}
+function fbHTML(){return `<p class="mute sm">مِداد في مرحلة التجربة. كل ملاحظة نقرؤها بأنفسنا ونحسّن بها التطبيق.</p>${optList('fbk',[['idea','اقتراح أو فكرة'],['bug','مشكلة أو خطأ'],['like','شيء أعجبني'],['book','كتاب أريده في المكتبة']],V.fbk)}<textarea id="fbt" rows="4" placeholder="اكتب هنا…" style="width:100%;margin-top:12px;border-radius:14px;border:1px solid var(--line);padding:12px;font:inherit;background:var(--card);color:var(--ink)"></textarea><div class="fbsh"><label class="fbadd"><input type="file" id="fbf" accept="image/*" multiple hidden><span><svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><b>أرفق صور شاشة</b><small>حتى 3 صور، تساعدنا نفهم المشكلة</small></label><div id="fbth" class="fbth">${fbThumbs()}</div></div><button class="btn" data-a="fbsend" style="margin-top:12px">أرسل</button>`}
+function fbThumbs(){return (V.fbimg||[]).map((u,n)=>`<span class="fbt"><img src="${u}" alt=""><button data-a="fbrm" data-k="${n}" aria-label="حذف">${IC.x}</button></span>`).join('')}
+function shrinkImg(file){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.72))};im.onerror=()=>r(null);im.src=fr.result};fr.readAsDataURL(file)})}
+document.addEventListener('change',async e=>{if(e.target.id!=='fbf')return;V.fbimg=V.fbimg||[];for(const f of [...e.target.files].slice(0,3-V.fbimg.length)){const u=await shrinkImg(f);if(u)V.fbimg.push(u)}e.target.value='';const t=$('#fbth');if(t)t.innerHTML=fbThumbs()});
 function chatHTML(b){return `${chat.length?'':`<p class="mute sm">${b.type==='story'?'اسأل عن الشخصيات أو الأحداث أو معنى أي شيء. الجواب يبقى في حدود ما قرأته فقط.':'اسأل عن أي فكرة في الكتاب، أو كيف تطبّقها.'}</p>`}${chat.map(m=>`<div class="msg ${m.me?'me':'ai'}" dir="auto">${esc(m.t)}${m.ref?`<small>${esc(m.ref)}</small>`:''}</div>`).join('')}<div class="inrow"><textarea id="q" rows="2" placeholder="اكتب سؤالك…"></textarea><button class="send" data-a="sendq" aria-label="أرسل">${IC.send}</button></div>`}
 const SUNI='<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOONI='<svg class="ui" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 function applyTheme(){const t=S.set.theme;if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#0F1412':'#F7F5F0'}
@@ -1308,7 +1328,8 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  sgoal(e){G.goal=+e.dataset.k;save();closeSheet();render()},
  fb(){V.fbk=V.fbk||'idea';sheet('رأيك يهمّنا',fbHTML())},
  fbk(e){V.fbk=e.dataset.k;const t=$('#fbt')?.value||'';shb(fbHTML());$('#fbt').value=t},
- fbsend(){const t=($('#fbt')?.value||'').trim();if(t.length<3){toast('اكتب ملاحظتك أولا');return}G.fb=G.fb||[];const first=!G.fb.length;G.fb.push({k:V.fbk,t,at:Date.now(),v:'proto'});if(first)G.xp+=20;save();closeSheet();toast(first?'شكرا! وصلتنا ملاحظتك · +20 نقطة':'شكرا! وصلتنا ملاحظتك');if(V.name==='set'||V.name==='home')render()},
+ fbrm(e){(V.fbimg||[]).splice(+e.dataset.k,1);const t=$('#fbth');if(t)t.innerHTML=fbThumbs()},
+ fbsend(){const t=($('#fbt')?.value||'').trim();if(t.length<3){toast('اكتب ملاحظتك أولا');return}G.fb=G.fb||[];const first=!G.fb.length;G.fb.push({k:V.fbk,t,at:Date.now(),v:'proto',img:(V.fbimg||[]).slice(0,3)});V.fbimg=[];if(first)G.xp+=20;save();closeSheet();toast(first?'شكرا! وصلتنا ملاحظتك · +20 نقطة':'شكرا! وصلتنا ملاحظتك');if(V.name==='set'||V.name==='home')render()},
  about(){sheet('حول مِداد',`<div class="card"><p>مِداد يحوّل أي كتاب إلى رحلة قصيرة: رواية تعيشها في مشاهد دون حرق للأحداث، أو كتاب تعليمي يصبح دورة بدروس واختبارات.</p><p class="mute sm" style="margin:0">نسخة تجريبية · كتبك خاصة بك ولا تُشارَك مع أي أحد</p></div><div class="card"><h3>من صنعه؟</h3><p style="margin:0">صنعه مطوّر مغربي لأن عنده كتبا كثيرة لم يكملها. التطبيق ما زال في التجربة، ورأيك يصنع الفرق.</p></div>`)},
  donate(){sheet('شكرا على دعمك',donateHTML())},
  login(){signIn()},
@@ -1322,9 +1343,11 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  ob(){V.st--;render()},
  orate(e){G.rate=e.dataset.k;save();V.st=2;V.g=null;render()},
  ogoal(e){V.g=e.dataset.k;const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y},
+ ologin(){G.wantLogin=true;save();if(typeof signIn==='function'){signIn();return}toast('تسجيل الدخول يعمل في التطبيق الحقيقي');V={name:'onb',st:1};render()},
+ login(){if(typeof signIn==='function'){signIn();return}toast('تسجيل الدخول بـ Google يعمل في التطبيق الحقيقي')},
  odone(){G.onb=true;save();V={name:'home'};render()},
- plan(){sheet('خطتي',`<p class="mute sm">خطتك الآن: <b>${PLAN_NAME[curPlan()]}</b>. اختر أي خطة أو باقة مباشرة.</p>${allPlans()}${GUAR}`)},
- pickplan(e){G.plan=e.dataset.k;G.planAt=G.plan==='free'?null:Date.now();save();if($('#sh')){shb(`<p class="mute sm">خطتك الآن: <b>${PLAN_NAME[curPlan()]}</b>. اختر أي خطة أو باقة مباشرة.</p>${allPlans()}${GUAR}`);toast(G.plan==='free'?'رجعت للمجاني ✓':`اخترت ${PLAN_NAME[G.plan]} ✓ (الدفع قريبا، استمتع مجانا خلال التجربة)`)}else{const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y}if(V.name==='set'){const y=$('#scr').scrollTop;$('#scr').innerHTML=VIEWS.set();$('#scr').scrollTop=y}},
+ plan(){sheet(TRIAL?'الباقات والأسعار':'الأسعار والخطط',TRIAL?trialPlans():`<p class="mute sm">خطتك الآن: <b>${PLAN_NAME[curPlan()]}</b>. اختر أي خطة أو باقة مباشرة.</p>${allPlans()}${GUAR}`)},
+ pickplan(e){G.plan=e.dataset.k;G.planAt=G.plan==='free'?null:Date.now();save();if($('#sh')){shb(TRIAL?trialPlans():`<p class="mute sm">خطتك الآن: <b>${PLAN_NAME[curPlan()]}</b>. اختر أي خطة أو باقة مباشرة.</p>${allPlans()}${GUAR}`);toast(G.plan==='free'?'رجعت للمجاني ✓':`اخترت ${PLAN_NAME[G.plan]} ✓ (الدفع قريبا، استمتع مجانا خلال التجربة)`)}else{const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y}if(V.name==='set'){const y=$('#scr').scrollTop;$('#scr').innerHTML=VIEWS.set();$('#scr').scrollTop=y}},
  nolater(){G.dz=Date.now();save();$('#pop')?.remove()},
  popdon(){G.dz=Date.now();save();$('#pop')?.remove();A.donate()},
  redo(){closeSheet();V={name:'onb',st:1};render()},
@@ -1394,7 +1417,7 @@ course:{title:'العادات الصغيرة',author:'نص تجريبي',text:`�
 
 
 /* ---------- boot ---------- */
-if(!G.onb)V={name:'onb',st:0};
+if(!G.onb)V={name:'onb',st:G.wantLogin?1:0};
 S.set.ui='ar';applyLang();
 {const rf=new URLSearchParams(location.search).get('ref');if(rf&&!G.refBy&&rf!==G.code){G.refBy=rf;G.credits=(G.credits||0)+1;save();setTimeout(()=>toast('مرحبا! دعاك صديق: كتاب مجاني أُضيف لرصيدك'),2600)}}
 render();
