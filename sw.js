@@ -1,6 +1,6 @@
 // Offline cache for the app shell. Bump VERSION on every release. Books and progress live in localStorage + the cloud, never here.
-const VERSION = 'midad-v3';
-const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'config.js', 'vendor/supabase.js', 'vendor/jszip.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/app-midad.png', 'icons/app-miqat.png', 'icons/app-dayn.png', 'icons/app-hob.png'];
+const VERSION = 'hamish-v4';
+const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'covers.js', 'config.js', 'vendor/supabase.js', 'vendor/jszip.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/app-midad.png', 'icons/app-miqat.png', 'icons/app-dayn.png', 'icons/app-hob.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
@@ -12,7 +12,7 @@ self.addEventListener('fetch', e => {
 // Web Push from the shared server (same as the other apps)
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'مِداد', { body: d.body || '', tag: d.tag || undefined, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { open: d.open || './' }, dir: 'auto' }));
+  e.waitUntil(self.registration.showNotification(d.title || 'هامش', { body: d.body || '', tag: d.tag || undefined, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { open: d.open || './' }, dir: 'auto' }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
