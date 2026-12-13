@@ -630,3 +630,4 @@ details.oth summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 
 @keyframes bkfl{0%,100%{transform:rotate(-3deg) translateY(0) rotateY(-8deg)}50%{transform:rotate(1deg) translateY(-8px) rotateY(8deg)}}
 @keyframes bksh{0%,30%{background-position:120% 0}70%,100%{background-position:-60% 0}}
 @media (prefers-reduced-motion:reduce){.lpcv2 .cover,.lpcv2 .cover.cvi::after{animation:none}}
+.lpcr{gap:22px}.lpcv2{margin-inline-start:-10px;margin-inline-end:4px}.lpct h1{font-size:23px}
