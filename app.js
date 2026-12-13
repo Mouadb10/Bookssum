@@ -469,7 +469,7 @@ function _oldExHTML(){const b=book(),j=b.items[`${V.i}|${b.depth}|${b.lang}`];re
 function refreshAct(){if($('#sh')&&V.sh==='quiz')shb(quizHTML());else if($('#sh')&&V.sh==='ex')shb(exHTML());const s=$('#scr');const y=s.scrollTop;s.innerHTML=VIEWS.item();s.scrollTop=y}
 let dShown=false;
 function maybeDonate(){if(dShown||$('#sh')||$('#pop')||curPlan()!=='free'||!G.onb)return;const nv=V.name;const since=Date.now()-(G.dz||0);
- const ok=(nv==='yay'&&since>3*864e5&&(G.xp%100<30||book()?.done.length>=book()?.list.length))||(nv==='home'&&since>7*864e5&&S.books.some(b=>b.done.length>=2));if(!ok)return;dShown=true;
+ const fin=nv==='yay'&&book()&&book().done.length>=book().list.length;const ok=(nv==='yay'&&!fin&&since>3*864e5&&G.xp%100<30)||(nv==='home'&&since>7*864e5&&S.books.some(b=>b.done.length>=2));if(!ok)return;dShown=true;
  const d=document.createElement('div');d.className='pop-bg';d.id='pop';d.innerHTML=`<div class="pop" role="dialog" aria-label="تبرّع"><div class="pi">${U.hand}</div><b>هامش مجاني بفضل المتبرعين</b><p>إذا استفدت، ساهم ولو بقليل لنبقى بلا إعلانات.</p><button class="btn gold" data-a="popdon">تبرّع</button><button class="lk" data-a="nolater">لاحقا</button></div>`;d.addEventListener('click',e=>{if(e.target===d)A.nolater()});$('#app').appendChild(d)}
 const back=(to,title,extra='')=>`<div class="nav"><button class="ib" data-a="${to}" aria-label="رجوع">${IC.back}</button><div class="nt">${title?esc(title):''}</div>${extra||'<span style="width:44px"></span>'}</div>`;
 const cont=()=>{const r=[];for(const b of S.books){if(!b.list)continue;const nx=b.list.findIndex((x,i)=>!b.done.includes(i));if(nx>=0)r.push({b,nx})}return r};
@@ -1127,7 +1127,7 @@ const VIEWS={
    <div class="burst">${last?U.trophy:U.star}</div><h1>${last?(isS?'أكملت القصة!':'أكملت الدورة!'):(isS?'مشهد رائع!':'درس رائع!')}</h1>
    <div class="gain"><span>${Math.round(pct(b)*100)}% من الكتاب</span><span>+${V.xp} نقطة</span><span>${U.fire} ${st} ${st===1?'يوم':'أيام'}</span><span>${mt}/${G.goal} دقائق</span></div>
    ${V.gift?`<div class="nb">${U.medal} هدية: كتاب مجاني أُضيف لرصيدك</div>`:''}${V.nb?.length?V.nb.map(x=>`<div class="nb">${U.medal} إنجاز جديد: <b>${x[1]}</b></div>`).join(''):''}
-   ${!last?`<div class="next"><small>${isS?'المشهد التالي':'الدرس التالي'} · ${b.list[i+1].minutes} دقائق</small><b>${isS?esc(j?.hook||'الأحداث ستنقلب… وليس هناك إلا طريقة واحدة لتعرف.'):esc(b.list[i+1].title)}</b></div><button class="btn xl gold" data-a="gonext">${isS?'أكمل القصة':'الدرس التالي'} ${IC.chev}</button>`:`<div class="next"><b>${isS?'الآن يمكنك أن تسأل الكتاب عن أي شيء دون خوف من حرق الأحداث.':'راجع البطاقات من حين لآخر حتى لا تنسى.'}</b></div><button class="btn xl gold" data-a="sharefin">شارك إنجازك</button>`}
+   ${!last?`<div class="next"><small>${isS?'المشهد التالي':'الدرس التالي'} · ${b.list[i+1].minutes} دقائق</small><b>${isS?esc(j?.hook||'الأحداث ستنقلب… وليس هناك إلا طريقة واحدة لتعرف.'):esc(b.list[i+1].title)}</b></div><button class="btn xl gold" data-a="gonext">${isS?'أكمل القصة':'الدرس التالي'} ${IC.chev}</button>`:`<div class="next"><b>${isS?'الآن يمكنك أن تسأل الكتاب عن أي شيء دون خوف من حرق الأحداث.':'راجع البطاقات من حين لآخر حتى لا تنسى.'}</b></div><button class="btn xl gold" data-a="sharefin">شارك إنجازك</button><div class="dfin"><b>${U.heart} أعجبك الكتاب؟</b><p>ساعدنا نضيف كتابا جديدا كل أسبوع. التبرّع سهل: انسخ الرقم وحوّل من تطبيق بنكك أو من Cash Plus في أقل من دقيقة. أي مبلغ يكفي، حتى 10 دراهم.</p><div class="dfr"><span>تحويل بنكي</span><span>Cash Plus</span><span>PayPal</span></div><button class="btn gold" data-a="donate">${U.hand} تبرّع الآن</button></div>`}
    <button class="btn ghostw" data-a="book">العودة إلى الكتاب</button></div>`;
  }
 };
@@ -1348,8 +1348,9 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  on(){if(V.st===3&&V.g){G.goal=+V.g;save()}V.st=(V.st||0)+1;render()},
  ob(){V.st--;render()},
  otaste(e){S.set.libk=e.dataset.k;save();V.st=2;render()},
- staste(){sheet('ماذا تحب أن تقرأ؟',`<p class="mute sm">نرتّب لك المكتبة حسب ذوقك.</p>${tasteCards('setaste')}`)},
- setaste(e){S.set.libk=e.dataset.k;save();closeSheet();render();toast('تم: '+TASTE_N[S.set.libk])},
+ staste(){$('#pop')?.remove();const d=document.createElement('div');d.className='pop-bg tpbg';d.id='pop';d.innerHTML=`<div class="tpop" role="dialog" aria-label="ماذا تحب أن تقرأ؟"><button class="ib tpx" data-a="tpclose" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h3>ماذا تحب أن تقرأ؟</h3><p>اختر، ويمكنك التغيير في أي وقت.</p>${tasteCards('setaste')}</div>`;d.addEventListener('click',e=>{if(e.target===d)A.tpclose()});$('#app').appendChild(d)},
+ tpclose(){const d=$('#pop');if(!d)return;d.classList.add('out');setTimeout(()=>d.remove(),200)},
+ setaste(e){S.set.libk=e.dataset.k;save();A.tpclose();render();toast('تم: '+TASTE_N[S.set.libk])},
  orate(e){G.rate=e.dataset.k;save();V.st=3;V.g=null;render()},
  ogoal(e){V.g=e.dataset.k;const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y},
  ologin(){G.wantLogin=true;save();if(typeof signIn==='function'){signIn();return}toast('تسجيل الدخول يعمل في التطبيق الحقيقي');V={name:'onb',st:1};render()},
