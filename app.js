@@ -991,11 +991,16 @@ const VIEWS={
  lib(){
   const k=S.set.libk||'all',arr=LIBS.filter(L=>k==='all'||(k==='story')===isStoryL(L));
   const card=L=>`<button class="sb" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'xl')}<b>${esc(L.title)}</b><small class="mute sm">${L.list.reduce((a,x)=>a+x.minutes,0)} دقيقة${inMine(L.id)?' · في كتبي':''}</small></button>`;
-  const ask=!S.set.libk?`<div class="lkq"><h3>ماذا تحب أن تقرأ؟</h3><p>اختر، ويمكنك التغيير في أي وقت من الأعلى.</p>${optList('libk',[['story','قصص وروايات','تعيش القصة مشهدا بعد مشهد، بلا حرق'],['growth','تطوير الذات والعلوم','أفكار عملية، دروس قصيرة واختبارات'],['all','الكل','أرني كل الكتب']],'')}</div>`:'';
+  const isS=L=>isStoryL(L),cnt={all:LIBS.length,story:LIBS.filter(isS).length,growth:LIBS.filter(L=>!isS(L)).length};
+  const fan=list=>`<span class="fan">${list.slice(0,3).map(L=>coverEl(L,'fn')).join('')}</span>`;
+  const CATS=[['story','قصص وروايات','تعيش القصة مشهدا بعد مشهد، بلا حرق',LIBS.filter(isS)],['growth','تطوير الذات والعلوم','أفكار عملية، دروس قصيرة واختبارات',LIBS.filter(L=>!isS(L))],['all','الكل','أرني كل الكتب',[LIBS.find(isS),...LIBS.filter(L=>!isS(L))].filter(Boolean)]];
+  const ask=!S.set.libk?`<div class="lkq2"><h3>ماذا تحب أن تقرأ؟</h3><p>اختر، ويمكنك التغيير في أي وقت.</p><div class="lkl">${CATS.map(c=>`<button class="lko" data-a="libk" data-k="${c[0]}">${fan(c[3])}<span class="tx"><b>${c[1]}</b><small>${c[2]}</small><i>${cnt[c[0]]} ${cnt[c[0]]>2&&cnt[c[0]]<11?'كتب':'كتاب'}</i></span><span class="ch">${IC.chev}</span></button>`).join('')}</div></div>`:'';
+  const mineB=S.books.slice(0,3);
+  const myc=`<button class="myc" data-a="mine">${STARBG}<span class="tx"><b>مكتبتي</b><small>${S.books.length?S.books.length+' كتاب · ما تقرؤه وما رفعته':'كتبك وما رفعته يظهر هنا'}</small><span class="go">افتح مكتبتي ${IC.chev}</span></span>${S.books.length?`<span class="fan big">${mineB.map(b=>coverEl(b,'fn')).join('')}</span>`:`<span class="mye">${U.book}</span>`}</button>`;
   return `<header class="hdr"><div><h1>المكتبة</h1><div class="sub">${LIBS.length} كتب · كتاب جديد كل أسبوع</div></div></header><div class="wrap">
-   <button class="row" data-a="mine"><span class="ic c2 em">${U.book}</span><span class="tx"><b>مكتبتي</b><small>${S.books.length?S.books.length+' كتاب · ما تقرؤه وما رفعته':'كتبك وما رفعته يظهر هنا'}</small></span><span class="ch">${IC.chev}</span></button>
+   ${myc}
    ${ask}
-   <div class="seg tabs" style="margin:14px 0">${[['all','الكل'],['story','قصص وروايات'],['growth','تطوير الذات']].map(x=>`<button class="${k===x[0]?'on':''}" data-a="libk" data-k="${x[0]}">${x[1]}</button>`).join('')}</div>
+   <div class="lchips">${[['all','الكل'],['story','قصص وروايات'],['growth','تطوير الذات']].map(x=>`<button class="${k===x[0]?'on':''}" data-a="libk" data-k="${x[0]}">${x[1]}<i>${cnt[x[0]]}</i></button>`).join('')}</div>
    <div class="lgrid">${arr.map(card).join('')}${ADDT}</div>
    <p class="lnote" style="margin-top:16px">ملخّصات بأسلوب هامش، بكلماتنا. كلها مجانية في فترة التجربة.</p>
   </div>`;

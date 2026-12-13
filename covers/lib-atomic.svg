@@ -20,7 +20,7 @@
 <rect x="217" y="341.743841024" width="28" height="20" rx="2" fill="#FFFDF7" stroke="#1E1E22" stroke-width="2.4"/>
 <circle cx="233" cy="371.743841024" r="8.5" fill="#F2C29A"/><path d="M224 369.743841024 q2 -10 10 -9 q8 1 7 8 q-8 -4 -17 1z" fill="#1E1E22"/>
 </g>
-<text x="200" y="104" text-anchor="middle" font-family="Amiri" font-weight="700" font-size="68" fill="#141416">العادات الذرّية</text>
+<text x="200" y="104" text-anchor="middle" font-family="Reem Kufi" font-weight="700" font-size="54" fill="#141416">العادات الذرّية</text>
 <text x="200" y="150" text-anchor="middle" font-family="Readex Pro" font-weight="600" font-size="23" fill="#6B655C">جيمس كلير</text>
 <text x="200" y="560" text-anchor="middle" font-family="Amiri" font-weight="700" font-size="18" fill="#E8A33D" fill-opacity=".95">هامش</text>
 </svg>
