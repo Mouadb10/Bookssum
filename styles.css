@@ -610,3 +610,5 @@ details.oth summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 
 #splash>*{position:relative;z-index:1}
 .sp-book{box-shadow:0 0 0 10px rgba(255,255,255,.08),0 0 70px rgba(233,185,73,.45),0 20px 44px rgba(0,0,0,.4)}
 .sp-name{margin-top:22px}
+.lko.on{background:var(--card);box-shadow:0 0 0 2px var(--acc) inset}.lko.on .ch{color:var(--acc)}.lko .ch .ck,.lko .ch svg{width:20px;height:20px}
+.onb .lkl,.wrap .lkl{margin-top:14px}
