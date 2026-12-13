@@ -604,7 +604,10 @@ details.oth summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 
 .lchips button.on{background:linear-gradient(135deg,#6A4AF0,#3B1E8F);border-color:transparent;color:#fff;box-shadow:0 6px 16px rgba(59,30,143,.25)}.lchips button.on i{background:rgba(255,255,255,.2);color:#fff}
 .lchips button{width:auto!important;margin:0!important}
 #splash{background:radial-gradient(120% 80% at 50% 40%,#8467FF 0%,#5B3AE0 26%,#3B1E8F 60%,#1A0B45 100%);overflow:hidden}
-#splash::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(100% - 46px),rgba(233,185,73,.55) calc(100% - 46px),rgba(233,185,73,.55) calc(100% - 44px),transparent calc(100% - 44px)),repeating-linear-gradient(180deg,transparent 0 33px,rgba(255,255,255,.07) 33px 34px);-webkit-mask:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)}
+#splash::before{content:"";position:absolute;inset:-40%;background:radial-gradient(circle at 30% 30%,rgba(138,108,255,.9),transparent 32%),radial-gradient(circle at 72% 62%,rgba(233,185,73,.32),transparent 28%),radial-gradient(circle at 40% 78%,rgba(98,60,230,.85),transparent 34%),radial-gradient(circle at 78% 22%,rgba(180,140,255,.5),transparent 26%);filter:blur(30px);animation:spb 9s ease-in-out infinite alternate}
+@keyframes spb{0%{transform:translate(0,0) rotate(0deg) scale(1)}50%{transform:translate(4%,-3%) rotate(18deg) scale(1.08)}100%{transform:translate(-4%,3%) rotate(-12deg) scale(1.02)}}
+#splash .sp-pt{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(circle,rgba(255,255,255,.75) 1.2px,transparent 1.6px),radial-gradient(circle,rgba(233,185,73,.8) 1.4px,transparent 1.8px);background-size:90px 110px,140px 170px;background-position:0 0,40px 60px;animation:spp 14s linear infinite;opacity:.55;-webkit-mask:radial-gradient(circle at 50% 45%,#000 30%,transparent 75%);mask:radial-gradient(circle at 50% 45%,#000 30%,transparent 75%)}
+@keyframes spp{to{background-position:0 -330px,40px -450px}}
 #splash::after{content:"";position:absolute;left:50%;top:40%;width:340px;height:340px;margin:-170px 0 0 -170px;border-radius:50%;border:1px solid rgba(233,185,73,.25);box-shadow:0 0 0 60px rgba(255,255,255,.03),0 0 0 61px rgba(255,255,255,.06),inset 0 0 90px rgba(233,185,73,.18);animation:spr 3s ease-in-out infinite alternate}
 @keyframes spr{to{transform:scale(1.06)}}
 #splash>*{position:relative;z-index:1}
@@ -612,3 +615,5 @@ details.oth summary{cursor:pointer;color:var(--mute);font-size:14px;padding:6px 
 .sp-name{margin-top:22px}
 .lko.on{background:var(--card);box-shadow:0 0 0 2px var(--acc) inset}.lko.on .ch{color:var(--acc)}.lko .ch .ck,.lko .ch svg{width:20px;height:20px}
 .onb .lkl,.wrap .lkl{margin-top:14px}
+@media (prefers-reduced-motion:reduce){#splash::before,#splash::after,#splash .sp-pt{animation:none}}
+#splash .sp-pt{position:absolute!important;z-index:0!important}
