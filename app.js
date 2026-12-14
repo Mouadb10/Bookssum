@@ -476,7 +476,7 @@ const TABS=['home','lib','me','set'];
 function render(){const s=$('#scr');s.innerHTML=VIEWS[V.name]();s.scrollTop=0;tabs();after()}
 function tabs(){const t=$('#tabs');const on=TABS.includes(V.name);t.hidden=!on;const bt=$('#beta');if(bt)bt.hidden=!on;$('#scr').classList.toggle('withtabs',on);if(!on)return;t.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.name))}
 function paint(){if(V.name==='build'){$('#scr').innerHTML=VIEWS.build();}}
-function after(){payReports();setTimeout(maybeDonate,900);if(V.name==='item'&&V.loading)loadItem()}
+function after(){payReports();{const k=(G.remind?.t||'')+'|'+(G.days[today()]?1:0);if(window.__rk!==k){window.__rk=k;remindSync();if(window.__rt===undefined)remindTick()}}setTimeout(maybeDonate,900);if(V.name==='item'&&V.loading)loadItem()}
 function quizHTML(){const b=book(),j=b.items[`${V.i}|${b.depth}|${b.lang}`];const quiz=j.quiz||[],q=V.q||0,cur=quiz[q];if(!cur)return '';
  return `<div class="qprog">${quiz.map((_,k)=>`<i class="${k<q?'d':k===q?'c':''}"></i>`).join('')}</div><p class="mute sm">السؤال ${q+1} من ${quiz.length}</p><h3 class="qq" dir="auto">${esc(cur.q)}</h3><div class="list">${cur.options.map((o,k)=>{let c='';if(V.pick!=null){if(k===+cur.answer)c='ok';else if(k===V.pick)c='no'}return `<button class="opt ${c}" data-a="ans" data-k="${k}" ${V.pick!=null?'disabled':''}><span class="dot"></span><span class="tx"><b dir="auto">${esc(o)}</b></span></button>`}).join('')}</div>${V.pick!=null?`<div class="qfb ${V.pick===+cur.answer?'good':''}" dir="auto">${V.pick===+cur.answer?'✓ أحسنت! ':'✗ قريبة. '}${esc(cur.why||'')}</div><button class="btn" data-a="nextq">${q<quiz.length-1?'السؤال التالي':'إنهاء'}</button>`:''}`}
 function exOpts(j){if(j.exercise_options?.length)return j.exercise_options.slice(0,4);return (j.key_points||[]).slice(0,4).map(k=>'طبّق اليوم: '+String(k).replace(/[.。]$/,''))}
@@ -1183,7 +1183,7 @@ const VIEWS={
    ${fin}</div>`;
   }
   const q=V.q||0,quiz=j.quiz||[];const cur=quiz[q];
-  return `${head}<div class="wrap"><div class="prose" style="font-size:${S.set.fs}px" dir="auto">${paras(j.content)}</div>
+  return `${head}<div class="wrap"><div class="prose" style="font-size:${S.set.fs}px" dir="auto">${j.slides?.length?j.slides.map(x=>`${x.h?`<h3 class="ph">${esc(x.h)}</h3>`:''}<p>${esc(x.t)}</p>`).join(''):paras(j.content)}</div><button class="hlfull" data-a="hl">${HLI}<span>حدّد جملة ثم اضغط هنا لتعلّمها</span></button>
    ${j.key_points?.length?`<div class="kpc"><h3>${IC.star} خذ معك</h3><ol>${j.key_points.map(k=>`<li dir="auto">${esc(k)}</li>`).join('')}</ol></div>`:''}
    ${j.example?`<div class="card"><h3>${U.bulb} مثال من الحياة</h3><p style="margin:0" dir="auto">${esc(j.example)}</p></div>`:''}
    ${j.quote?`<div class="quote" dir="auto">«${esc(j.quote)}»<small>من النص الأصلي</small></div>`:''}
@@ -1267,8 +1267,8 @@ function remindTick(){clearTimeout(window.__rt);const t=G.remind?.t;if(!t)return
 async function setRemind(t){if(t){if(!('Notification' in window)){toast('التنبيهات غير متاحة في هذا المتصفح');return}let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){toast('اسمح بالتنبيهات من إعدادات المتصفح');return}G.remind={t};try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('hamish-daily',{minInterval:12*36e5})}catch(e){}toast(`سنذكّرك كل يوم ${t}`)}else{G.remind=null;toast('أوقفنا التذكير')}save();remindSync();remindTick()}
 function remindPop(){const cur=G.remind?.t||'';fpop('تذكير يومي',`<p>نذكّرك مرة واحدة في اليوم، فقط إن لم تقرأ بعد.</p><div class="list">${RTIMES.map(([t,a,b])=>`<button class="opt ${cur===t?'on':''}" data-a="rmset" data-k="${t}"><span class="dot"></span><span class="tx"><b>${a} · ${t}</b><small>${b}</small></span></button>`).join('')}<button class="opt ${cur?'':'on'}" data-a="rmset" data-k=""><span class="dot"></span><span class="tx"><b>بدون تذكير</b></span></button></div>`)}
 /* ---------- highlights + notes ---------- */
-let selTxt='';document.addEventListener('selectionchange',()=>{const s=window.getSelection();const t=s?String(s):'';if(t.trim().length>8&&s.anchorNode&&s.anchorNode.parentElement?.closest('.sbody'))selTxt=t.trim()});
-function curCardText(){const el=$('#deck .sbody');return el?el.innerText.trim().replace(/\n{2,}/g,'\n'):''}
+let selTxt='';document.addEventListener('selectionchange',()=>{const s=window.getSelection();const t=s?String(s):'';if(t.trim().length>8&&s.anchorNode&&s.anchorNode.parentElement?.closest('.sbody,.prose'))selTxt=t.trim()});
+function curCardText(){const el=$('#deck .sbody');if(!el&&$('.prose'))return '';return el?el.innerText.trim().replace(/\n{2,}/g,'\n'):''}
 function hlPop(){const b=book();const t=(selTxt||curCardText()).slice(0,600);selTxt='';if(!t){toast('لا يوجد نص في هذه البطاقة');return}V.hlt=t;
  fpop('علّم هذه الفكرة',`<div class="hlq" dir="auto">${esc(t)}</div><textarea id="hln" class="hln" rows="3" placeholder="أضف ملاحظتك (اختياري): لماذا أعجبتك؟ كيف ستطبّقها؟"></textarea><div class="hlb"><button class="btn" data-a="hlsave">احفظ في ملاحظاتي</button></div><p class="mute sm" style="margin:8px 2px 0">نصيحة: يمكنك تحديد جملة بإصبعك قبل الضغط، لتحفظها وحدها.</p>`,'hlpop')}
 function shareTxt(fmt,id,txt){return shareQuote(fmt,id,0,txt)}
@@ -1323,9 +1323,16 @@ async function shareQuote(fmt,id,k,txt){const L=LIBS.find(x=>x.id===id)||S.books
  try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:file.name,data:blob});toast(fmt==='story'?'حُفظت صورة الستوري ✓':'حُفظت صورة البوست ✓');return}if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'هامش'});return}const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('حُفظت الصورة ✓');return}catch(e){toast('لم تُحفظ الصورة');return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast(fmt==='story'?'حُفظت صورة الستوري ✓':'حُفظت صورة البوست ✓')}
 
-let tx0=null,ty0=null;
-document.addEventListener('touchstart',e=>{if(!e.target.closest('#deck'))return;tx0=e.touches[0].clientX;ty0=e.touches[0].clientY},{passive:true});
-document.addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;tx0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5){V.swiped=Date.now();if(dx>0)A.snext();else A.sprev()}},{passive:true});
+let tx0=null,ty0=null,drag=false;
+const dslide=()=>$('#deck .slide');
+document.addEventListener('touchstart',e=>{if(!e.target.closest('#deck'))return;tx0=e.touches[0].clientX;ty0=e.touches[0].clientY;drag=false;const sl=dslide();if(sl){sl.style.transition='none';sl.style.animation='none'}},{passive:true});
+document.addEventListener('touchmove',e=>{if(tx0===null)return;const dx=e.touches[0].clientX-tx0,dy=e.touches[0].clientY-ty0;if(!drag&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy))drag=true;if(!drag)return;const sl=dslide();if(!sl)return;const sto=$('#deck').classList.contains('sto');
+ if(sto){const a=Math.max(-75,Math.min(75,dx/4));sl.style.transformOrigin=dx>0?'left center':'right center';sl.style.transform=`perspective(1400px) rotateY(${a}deg)`;sl.style.boxShadow=`${-dx/12}px 10px 40px rgba(0,0,0,${Math.min(.35,Math.abs(dx)/600)})`}
+ else sl.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`},{passive:true});
+document.addEventListener('touchend',e=>{if(tx0===null)return;const dx=e.changedTouches[0].clientX-tx0,dy=e.changedTouches[0].clientY-ty0;tx0=null;const sl=dslide();const sto=$('#deck')?.classList.contains('sto');
+ const go=drag&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.2;
+ if(sl){sl.style.transition='transform .28s cubic-bezier(.2,.8,.3,1), box-shadow .28s';if(go){sl.style.transform=sto?`perspective(1400px) rotateY(${dx>0?100:-100}deg)`:`translateX(${dx>0?520:-520}px) rotate(${dx>0?14:-14}deg)`}else{sl.style.transform='';sl.style.boxShadow=''}}
+ if(go){V.swiped=Date.now();V.pdir=dx>0?1:-1;setTimeout(()=>{if(dx>0)A.snext();else A.sprev()},sl?200:0)}else if(drag)V.swiped=Date.now();drag=false},{passive:true});
 document.addEventListener('keydown',e=>{if(V.name!=='item'||$('#sh')||/input|textarea/i.test(e.target.tagName))return;if(e.key==='ArrowLeft')A.snext();else if(e.key==='ArrowRight')A.sprev()});
 
 /* ---------- sheets ---------- */
