@@ -129,9 +129,9 @@ async function sync(){
    const {error}=await sb.from('midad_records').upsert(part.map(({_h,...x})=>x),{onConflict:'user_id,id'});if(error)throw error;
    part.forEach(r=>{if(r._h)SY.h[r.id]=r._h;else delete SY.h[r.id]});
   }
-  SY.last=maxTs;saveSY();syncState='ok';
+  SY.last=maxTs;saveSY();syncState='ok';window.SYNCERR='';
   if(changed&&!$('#sh')&&['home','lib','prog','set'].includes(V.name))render();
- }catch(e){console.error('sync',e);syncState='err'}
+ }catch(e){console.error('sync',e);syncState='err';const c=e&&(e.code||''),m=String(e&&e.message||e||'');window.SYNCERR=(c==='42P01'||c==='PGRST205'||/does not exist|schema cache/i.test(m))?'جدول المزامنة غير موجود في Supabase بعد':(c==='42501'||/permission|row-level/i.test(m))?'صلاحيات قاعدة البيانات تمنع الحفظ':!navigator.onLine?'لا يوجد اتصال بالإنترنت':'خطأ في الاتصال بالخادم: '+(c||m).slice(0,60)}
  finally{syncing=false;if(syncAgain){syncAgain=false;scheduleSync()}}
 }
 async function signIn(){
@@ -1522,7 +1522,8 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  donate(){sheet('شكرا على دعمك',donateHTML())},
  login(){signIn()},
  logout(){$('#pop')?.remove();signOut()},
- acctp(){const st=syncState==='err'?'تعذّرت المزامنة، سنحاول مجددا':syncState==='busy'?'أزامن الآن…':'كتبك محفوظة ومتزامنة مع حسابك';fpop('حسابي',`<div class="apop"><span class="av">${esc(userName()[0]||'م')}</span><b>${esc(userName())}</b><small>${esc(USER?.email||'')}</small><p class="${syncState==='err'?'err':''}"><i class="sdot ${syncState==='err'?'err':''}"></i>${st}</p></div><button class="btn ghost" data-a="logout" style="width:100%">تسجيل الخروج</button>`)},
+ syncnow(){toast('أزامن…');sync().then(()=>{toast(syncState==='ok'?'تمت المزامنة':'تعذّرت المزامنة');A.acctp()})},
+ acctp(){const st=syncState==='err'?'تعذّرت المزامنة، سنحاول مجددا':syncState==='busy'?'أزامن الآن…':'كتبك محفوظة ومتزامنة مع حسابك';fpop('حسابي',`<div class="apop"><span class="av">${esc(userName()[0]||'م')}</span><b>${esc(userName())}</b><small>${esc(USER?.email||'')}</small><p class="${syncState==='err'?'err':''}"><i class="sdot ${syncState==='err'?'err':''}"></i>${st}</p>${syncState==='err'&&window.SYNCERR?`<small class="aerr">${esc(window.SYNCERR)}</small>`:''}${syncState!=='ok'?`<button class="lk" data-a="syncnow">زامن الآن</button>`:''}</div><button class="btn ghost" data-a="logout" style="width:100%">تسجيل الخروج</button>`)},
  cpy(e){const v=e.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('نُسخ ✓')).catch(()=>toast(v))},
  del(){const b=book();sheet('حذف الكتاب؟',`<p>«${esc(b.title)}» وتقدّمك سيُحذفان من هذا الجهاز.</p><button class="btn" style="background:var(--bad)" data-a="delok">نعم، احذفه</button><button class="btn line" data-a="close">لا، أبقِه</button>`)},
  delok(){S.books=S.books.filter(b=>b.id!==V.id);save();closeSheet();V={name:'lib'};render()},
