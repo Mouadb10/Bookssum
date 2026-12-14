@@ -1046,19 +1046,20 @@ const VIEWS={
   </div>`;
  },
  libp(){const L=LIBS.find(x=>x.id===V.id);if(!L)return VIEWS.home();const X=LIBX[L.id]||{},on=inMine(L.id),mins=L.list.reduce((a,x)=>a+x.minutes,0),free=!PAID();const q=(QUOTES[L.id]||[])[0];
-  const sim=LIBS.filter(x=>x.id!==L.id);
+  const sim=LIBS.filter(x=>x.id!==L.id);const SL=isStoryL(L);
   return `<div class="lp"><div class="lptop"><button class="ib" data-a="lpback" aria-label="رجوع">${IC.back}</button><span>${isStoryL(L)?'قصة':'ملخص كتاب'}</span><button class="ib" data-a="qshare" data-f="post" data-k="0" data-id="${esc(L.id)}" aria-label="شارك">${SHI}</button></div>
   <div class="wrap lpb"><div class="lpcard" style="${coverStyle(L.title)}">${STARBG}<div class="lpcr"><div class="lpcv2">${coverEl(L,'')}</div><div class="lpct"><span class="lpg2">${esc(L.genre||'')}</span><h1>${esc(L.title)}</h1><div class="lpau">${esc(L.author)}</div>${L.orig?`<div class="lpor" dir="ltr">${esc(L.orig)}</div>`:''}</div></div>
   <div class="lpst"><span>${U.clock}${mins} دقيقة</span><span>${U.book}${L.list.length} ${isStoryL(L)?'مشاهد':'دروس'}</span><span>${isStoryL(L)?U.mask:U.bulb}${isStoryL(L)?(L.chars||[]).length+' شخصيات':((X.learn||[]).length||L.list.length)+' أفكار'}</span></div>
-  <div class="lpbtn"><button class="btn lpgo" data-a="addlib" data-id="${esc(L.id)}">${IC.book} ${on?'أكمل القراءة':free?'اقرأ الكتاب · مجانا':'ابدأ القراءة'}</button></div></div>
-  <h2 class="lph">عن ماذا يتحدث الكتاب؟</h2><p class="lpp">${esc(X.about||L.blurb)}</p>
-  ${X.learn?`<h2 class="lph">ماذا ستتعلّم</h2><div class="lpl">${X.learn.map(t=>`<div><span class="ck">${CKI}</span><span>${esc(t)}</span></div>`).join('')}</div>`:''}
-  ${X.who?`<h2 class="lph">لمن هذا الكتاب؟</h2><div class="lpw">${X.who.map(t=>`<div>${U.heart}<span>${esc(t)}</span></div>`).join('')}</div>`:''}
-  ${q?`<div class="lpq" style="${coverStyle(L.title)}"><span class="qm">”</span><p>${esc(q)}</p><small>من أفكار الكتاب</small></div>`:''}
-  <h2 class="lph">ما في داخل الكتاب</h2><div class="lpi">${L.list.map((x,k)=>{const lk=free&&!on&&k>=PREVIEW||(on&&isLockedPreview(S.books.find(b=>b.id===L.id),k));return `<div class="${lk?'lk':''}"><span class="n">${k+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.minutes} دقائق</small></span>${lk?`<span class="lki">${U.lock}</span>`:k<PREVIEW?'<span class="fr">مجاني</span>':TRIAL?`<span class="gft">${U.gift} هدية</span>`:''}</div>`}).join('')}</div>
+  <div class="lpbtn"><button class="btn lpgo" data-a="addlib" data-id="${esc(L.id)}">${IC.book} ${on?(SL?'أكمل القصة':'أكمل القراءة'):free?(SL?'اقرأ الرواية · مجانا':'اقرأ الكتاب · مجانا'):(SL?'ابدأ القصة':'ابدأ القراءة')}</button></div></div>
+  <h2 class="lph">${SL?'عن ماذا تدور القصة؟':'عن ماذا يتحدث الكتاب؟'}</h2><p class="lpp">${esc(X.about||L.blurb)}</p>
+  ${SL&&(L.chars||[]).length?`<h2 class="lph">أبطال القصة</h2><div class="lpch">${L.chars.filter(c=>(c.first_scene||0)<=1).slice(0,4).map(c=>`<div><span class="av">${esc(c.name.trim()[0]||'')}</span><span><b>${esc(c.name)}</b><small>${esc(c.role||'')}</small><em>${esc(c.desc||'')}</em></span></div>`).join('')}</div><p class="mute sm lpns">بقية الشخصيات تلتقيها داخل القصة، بلا حرق للأحداث.</p>`:''}
+  ${X.learn?`<h2 class="lph">${SL?'ما الذي ستأخذه من الرواية':'ماذا ستتعلّم'}</h2><div class="lpl">${X.learn.map(t=>`<div><span class="ck">${SL?U.star:CKI}</span><span>${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${X.who?`<h2 class="lph">${SL?'لمن هذه الرواية؟':'لمن هذا الكتاب؟'}</h2><div class="lpw">${X.who.map(t=>`<div>${U.heart}<span>${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${q?`<div class="lpq" style="${coverStyle(L.title)}"><span class="qm">”</span><p>${esc(q)}</p><small>${SL?'من الرواية':'من أفكار الكتاب'}</small></div>`:''}
+  <h2 class="lph">${SL?'مشاهد القصة':'ما في داخل الكتاب'}</h2><div class="lpi">${L.list.map((x,k)=>{const lk=free&&!on&&k>=PREVIEW||(on&&isLockedPreview(S.books.find(b=>b.id===L.id),k));return `<div class="${lk?'lk':''}"><span class="n">${k+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.minutes} دقائق</small></span>${lk?`<span class="lki">${U.lock}</span>`:k<PREVIEW?'<span class="fr">مجاني</span>':TRIAL?`<span class="gft">${U.gift} هدية</span>`:''}</div>`}).join('')}</div>
   ${X.bio?`<h2 class="lph">عن المؤلف</h2><div class="lpa"><span class="av">${esc(L.author.trim()[0]||'')}</span><p>${esc(X.bio)}</p></div>`:''}
   <p class="lnote">${esc(L.note||'ملخص بأسلوب هامش، بكلماتنا. ليس نص الكتاب.')}</p>
-  <div class="sec"><h2>كتب قد تعجبك</h2></div><div class="shelf">${sim.map(x=>`<button class="sb big" data-a="libv" data-id="${esc(x.id)}">${coverEl(x,'xl')}<b>${esc(x.title)}</b><span class="mute sm">${x.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></button>`).join('')}</div>
+  <div class="sec"><h2>${SL?'قصص وكتب قد تعجبك':'كتب قد تعجبك'}</h2></div><div class="shelf">${sim.map(x=>`<button class="sb big" data-a="libv" data-id="${esc(x.id)}">${coverEl(x,'xl')}<b>${esc(x.title)}</b><span class="mute sm">${x.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></button>`).join('')}</div>
   </div></div>`},
  store(){
   const nw=LIBS.filter(L=>L.month===LIB_NEW),idea=LIBS;

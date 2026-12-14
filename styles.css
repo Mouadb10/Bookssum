@@ -876,3 +876,4 @@ html.ux-home .hero.hero2{box-shadow:0 8px 18px -6px color-mix(in srgb,var(--c2) 
 .gcus{flex-wrap:wrap;cursor:pointer}.gcus .gsr{display:none;width:100%;justify-content:center;margin:10px 0 4px}.gcus.on .gsr{display:flex}
 #scr .qc.qcw{width:100%;scroll-snap-stop:always}
 #scr .qcs{gap:16px}
+.lpch{display:flex;flex-direction:column;gap:10px}.lpch>div{display:flex;gap:12px;align-items:flex-start;background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:var(--sh)}.lpch .av{width:42px;height:42px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;background:linear-gradient(160deg,var(--a1),var(--a2))}.lpch span{display:flex;flex-direction:column;gap:2px}.lpch b{font-size:15px}.lpch small{color:var(--acc);font-size:12px;font-weight:600}.lpch em{font-style:normal;font-size:13.5px;color:var(--mute);line-height:1.6}.lpns{margin:8px 2px 0}
