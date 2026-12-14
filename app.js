@@ -129,9 +129,9 @@ async function sync(){
    const {error}=await sb.from('midad_records').upsert(part.map(({_h,...x})=>x),{onConflict:'user_id,id'});if(error)throw error;
    part.forEach(r=>{if(r._h)SY.h[r.id]=r._h;else delete SY.h[r.id]});
   }
-  SY.last=maxTs;saveSY();syncState='ok';
+  SY.last=maxTs;saveSY();syncState='ok';window.SYNCERR='';
   if(changed&&!$('#sh')&&['home','lib','prog','set'].includes(V.name))render();
- }catch(e){console.error('sync',e);syncState='err'}
+ }catch(e){console.error('sync',e);syncState='err';const c=e&&(e.code||''),m=String(e&&e.message||e||'');window.SYNCERR=(c==='42P01'||c==='PGRST205'||/does not exist|schema cache/i.test(m))?'جدول المزامنة غير موجود في Supabase بعد':(c==='42501'||/permission|row-level/i.test(m))?'صلاحيات قاعدة البيانات تمنع الحفظ':!navigator.onLine?'لا يوجد اتصال بالإنترنت':'خطأ في الاتصال بالخادم: '+(c||m).slice(0,60)}
  finally{syncing=false;if(syncAgain){syncAgain=false;scheduleSync()}}
 }
 async function signIn(){
@@ -1046,19 +1046,20 @@ const VIEWS={
   </div>`;
  },
  libp(){const L=LIBS.find(x=>x.id===V.id);if(!L)return VIEWS.home();const X=LIBX[L.id]||{},on=inMine(L.id),mins=L.list.reduce((a,x)=>a+x.minutes,0),free=!PAID();const q=(QUOTES[L.id]||[])[0];
-  const sim=LIBS.filter(x=>x.id!==L.id);
+  const sim=LIBS.filter(x=>x.id!==L.id);const SL=isStoryL(L);
   return `<div class="lp"><div class="lptop"><button class="ib" data-a="lpback" aria-label="رجوع">${IC.back}</button><span>${isStoryL(L)?'قصة':'ملخص كتاب'}</span><button class="ib" data-a="qshare" data-f="post" data-k="0" data-id="${esc(L.id)}" aria-label="شارك">${SHI}</button></div>
   <div class="wrap lpb"><div class="lpcard" style="${coverStyle(L.title)}">${STARBG}<div class="lpcr"><div class="lpcv2">${coverEl(L,'')}</div><div class="lpct"><span class="lpg2">${esc(L.genre||'')}</span><h1>${esc(L.title)}</h1><div class="lpau">${esc(L.author)}</div>${L.orig?`<div class="lpor" dir="ltr">${esc(L.orig)}</div>`:''}</div></div>
   <div class="lpst"><span>${U.clock}${mins} دقيقة</span><span>${U.book}${L.list.length} ${isStoryL(L)?'مشاهد':'دروس'}</span><span>${isStoryL(L)?U.mask:U.bulb}${isStoryL(L)?(L.chars||[]).length+' شخصيات':((X.learn||[]).length||L.list.length)+' أفكار'}</span></div>
-  <div class="lpbtn"><button class="btn lpgo" data-a="addlib" data-id="${esc(L.id)}">${IC.book} ${on?'أكمل القراءة':free?'اقرأ الكتاب · مجانا':'ابدأ القراءة'}</button></div></div>
-  <h2 class="lph">عن ماذا يتحدث الكتاب؟</h2><p class="lpp">${esc(X.about||L.blurb)}</p>
-  ${X.learn?`<h2 class="lph">ماذا ستتعلّم</h2><div class="lpl">${X.learn.map(t=>`<div><span class="ck">${CKI}</span><span>${esc(t)}</span></div>`).join('')}</div>`:''}
-  ${X.who?`<h2 class="lph">لمن هذا الكتاب؟</h2><div class="lpw">${X.who.map(t=>`<div>${U.heart}<span>${esc(t)}</span></div>`).join('')}</div>`:''}
-  ${q?`<div class="lpq" style="${coverStyle(L.title)}"><span class="qm">”</span><p>${esc(q)}</p><small>من أفكار الكتاب</small></div>`:''}
-  <h2 class="lph">ما في داخل الكتاب</h2><div class="lpi">${L.list.map((x,k)=>{const lk=free&&!on&&k>=PREVIEW||(on&&isLockedPreview(S.books.find(b=>b.id===L.id),k));return `<div class="${lk?'lk':''}"><span class="n">${k+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.minutes} دقائق</small></span>${lk?`<span class="lki">${U.lock}</span>`:k<PREVIEW?'<span class="fr">مجاني</span>':TRIAL?`<span class="gft">${U.gift} هدية</span>`:''}</div>`}).join('')}</div>
+  <div class="lpbtn"><button class="btn lpgo" data-a="addlib" data-id="${esc(L.id)}">${IC.book} ${on?(SL?'أكمل القصة':'أكمل القراءة'):free?(SL?'اقرأ الرواية · مجانا':'اقرأ الكتاب · مجانا'):(SL?'ابدأ القصة':'ابدأ القراءة')}</button></div></div>
+  <h2 class="lph">${SL?'عن ماذا تدور القصة؟':'عن ماذا يتحدث الكتاب؟'}</h2><p class="lpp">${esc(X.about||L.blurb)}</p>
+  ${SL&&(L.chars||[]).length?`<h2 class="lph">أبطال القصة</h2><div class="lpch">${L.chars.filter(c=>(c.first_scene||0)<=1).slice(0,4).map(c=>`<div><span class="av">${esc(c.name.trim()[0]||'')}</span><span><b>${esc(c.name)}</b><small>${esc(c.role||'')}</small><em>${esc(c.desc||'')}</em></span></div>`).join('')}</div><p class="mute sm lpns">بقية الشخصيات تلتقيها داخل القصة، بلا حرق للأحداث.</p>`:''}
+  ${X.learn?`<h2 class="lph">${SL?'ما الذي ستأخذه من الرواية':'ماذا ستتعلّم'}</h2><div class="lpl">${X.learn.map(t=>`<div><span class="ck">${SL?U.star:CKI}</span><span>${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${X.who?`<h2 class="lph">${SL?'لمن هذه الرواية؟':'لمن هذا الكتاب؟'}</h2><div class="lpw">${X.who.map(t=>`<div>${U.heart}<span>${esc(t)}</span></div>`).join('')}</div>`:''}
+  ${q?`<div class="lpq" style="${coverStyle(L.title)}"><span class="qm">”</span><p>${esc(q)}</p><small>${SL?'من الرواية':'من أفكار الكتاب'}</small><div class="lpqs"><button data-a="qshare" data-f="story" data-id="${esc(L.id)}" data-k="0">${U.spark}<span>ستوري</span></button><button data-a="qshare" data-f="post" data-id="${esc(L.id)}" data-k="0">${IC.cards}<span>بوست</span></button></div></div>`:''}
+  <h2 class="lph">${SL?'مشاهد القصة':'ما في داخل الكتاب'}</h2><div class="lpi">${L.list.map((x,k)=>{const lk=free&&!on&&k>=PREVIEW||(on&&isLockedPreview(S.books.find(b=>b.id===L.id),k));return `<div class="${lk?'lk':''}"><span class="n">${k+1}</span><span class="tx"><b>${esc(x.title)}</b><small>${x.minutes} دقائق</small></span>${lk?`<span class="lki">${U.lock}</span>`:k<PREVIEW?'<span class="fr">مجاني</span>':TRIAL?`<span class="gft">${U.gift} هدية</span>`:''}</div>`}).join('')}</div>
   ${X.bio?`<h2 class="lph">عن المؤلف</h2><div class="lpa"><span class="av">${esc(L.author.trim()[0]||'')}</span><p>${esc(X.bio)}</p></div>`:''}
   <p class="lnote">${esc(L.note||'ملخص بأسلوب هامش، بكلماتنا. ليس نص الكتاب.')}</p>
-  <div class="sec"><h2>كتب قد تعجبك</h2></div><div class="shelf">${sim.map(x=>`<button class="sb big" data-a="libv" data-id="${esc(x.id)}">${coverEl(x,'xl')}<b>${esc(x.title)}</b><span class="mute sm">${x.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></button>`).join('')}</div>
+  <div class="sec"><h2>${SL?'قصص وكتب قد تعجبك':'كتب قد تعجبك'}</h2></div><div class="shelf">${sim.map(x=>`<button class="sb big" data-a="libv" data-id="${esc(x.id)}">${coverEl(x,'xl')}<b>${esc(x.title)}</b><span class="mute sm">${x.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></button>`).join('')}</div>
   </div></div>`},
  store(){
   const nw=LIBS.filter(L=>L.month===LIB_NEW),idea=LIBS;
@@ -1290,7 +1291,7 @@ function curCardText(){const el=$('#deck .sbody');if(!el&&$('.prose'))return '';
 function hlPop(){const b=book();const t=(selTxt||curCardText()).slice(0,600);selTxt='';if(!t){toast('لا يوجد نص في هذه البطاقة');return}V.hlt=t;
  fpop('علّم هذه الفكرة',`<div class="hlq" dir="auto">${esc(t)}</div><textarea id="hln" class="hln" rows="3" placeholder="أضف ملاحظتك (اختياري): لماذا أعجبتك؟ كيف ستطبّقها؟"></textarea><div class="hlb"><button class="btn" data-a="hlsave">احفظ في ملاحظاتي</button></div><p class="mute sm" style="margin:8px 2px 0">نصيحة: يمكنك تحديد جملة بإصبعك قبل الضغط، لتحفظها وحدها.</p>`,'hlpop')}
 function shareTxt(fmt,id,txt){return shareQuote(fmt,id,0,txt)}
-function notesV(){const N=G.notes||[];return `${back('mine','ملاحظاتي')}<div class="wrap">${N.length?`<p class="mute sm" style="margin:0 2px 12px">${N.length} ${N.length>2&&N.length<11?'أفكار':'فكرة'} حفظتها من كتبك</p><div class="nlist">${N.slice().reverse().map(n=>{const b=S.books.find(x=>x.id===n.b)||LIBS.find(x=>x.id===n.b)||{title:n.title,id:n.b};return `<div class="ncard"><div class="nh">${coverEl(b,'sm')}<span><b>${esc(b.title)}</b><small>${esc(n.where||'')}</small></span></div><div class="nq" dir="auto">${esc(n.t)}</div>${n.n?`<div class="nn" dir="auto"><i>${HLI}</i>${esc(n.n)}</div>`:''}<div class="nact"><button class="lk" data-a="nshare" data-id="${n.id}">${SHI} شارك</button><button class="lk" data-a="nopen" data-id="${n.id}">افتح الدرس</button><button class="lk dim" data-a="ndel" data-id="${n.id}">${IC.trash}</button></div></div>`}).join('')}</div>`:`<div class="empty">${HLI}<p>لا ملاحظات بعد. أثناء القراءة، اضغط زر العلامة لتحفظ أي فكرة تعجبك مع ملاحظتك.</p></div>`}</div>`}
+function notesV(){const N=G.notes||[];return `${back('mine','ملاحظاتي')}<div class="wrap">${N.length?`<p class="mute sm" style="margin:0 2px 12px">${N.length} ${N.length>2&&N.length<11?'أفكار':'فكرة'} حفظتها من كتبك</p><div class="nlist">${N.slice().reverse().map(n=>{const b=S.books.find(x=>x.id===n.b)||LIBS.find(x=>x.id===n.b)||{title:n.title,id:n.b};return `<div class="ncard"><div class="nh">${coverEl(b,'sm')}<span><b>${esc(b.title)}</b><small>${esc(n.where||'')}</small></span></div><div class="nq" dir="auto">${esc(n.t)}</div>${n.n?`<div class="nn" dir="auto"><i>${HLI}</i>${esc(n.n)}</div>`:''}<div class="nact"><button class="lk" data-a="nshare" data-f="story" data-id="${n.id}">${U.spark} ستوري</button><button class="lk" data-a="nshare" data-f="post" data-id="${n.id}">${IC.cards} بوست</button><button class="lk" data-a="nopen" data-id="${n.id}">افتح الدرس</button><button class="lk dim" data-a="ndel" data-id="${n.id}">${IC.trash}</button></div></div>`}).join('')}</div>`:`<div class="empty">${HLI}<p>لا ملاحظات بعد. أثناء القراءة، اضغط زر العلامة لتحفظ أي فكرة تعجبك مع ملاحظتك.</p></div>`}</div>`}
 /* ---------- book quiz ---------- */
 function bookQuiz(b){const L=LIBS.find(x=>x.id===b.id);if(!L||L.type==='story')return [];const all=[];L.items.forEach(it=>{const j=libItem(it,b.depth||'medium');(j.quiz||[]).forEach(q=>all.push(q))});for(let i=all.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[all[i],all[k]]=[all[k],all[i]]}return all.slice(0,5)}
 function bqHTML(){const b=book(),Q=V.bq,q=V.bqi,cur=Q[q];if(!cur){const sc=V.bqs,ok=sc>=4;return `<div class="bqend ${ok?'win':''}"><div class="bqs"><b>${sc}</b><small>من ${Q.length}</small></div><h3>${ok?'أتقنت هذا الكتاب':'قريب جدا'}</h3><p>${ok?'حصلت على وسام «أتقنته». الأفكار ثابتة عندك الآن.':'راجع بطاقات الكتاب ثم أعد الاختبار. تحتاج 4 أجوبة صحيحة.'}</p>${ok?`<span class="bqbadge">${U.spark} أتقنته</span>`:''}<button class="btn" data-a="${ok?'tpclose':'bqagain'}">${ok?'رائع':'أعد الاختبار'}</button></div>`}
@@ -1306,20 +1307,26 @@ async function drawStory(g,L,q,id,W,H,ff,ld){const V2=window.SQV||'b';const wrap
  g.font=`500 ${SQ?28:32}px Rubik, ${ff}`;g.fillStyle='#F7D57A';g.fillText(L.author||'',TX,ty+tl.length*(tfs+6)+(SQ?4:12));
  // quote card
  const qx=90,qw=W-180;let fs=SQ?62:76,ls;do{ls=wrapT(q,`700 ${fs}px Amiri, ${ff}`,qw-(V2==='b'?260:180));fs-=4}while(ls.length>(SQ?4:6)&&fs>40);fs+=4;const lh=fs*1.55,tot=ls.length*lh;
- const qtop=SQ?275:cy+ch+60,qbot=SQ?H-125:H-480;const qh=SQ?Math.min(qbot-qtop,Math.max(470,175+tot+150)):Math.min(qbot-qtop,Math.max(600,250+tot+190)),qy=Math.round(qtop+((qbot)-qtop-qh)/2);
+ const NOTE=window.__SHNOTE||'';let nls=[],nfs=SQ?30:38;if(NOTE){do{nls=wrapT(NOTE,`500 ${nfs}px ${ff}`,qw-(V2==='b'?280:200));nfs-=2}while(nls.length>(SQ?2:4)&&nfs>24);nfs+=2;if(nls.length>(SQ?2:4)){nls=nls.slice(0,SQ?2:4);nls[nls.length-1]+='…'}}const nH=NOTE?(SQ?60:90)+nls.length*nfs*1.5:0;
+ const qtop=SQ?275:cy+ch+60,qbot=SQ?H-125:H-480;const qh=SQ?Math.min(qbot-qtop,Math.max(470,175+tot+150+nH)):Math.min(qbot-qtop,Math.max(600,250+tot+190+nH)),qy=Math.round(qtop+((qbot)-qtop-qh)/2);
  if(V2==='b'){g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=50;g.shadowOffsetY=20;g.fillStyle='#FBF7EE';g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.fill();g.restore();
   g.save();g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.clip();g.strokeStyle='rgba(106,74,240,.10)';g.lineWidth=2;for(let y=qy+150;y<qy+qh-40;y+=86){g.beginPath();g.moveTo(qx,y);g.lineTo(qx+qw,y);g.stroke()}g.restore();
   g.fillStyle='#E9B949';g.fillRect(qx+qw-110,qy,6,qh);}
  else{g.save();g.fillStyle='rgba(255,255,255,.10)';g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.fill();g.strokeStyle='rgba(233,185,73,.55)';g.lineWidth=3;g.stroke();g.restore()}
  g.textAlign='center';g.fillStyle='#E9B949';g.font=`700 ${SQ?170:240}px Georgia,serif`;g.fillText('“',W/2,qy+(SQ?165:230));
- const ty0=SQ?qy+175+((qh-175-150)-tot)/2+fs*.8:qy+250+fs*.8;g.fillStyle=V2==='b'?'#1E1440':'#fff';g.font=`700 ${fs}px Amiri, ${ff}`;const mx=V2==='b'?W/2-30:W/2;ls.forEach((l,k)=>g.fillText(l,mx,ty0+k*lh));
+ const ty0=SQ?qy+175+((qh-175-150-nH)-tot)/2+fs*.8:qy+250+fs*.8;g.fillStyle=V2==='b'?'#1E1440':'#fff';g.font=`700 ${fs}px Amiri, ${ff}`;const mx=V2==='b'?W/2-30:W/2;ls.forEach((l,k)=>g.fillText(l,mx,ty0+k*lh));
  const uy=ty0+(ls.length-1)*lh+60;g.fillStyle='#E9B949';g.fillRect(mx-60,uy,120,6);
  g.font=`500 34px ${ff}`;g.fillStyle=V2==='b'?'rgba(30,20,64,.6)':'rgba(255,255,255,.75)';g.fillText(`من أفكار «${L.title}»`,mx,uy+70);
+ if(NOTE){let ny=uy+70+(SQ?44:60);g.strokeStyle=V2==='b'?'rgba(106,74,240,.25)':'rgba(255,255,255,.3)';g.lineWidth=2;g.setLineDash([10,10]);g.beginPath();g.moveTo(qx+70,ny-(SQ?26:34));g.lineTo(qx+qw-140,ny-(SQ?26:34));g.stroke();g.setLineDash([]);g.textAlign='right';const NX=qx+qw-140;g.fillStyle=V2==='b'?'#6A4AF0':'#F7D57A';g.font=`700 ${SQ?26:32}px ${ff}`;g.fillText('ملاحظتي',NX,ny+(SQ?6:10));ny+=SQ?40:56;g.fillStyle=V2==='b'?'#3B2F63':'#fff';g.font=`500 ${nfs}px ${ff}`;nls.forEach((l,k)=>g.fillText(l,NX,ny+k*nfs*1.5));g.textAlign='center'}
  // footer
  const ic=await ld('icons/icon.svg');const s=SQ?60:80,yy=SQ?H-95:H-445;const ix=SQ?W/2+40:W/2-s/2;if(ic){g.save();g.beginPath();g.roundRect(ix,yy,s,s,s*.24);g.clip();g.drawImage(ic,ix,yy,s,s);g.restore()}
  if(SQ){g.textAlign='right';g.fillStyle='#fff';g.font=`700 40px ${ff}`;g.fillText('هامش',W/2+20,H-52)}else{g.textAlign='center';g.fillStyle='#fff';g.font=`700 48px ${ff}`;g.fillText('هامش',W/2,H-310);g.fillStyle='rgba(255,255,255,.7)';g.font=`400 30px ${ff}`;g.fillText('كل كتاب يصبح رحلة قصيرة',W/2,H-265)}
 }
-async function shareQuote(fmt,id,k,txt){const L=LIBS.find(x=>x.id===id)||S.books.find(x=>x.id===id);if(!L)return;const q=txt||(QUOTES[id]||[L.one])[k]||L.one;
+const SHAPPS=[['wa','واتساب','<path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 1.9 3.9 4.5 4.6l1.2-1.2 1.8.8"/>',t=>'https://wa.me/?text='+encodeURIComponent(t)],['tg','تيليغرام','<path d="M21 4L3 11l6 2 2 6 3-4 5 4z"/><path d="M9 13l8-6"/>',t=>'https://t.me/share/url?url='+encodeURIComponent(location.origin+location.pathname)+'&text='+encodeURIComponent(t)],['fb','فيسبوك','<path d="M14 21v-8h3l.5-3H14V8.5c0-1 .4-1.5 1.6-1.5H18V4.2A20 20 0 0 0 15.3 4C12.8 4 11 5.5 11 8.2V10H8v3h3v8"/>',t=>'https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(location.origin+location.pathname)+'&quote='+encodeURIComponent(t)],['x','X','<path d="M4 4l16 16M20 4L4 20"/>',t=>'https://twitter.com/intent/tweet?text='+encodeURIComponent(t)]];
+function shText(){const x=window.__SHLAST;return x?`«${x.q}»\n— من «${x.L.title}» على هامش\n${location.origin+location.pathname}`:''}
+function shareOut(){const x=window.__SHLAST;if(!x)return;const u=URL.createObjectURL(x.blob);const hasN=!!window.__SHNOTEALL;
+ fpop(x.fmt==='story'?'شارك كستوري':'شارك كبوست',`<div class="shp ${x.fmt}"><img src="${u}" alt=""></div>${hasN?`<button class="opt shn ${window.__SHNOTE?'on':''}" data-a="shnote"><span class="dot"></span><span class="tx"><b>أضف ملاحظتي</b><small>تظهر ملاحظتك تحت الاقتباس</small></span></button>`:''}<button class="btn shgo" data-a="shimg">${SHI} شارك الصورة · كل التطبيقات</button><div class="shapps">${SHAPPS.map(([k,n,ic])=>`<button data-a="shapp" data-k="${k}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span><small>${n}</small></button>`).join('')}<button data-a="shsave"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span><small>حفظ</small></button><button data-a="shcopy"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 8h11v12H8z"/><path d="M5 16V4h11"/></svg></span><small>نسخ النص</small></button></div><p class="mute sm shhint">لإنستغرام وتيك توك: اختر «شارك الصورة» أو احفظها ثم انشرها من التطبيق.</p>`,'shpop')}
+async function shareQuote(fmt,id,k,txt,note){window.__SHNOTE=note||'';window.__SHARGS=[fmt,id,k,txt];const L=LIBS.find(x=>x.id===id)||S.books.find(x=>x.id===id);if(!L)return;const q=txt||(QUOTES[id]||[L.one])[k]||L.one;
  const W=1080,H=fmt==='story'?1920:1080;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');const [c1,c2]=coverCol(L.title);
  const gr=g.createLinearGradient(0,0,W*0.4,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.arc(W*0.85,H*0.12,W*0.35,0,7);g.fill();g.beginPath();g.arc(W*0.1,H*0.9,W*0.3,0,7);g.fill();
@@ -1336,10 +1343,7 @@ async function shareQuote(fmt,id,k,txt){const L=LIBS.find(x=>x.id===id)||S.books
  const by=top+lines.length*lh+40;g.fillStyle='#E9B949';g.fillRect(rtl?PX-120:PX,by,120,6);g.fillStyle='rgba(255,255,255,.85)';g.font=`500 ${fmt==='story'?40:CB?28:34}px ${ff}`;g.fillText(CB&&fmt!=='story'?`«${L.title}»`:`من أفكار «${L.title}» · ${L.author}`,PX,by+(CB&&fmt!=='story'?56:70));
  g.textAlign='center';g.direction='rtl';if(UX('share')){const ic=await ld('icons/icon.svg');const s=fmt==='story'?96:64,yy=H-(fmt==='story'?300:CB?215:190);if(ic){g.save();g.beginPath();g.roundRect(W/2-s/2,yy,s,s,s*.24);g.clip();g.drawImage(ic,W/2-s/2,yy,s,s);g.restore()}}g.fillStyle='#fff';g.font=`700 ${fmt==='story'?48:40}px ${ff}`;g.fillText('هامش',W/2,H-(fmt==='story'?150:80));g.fillStyle='rgba(255,255,255,.7)';g.font=`400 ${fmt==='story'?32:26}px ${ff}`;g.fillText('كل كتاب يصبح رحلة قصيرة',W/2,H-(fmt==='story'?95:40));
  }
- const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`midad-${fmt}.png`,{type:'image/png'});
- try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'هامش'});return}}catch(e){if(e&&e.name==='AbortError')return}
- try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:file.name,data:blob});toast(fmt==='story'?'حُفظت صورة الستوري ✓':'حُفظت صورة البوست ✓');return}if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'هامش'});return}const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('حُفظت الصورة ✓');return}catch(e){toast('لم تُحفظ الصورة');return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();toast(fmt==='story'?'حُفظت صورة الستوري ✓':'حُفظت صورة البوست ✓')}
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));window.__SHLAST={blob,fmt,q,L};return shareOut()}
 
 let tx0=null,ty0=null,drag=false;
 const dslide=()=>$('#deck .slide');
@@ -1413,7 +1417,7 @@ const A={
 
  pickui(e){const was=S.set.ui;S.set.ui=e.dataset.k;if(was&&was!=='ar'&&e.dataset.k!==was){if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();location.reload();return}if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();closeSheet();applyLang();render()},
  sui(){sheet('لغة التطبيق',optList('pickui',UILANGS,S.set.ui||'ar'))},
- qshare(e){shareQuote(e.dataset.f,e.dataset.id,+e.dataset.k)},
+ qshare(e){window.__SHNOTEALL='';shareQuote(e.dataset.f,e.dataset.id,+e.dataset.k)},
  build(){build()},
  nextq(){const j=book().items[`${V.i}|${book().depth}|${book().lang}`];if(V.q>=j.quiz.length-1){V.q=0;V.pick=null;closeSheet();V.sh=null;toast(`أنهيت الاختبار · ${V.qd||0} من ${j.quiz.length} صحيحة`);rerenderItem();return}V.q++;V.pick=null;refreshAct()},
  oquiz(){V.sh='quiz';V.q=0;V.pick=null;V.qd=0;sheet('اختبر نفسك',quizHTML())},
@@ -1463,7 +1467,7 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  hl(){hlPop()},
  hlsave(){const b=book();const it=b.list[V.i]||{};G.notes=G.notes||[];G.notes.push({id:Date.now().toString(36),b:b.id,title:b.title,i:V.i,where:`${b.type==='story'?'المشهد':'الدرس'} ${V.i+1}: ${it.title||''}`,t:V.hlt,n:($('#hln')?.value||'').trim(),at:Date.now()});save();A.tpclose();toast('حُفظت في ملاحظاتي');const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y},
  notes(){V={name:'notes'};render()},
- nshare(e){const n=(G.notes||[]).find(x=>x.id===e.dataset.id);if(n)shareTxt('story',n.b,n.t)},
+ nshare(e){const n=(G.notes||[]).find(x=>x.id===e.dataset.id);if(n){window.__SHNOTEALL=n.n||'';shareQuote(e.dataset.f||'story',n.b,0,n.t,n.n||'')}},
  nopen(e){const n=(G.notes||[]).find(x=>x.id===e.dataset.id);if(!n)return;if(!S.books.find(x=>x.id===n.b))return;V={name:'item',id:n.b,i:n.i,loading:true};render()},
  ndel(e){G.notes=(G.notes||[]).filter(x=>x.id!==e.dataset.id);save();render()},
  bquiz(){bqOpen()},
@@ -1506,6 +1510,11 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  se(){sheet('من يقرأ الكتاب',optList('eng2',[['claude','Claude · جودة عالية','يفهم ويعيد الحكي بلغتك'],['free','مجاني · داخل الهاتف','أهم الجمل من الكتاب، بلا تكلفة']],S.set.engine))},
  eng2(e){S.set.engine=e.dataset.k;save();closeSheet();render()},
  sg(){V.gtab=V.gtab||G.gt||'min';goalPop()},
+ async shimg(){const x=window.__SHLAST;if(!x)return;const file=new File([x.blob],`hamish-${x.fmt}.png`,{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e&&e.name==='AbortError')return}A.shsave()},
+ shsave(){const x=window.__SHLAST;if(!x)return;const u=URL.createObjectURL(x.blob);const a=document.createElement('a');a.href=u;a.download=`hamish-${x.fmt}.png`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('حُفظت الصورة')},
+ async shcopy(){try{await navigator.clipboard.writeText(shText());toast('نُسخ النص')}catch(e){toast('تعذّر النسخ')}},
+ shapp(e){const a=SHAPPS.find(x=>x[0]===e.dataset.k);if(a)window.open(a[3](shText()),'_blank','noopener')},
+ shnote(){const [f,id,k,t]=window.__SHARGS||[];shareQuote(f,id,k,t,window.__SHNOTE?'':window.__SHNOTEALL)},
  gtab(e){V.gtab=e.dataset.k;goalPop()},
  gstage(e){const i=$('#gmin');if(i)i.value=e.dataset.k;document.querySelectorAll('.gst .opt').forEach(o=>o.classList.toggle('on',o===e));$('.gst')?.classList.remove('cmode')},
  gcus(e){if(e.classList.contains('on'))return;document.querySelectorAll('.gst .opt').forEach(o=>o.classList.toggle('on',o===e));$('.gst')?.classList.add('cmode')},
@@ -1521,7 +1530,8 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  donate(){sheet('شكرا على دعمك',donateHTML())},
  login(){signIn()},
  logout(){$('#pop')?.remove();signOut()},
- acctp(){const st=syncState==='err'?'تعذّرت المزامنة، سنحاول مجددا':syncState==='busy'?'أزامن الآن…':'كتبك محفوظة ومتزامنة مع حسابك';fpop('حسابي',`<div class="apop"><span class="av">${esc(userName()[0]||'م')}</span><b>${esc(userName())}</b><small>${esc(USER?.email||'')}</small><p class="${syncState==='err'?'err':''}"><i class="sdot ${syncState==='err'?'err':''}"></i>${st}</p></div><button class="btn ghost" data-a="logout" style="width:100%">تسجيل الخروج</button>`)},
+ syncnow(){toast('أزامن…');sync().then(()=>{toast(syncState==='ok'?'تمت المزامنة':'تعذّرت المزامنة');A.acctp()})},
+ acctp(){const st=syncState==='err'?'تعذّرت المزامنة، سنحاول مجددا':syncState==='busy'?'أزامن الآن…':'كتبك محفوظة ومتزامنة مع حسابك';fpop('حسابي',`<div class="apop"><span class="av">${esc(userName()[0]||'م')}</span><b>${esc(userName())}</b><small>${esc(USER?.email||'')}</small><p class="${syncState==='err'?'err':''}"><i class="sdot ${syncState==='err'?'err':''}"></i>${st}</p>${syncState==='err'&&window.SYNCERR?`<small class="aerr">${esc(window.SYNCERR)}</small>`:''}${syncState!=='ok'?`<button class="lk" data-a="syncnow">زامن الآن</button>`:''}</div><button class="btn ghost" data-a="logout" style="width:100%">تسجيل الخروج</button>`)},
  cpy(e){const v=e.dataset.v;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('نُسخ ✓')).catch(()=>toast(v))},
  del(){const b=book();sheet('حذف الكتاب؟',`<p>«${esc(b.title)}» وتقدّمك سيُحذفان من هذا الجهاز.</p><button class="btn" style="background:var(--bad)" data-a="delok">نعم، احذفه</button><button class="btn line" data-a="close">لا، أبقِه</button>`)},
  delok(){S.books=S.books.filter(b=>b.id!==V.id);save();closeSheet();V={name:'lib'};render()},
