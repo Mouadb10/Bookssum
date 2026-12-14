@@ -684,3 +684,6 @@ html.ux-welcome .onb0>*{position:relative;z-index:1}html.ux-welcome .onb0 .sp-pt
 html.ux-welcome .onb0 .obig img{animation:bkfl 4.5s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){html.ux-welcome .onb0::before,html.ux-welcome .onb0 .sp-pt,.bdg.on .bm::after{animation:none}}
 .list[hidden]{display:none!important}
+.donate[hidden]{display:none!important}
+.fh .lpcv2 .cover{width:84px!important;height:122px!important}.fh .fet{font-size:21px}.fh .lpst{margin:10px 0 12px}
+.fhp{position:relative;margin:12px 0 0;font-size:14px;line-height:1.75;opacity:.95;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-align:start}
