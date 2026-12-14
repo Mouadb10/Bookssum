@@ -752,3 +752,19 @@ html.ux-welcome .onb0 .obig img{animation:bkfl 4.5s ease-in-out infinite}
 .mk-rev .mgo,.mk-old .mgo{background:linear-gradient(135deg,#F2C14E,#D99A1E);color:#3a2600}
 .mk-streak .mtag,.mk-near .mtag,.mk-share .mtag{color:#B07A12!important}.mk-streak .mtag i,.mk-near .mtag i,.mk-share .mtag i{background:#FFF3D1;color:#B07A12}
 .mk-streak .mgo,.mk-share .mgo{background:linear-gradient(135deg,#F2C14E,#D99A1E);color:#3a2600}
+/* smart card colours: A pastel by state, B book colours */
+.mhero2.hc-a{border:0}
+.hc-a.mk-go{background:linear-gradient(150deg,#EEE8FF,#DCD2FF)}
+.hc-a.mk-rev,.hc-a.mk-streak,.hc-a.mk-share{background:linear-gradient(150deg,#FFF6DD,#FBE3A6)}
+.hc-a.mk-near{background:linear-gradient(150deg,#E4F6EA,#C4EBD2)}.hc-a.mk-near .mtag{color:#1F7A45!important}.hc-a.mk-near .mtag i{background:#fff;color:#1F7A45}.hc-a.mk-near .mpr .mtb span{background:linear-gradient(90deg,#2E9E5B,#5CC489)}.hc-a.mk-near .mgo{background:linear-gradient(160deg,#2E9E5B,#1F7A45)}
+.hc-a.mk-old{background:linear-gradient(150deg,#FFE9E6,#FBCFC8)}.hc-a.mk-old .mtag{color:#B4453A!important}.hc-a.mk-old .mtag i{background:#fff;color:#B4453A}.hc-a.mk-old .mgo{background:linear-gradient(160deg,#E0685B,#B4453A);color:#fff}
+.hc-a.mk-new{background:linear-gradient(150deg,#E3F1FF,#C7E1FB)}
+.hc-a .mtag i{background:#fff}.hc-a .mpr .mtb{background:rgba(255,255,255,.7)}
+html[data-theme=dark] .hc-a .mht b{color:#1E1440}
+.mhero2.hc-b{color:#fff;position:relative;overflow:hidden}.hc-b::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.4));pointer-events:none}
+.hc-b>*{position:relative;z-index:1}.hc-b .mht small,.hc-b .mht span,.hc-b .mprs{color:rgba(255,255,255,.8)!important}.hc-b .mht em{color:#F7D57A}.hc-b .mtag i{background:rgba(255,255,255,.2)!important;color:#fff!important}.hc-b .mtag{color:#F7D57A!important}
+.hc-b .mpr .mtb{background:rgba(255,255,255,.25)}.hc-b .mpr .mtb span{background:#F7D57A}.hc-b .mpr b{color:#fff}.hc-b .mgo{background:#fff!important;color:#2A1A5E!important}
+/* C: brand colour card */
+.mhero2.hc-c{background:linear-gradient(150deg,#6A4AF0,#3B1E8F);color:#fff;box-shadow:0 16px 34px rgba(59,30,143,.35)}
+.hc-c .mht small,.hc-c .mht span,.hc-c .mprs{color:rgba(255,255,255,.78)!important}.hc-c .mht em{color:#F7D57A}.hc-c .mtag{color:#F7D57A!important}.hc-c .mtag i{background:rgba(255,255,255,.18)!important;color:#F7D57A!important}
+.hc-c .mpr .mtb{background:rgba(255,255,255,.22)}.hc-c .mpr .mtb span{background:linear-gradient(90deg,#E9B949,#F7D57A)}.hc-c .mpr b{color:#fff}.hc-c .mgo{background:linear-gradient(135deg,#F7D57A,#E9B949)!important;color:#2A1A5E!important}
