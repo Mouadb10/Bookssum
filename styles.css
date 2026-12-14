@@ -817,3 +817,4 @@ html[data-theme=dark] .hc-a .mht b{color:#1E1440}
 @media (prefers-reduced-motion:reduce){.deck.sto .slide,.deck.sto .slide.back{animation:none!important}}
 .opt.rmc{cursor:default;align-items:center}.opt.rmc input[type=time]{min-width:138px;flex:none;font:inherit;font-size:17px;font-weight:700;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line,#e4e0f2);background:var(--card);color:var(--acc);direction:ltr}
 .btn.rmok{width:100%;margin-top:10px}
+.gmin{display:flex;align-items:center;gap:6px;flex:none}.gmin input{width:78px;font:inherit;font-size:18px;font-weight:700;text-align:center;padding:8px 6px;border-radius:12px;border:1.5px solid var(--line,#e4e0f2);background:var(--card);color:var(--acc)}.gmin small{color:var(--mute);font-size:12.5px}
