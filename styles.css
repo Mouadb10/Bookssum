@@ -815,3 +815,5 @@ html[data-theme=dark] .hc-a .mht b{color:#1E1440}
 .deck.sto::after{inset:12px 12px -12px -12px;background:#ECE6D6;z-index:-1}
 .deck.sto .slide{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.deck.sto .slide,.deck.sto .slide.back{animation:none!important}}
+.opt.rmc{cursor:default;align-items:center}.opt.rmc input[type=time]{min-width:138px;flex:none;font:inherit;font-size:17px;font-weight:700;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line,#e4e0f2);background:var(--card);color:var(--acc);direction:ltr}
+.btn.rmok{width:100%;margin-top:10px}
