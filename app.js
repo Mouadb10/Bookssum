@@ -1242,12 +1242,35 @@ async function drawCoverC(g,id,x,y,w,h,ld){const raw=COVERART[id];try{await Prom
  const doc=new DOMParser().parseFromString(raw.replace('<svg class="cv"','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml');
  doc.querySelectorAll('text').forEach(t=>{const A=n=>t.getAttribute(n);g.globalAlpha=+(A('fill-opacity')||1);g.fillStyle=A('fill')||'#fff';g.font=`${A('font-weight')||400} ${(+A('font-size')||16)*k}px "${A('font-family')||'Rubik'}"`;g.textAlign=A('text-anchor')==='middle'?'center':A('text-anchor')==='end'?'right':'left';g.direction='rtl';g.fillText(t.textContent,x+(+A('x'))*k,y+(+A('y'))*k)});
  g.globalAlpha=1;g.restore();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,26);g.stroke();g.direction=g.direction;}
+async function drawStory(g,L,q,id,W,H,ff,ld){const V2=window.SQV||'b';const wrapT=(t,font,max)=>{g.font=font;const ws=t.split(/\s+/),ls=[];let c='';for(const w of ws){const x=c?c+' '+w:w;if(g.measureText(x).width>max&&c){ls.push(c);c=w}else c=x}if(c)ls.push(c);return ls};
+ g.direction='rtl';
+ // book chip
+ const cw=820,ch=220,cx=(W-cw)/2,cy=170;g.save();g.fillStyle=V2==='b'?'rgba(255,255,255,.12)':'rgba(255,255,255,.14)';g.beginPath();g.roundRect(cx,cy,cw,ch,40);g.fill();g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=2;g.stroke();g.restore();
+ await drawCoverC(g,id,cx+cw-30-120,cy+20,120,180,ld);
+ g.textAlign='right';g.fillStyle='#fff';let tl=wrapT(L.title,`800 52px Rubik, ${ff}`,cw-230);if(tl.length>2)tl=tl.slice(0,2);const ty=cy+(tl.length>1?82:100);tl.forEach((l,k)=>g.fillText(l,cx+cw-180,ty+k*58));
+ g.font=`500 32px Rubik, ${ff}`;g.fillStyle='#F7D57A';g.fillText(L.author||'',cx+cw-180,ty+tl.length*58+12);
+ // quote card
+ const qx=90,qw=W-180;let fs=76,ls;do{ls=wrapT(q,`700 ${fs}px Amiri, ${ff}`,qw-(V2==='b'?260:180));fs-=4}while(ls.length>6&&fs>46);fs+=4;const lh=fs*1.55,tot=ls.length*lh;
+ const qh=Math.max(640,250+tot+190),qy=Math.round(430+((H-340)-430-qh)/2);
+ if(V2==='b'){g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=50;g.shadowOffsetY=20;g.fillStyle='#FBF7EE';g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.fill();g.restore();
+  g.save();g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.clip();g.strokeStyle='rgba(106,74,240,.10)';g.lineWidth=2;for(let y=qy+150;y<qy+qh-40;y+=86){g.beginPath();g.moveTo(qx,y);g.lineTo(qx+qw,y);g.stroke()}g.restore();
+  g.fillStyle='#E9B949';g.fillRect(qx+qw-110,qy,6,qh);}
+ else{g.save();g.fillStyle='rgba(255,255,255,.10)';g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.fill();g.strokeStyle='rgba(233,185,73,.55)';g.lineWidth=3;g.stroke();g.restore()}
+ g.textAlign='center';g.fillStyle='#E9B949';g.font='700 240px Georgia,serif';g.fillText('“',W/2,qy+230);
+ const ty0=qy+250+fs*.8;g.fillStyle=V2==='b'?'#1E1440':'#fff';g.font=`700 ${fs}px Amiri, ${ff}`;const mx=V2==='b'?W/2-30:W/2;ls.forEach((l,k)=>g.fillText(l,mx,ty0+k*lh));
+ const uy=ty0+(ls.length-1)*lh+60;g.fillStyle='#E9B949';g.fillRect(mx-60,uy,120,6);
+ g.font=`500 34px ${ff}`;g.fillStyle=V2==='b'?'rgba(30,20,64,.6)':'rgba(255,255,255,.75)';g.fillText(`من أفكار «${L.title}»`,mx,uy+70);
+ // footer
+ const ic=await ld('icons/icon.svg');const s=88,yy=H-300;if(ic){g.save();g.beginPath();g.roundRect(W/2-s/2,yy,s,s,s*.24);g.clip();g.drawImage(ic,W/2-s/2,yy,s,s);g.restore()}
+ g.textAlign='center';g.fillStyle='#fff';g.font=`700 48px ${ff}`;g.fillText('هامش',W/2,H-150);g.fillStyle='rgba(255,255,255,.7)';g.font=`400 32px ${ff}`;g.fillText('كل كتاب يصبح رحلة قصيرة',W/2,H-95);
+}
 async function shareQuote(fmt,id,k){const L=LIBS.find(x=>x.id===id);if(!L)return;const q=(QUOTES[id]||[L.one])[k]||L.one;
  const W=1080,H=fmt==='story'?1920:1080;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');const [c1,c2]=coverCol(L.title);
  const gr=g.createLinearGradient(0,0,W*0.4,H);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fillRect(0,0,W,H);
  g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.arc(W*0.85,H*0.12,W*0.35,0,7);g.fill();g.beginPath();g.arc(W*0.1,H*0.9,W*0.3,0,7);g.fill();
  const ff=getComputedStyle(document.body).fontFamily;const rtl=/[؀-ۿ]/.test(q);g.direction=rtl?'rtl':'ltr';g.textAlign=rtl?'right':'left';const X=rtl?W-110:110;
  const ld=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
+ if(fmt==='story'&&UX('share')&&window.COVERART&&COVERART[id]){await drawStory(g,L,q,id,W,H,ff,ld)}else{
  const S2=UX('share');const CB=S2&&window.COVERART&&COVERART[id]?(fmt==='story'?{x:(W-480)/2,y:120,w:480,h:720}:{x:rtl?90:W-90-360,y:(H-540)/2-40,w:360,h:540}):null;
  if(CB){await drawCoverC(g,id,CB.x,CB.y,CB.w,CB.h,ld)}
  const TW=CB&&fmt!=='story'?W-180-CB.w-60:W-220;const PX=CB&&fmt!=='story'?(rtl?W-90:90):X;
@@ -1257,6 +1280,7 @@ async function shareQuote(fmt,id,k){const L=LIBS.find(x=>x.id===id);if(!L)return
  const lh=fs*1.6,top=(CB?(fmt==='story'?1080:380):fmt==='story'?720:420);lines.forEach((l,k)=>g.fillText(l,PX,top+k*lh));
  const by=top+lines.length*lh+40;g.fillStyle='#E9B949';g.fillRect(rtl?PX-120:PX,by,120,6);g.fillStyle='rgba(255,255,255,.85)';g.font=`500 ${fmt==='story'?40:CB?28:34}px ${ff}`;g.fillText(CB&&fmt!=='story'?`«${L.title}»`:`من أفكار «${L.title}» · ${L.author}`,PX,by+(CB&&fmt!=='story'?56:70));
  g.textAlign='center';g.direction='rtl';if(UX('share')){const ic=await ld('icons/icon.svg');const s=fmt==='story'?96:64,yy=H-(fmt==='story'?300:CB?215:190);if(ic){g.save();g.beginPath();g.roundRect(W/2-s/2,yy,s,s,s*.24);g.clip();g.drawImage(ic,W/2-s/2,yy,s,s);g.restore()}}g.fillStyle='#fff';g.font=`700 ${fmt==='story'?48:40}px ${ff}`;g.fillText('هامش',W/2,H-(fmt==='story'?150:80));g.fillStyle='rgba(255,255,255,.7)';g.font=`400 ${fmt==='story'?32:26}px ${ff}`;g.fillText('كل كتاب يصبح رحلة قصيرة',W/2,H-(fmt==='story'?95:40));
+ }
  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const file=new File([blob],`midad-${fmt}.png`,{type:'image/png'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'هامش'});return}}catch(e){if(e&&e.name==='AbortError')return}
  try{const dl=window.claude?.use?await window.claude.use('downloads'):null;if(dl){await dl.save({filename:file.name,data:blob});toast(fmt==='story'?'حُفظت صورة الستوري ✓':'حُفظت صورة البوست ✓');return}if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'هامش'});return}const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('حُفظت الصورة ✓');return}catch(e){toast('لم تُحفظ الصورة');return}
