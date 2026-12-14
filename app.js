@@ -512,7 +512,20 @@ function mine2(){const MV=window.MV||'c';const reading=S.books.filter(b=>b.list&
  const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>';
  const tileA=b=>{const p=Math.round(pct(b)*100),fin=p>=100;return `<button class="mt ${fin?'fin':''}" data-a="open" data-id="${esc(b.id)}"><span class="mtc">${coverEl(b,'xl')}${fin?`<span class="mtk">${CKI}</span>`:`<span class="mpc">${p}%</span>`}<span class="mtb in"><span style="width:${p}%"></span></span></span><b>${esc(b.title)}</b><small>${fin?'أكملته':`${b.done.length} من ${b.list.length}`}</small></button>`};
  const rowB=b=>{const p=Math.round(pct(b)*100),fin=p>=100,n=nx(b);return `<button class="mrw ${fin?'fin':''}" data-a="open" data-id="${esc(b.id)}">${coverEl(b,'sm')}<span class="mrt"><b>${esc(b.title)}</b><small>${esc(b.author||'')}</small><span class="mtb"><span style="width:${p}%"></span></span><small class="mrn">${fin?'أكملته':`${unit(b)} ${n.i+1} من ${b.list.length}: ${esc(n.t)}`}</small></span>${fin?`<span class="mpl ok">${CKI}</span>`:`<span class="mpl">${PLAY}</span>`}</button>`};
- const heroC=b=>{const p=Math.round(pct(b)*100),n=nx(b);return `<div class="mhero2"><div class="mhr">${coverEl(b,'lg')}<div class="mht"><small>تابع من حيث توقفت</small><b>${esc(b.title)}</b><span>${esc(b.author||'')}</span><em>${unit(b)} ${n.i+1}: ${esc(n.t)}</em></div></div><div class="mpr"><span class="mtb"><span style="width:${p}%"></span></span><b>${p}%</b></div><small class="mprs">أنهيت ${b.done.length} من ${b.list.length}</small><button class="mgo" data-a="open" data-id="${esc(b.id)}">${PLAY}<span>تابع القراءة</span></button></div>`};
+ const smart=()=>{const now=Date.now(),D=864e5;G.rev=G.rev||{};const rs=[...reading].sort((x,y)=>(y.lastAt||0)-(x.lastAt||0));
+  const rv=S.books.filter(b=>b.list&&(b.cards||[]).length>=3&&(now-(G.rev[b.id]||b.lastAt||now))>3*D&&b.done.length).sort((x,y)=>(G.rev[x.id]||0)-(G.rev[y.id]||0))[0];
+  if(rv)return {k:'rev',b:rv,tag:'حان وقت المراجعة',t:`${rv.cards.length} بطاقات من «${rv.title}»`,sub:'دقيقتان تكفي لتثبيت ما قرأت',btn:'راجع الآن',a:'mrev'};
+  const jf=done.filter(b=>b.lastAt&&now-b.lastAt<2*D&&LIBS.find(L=>L.id===b.id)).sort((x,y)=>y.lastAt-x.lastAt)[0];
+  if(jf&&!(G.shq||{})[jf.id])return {k:'share',b:jf,tag:'أكملته، مبروك',t:`شارك فكرة من «${jf.title}»`,sub:'صورة جاهزة للستوري بغلاف الكتاب',btn:'صمّم الصورة',a:'mshare'};
+  const sk=streak();if(sk>=2&&!G.days[today()]&&rs.length){const b=rs[0],n=nx(b);return {k:'streak',b,tag:`سلسلتك ${sk} أيام`,t:'لا تكسرها اليوم',sub:`${unit(b)} ${n.i+1} من «${b.title}» · ${b.list[n.i].minutes||4} دقائق`,btn:'اقرأ الآن',a:'open'}}
+  const nr=rs.find(b=>b.list.length-b.done.length<=2&&pct(b)>=.6);if(nr){const r=nr.list.length-nr.done.length,n=nx(nr);return {k:'near',b:nr,tag:'قريب من النهاية',t:`${r===1?'بقي درس واحد':'بقي درسان'} وتكمل «${nr.title}»`,sub:`${unit(nr)} ${n.i+1}: ${n.t}`,btn:'أكمل الكتاب',a:'open'}}
+  const old=rs.filter(b=>b.lastAt&&now-b.lastAt>4*D).pop();
+  if(old){const d=Math.round((now-old.lastAt)/D),n=nx(old);return {k:'old',b:old,tag:`توقفت منذ ${d} أيام`,t:`نكمل «${old.title}»؟`,sub:`${unit(old)} ${n.i+1}: ${n.t}`,btn:'نكمل الآن',a:'open'}}
+  if(rs.length){const b=rs[0],n=nx(b);return {k:'go',b,tag:'تابع من حيث توقفت',t:b.title,sub:`${unit(b)} ${n.i+1}: ${n.t}`,btn:'تابع القراءة',a:'open'}}
+  const k=S.set.libk||'all';const nb=LIBS.filter(L=>!S.books.find(x=>x.id===L.id)&&(k==='all'||(k==='story')===isStoryL(L)))[0]||LIBS.find(L=>!S.books.find(x=>x.id===L.id));
+  if(nb)return {k:'new',b:nb,tag:done.length?'أحسنت! ما الكتاب التالي؟':'ابدأ أول كتاب',t:nb.title,sub:nb.one||'',btn:'ابدأ الكتاب',a:'addlib'};return null};
+ const heroC=()=>{const m=smart();if(!m)return '';const b=m.b,isB=!!b.list,p=isB?Math.round(pct(b)*100):0;const ICN={rev:IC.cards,old:U.heart||IC.star,go:PLAY,new:IC.star,share:SHI,streak:IC.rew,near:IC.cap}[m.k]||IC.star;
+  return `<div class="mhero2 mk-${m.k}"><div class="mhr">${coverEl(b,'lg')}<div class="mht"><small class="mtag"><i>${ICN}</i>${esc(m.tag)}</small><b>${esc(m.t)}</b>${m.k==='rev'?'':`<span>${esc(b.author||'')}</span>`}<em>${esc(m.sub)}</em></div></div>${isB&&!['rev','share'].includes(m.k)?`<div class="mpr"><span class="mtb"><span style="width:${p}%"></span></span><b>${p}%</b></div><small class="mprs">أنهيت ${b.done.length} من ${b.list.length}</small>`:''}<button class="mgo" data-a="${m.a}" data-id="${esc(b.id)}">${['go','old','streak','near'].includes(m.k)?PLAY:''}<span>${m.btn}</span></button></div>`};
  const shelfC=b=>{const p=Math.round(pct(b)*100);return `<button class="msh2" data-a="open" data-id="${esc(b.id)}"><span class="mtc">${coverEl(b,'xl')}</span><b>${esc(b.title)}</b><span class="mpr"><span class="mtb"><span style="width:${p}%"></span></span><em>${p}%</em></span><small>${b.done.length} من ${b.list.length}</small></button>`};
  const smallD=b=>`<button class="msm" data-a="open" data-id="${esc(b.id)}"><span class="mtc">${coverEl(b,'xl')}<span class="mtk">${CKI}</span></span></button>`;
  const stats=`<div class="mst"><div><b>${reading.length}</b><small>أقرأ الآن</small></div><div><b>${done.length}</b><small>أكملتها</small></div><div><b>${S.books.reduce((x,b)=>x+b.done.length,0)}</b><small>دروس ومشاهد</small></div></div>`;
@@ -520,7 +533,7 @@ function mine2(){const MV=window.MV||'c';const reading=S.books.filter(b=>b.list&
  let body='';
  if(MV==='a')body=`${add}${stats}${reading.length?`<div class="sec"><h2>أقرأ الآن</h2></div><div class="mgrid">${reading.map(tileA).join('')}</div>`:''}${done.length?`<div class="sec"><h2>أكملتها</h2></div><div class="mgrid">${done.map(tileA).join('')}</div>`:''}`;
  else if(MV==='b')body=`${add}${reading.length?`<div class="sec"><h2>أقرأ الآن</h2><small>${reading.length}</small></div><div class="mlist">${reading.map(rowB).join('')}</div>`:''}${done.length?`<div class="sec"><h2>أكملتها</h2><small>${done.length}</small></div><div class="mlist">${done.map(rowB).join('')}</div>`:''}`;
- else body=`${reading.length?heroC(reading[0]):''}${reading.length>1?`<div class="sec"><h2>أقرأ أيضا</h2></div><div class="mshelf">${reading.slice(1).map(shelfC).join('')}</div>`:''}${done.length?`<div class="sec"><h2>أكملتها</h2><small>${done.length} كتب</small></div><div class="mdone">${done.map(smallD).join('')}</div>`:''}${add}`;
+ else{const hm=heroC();const top=smart();const rest=reading.filter(b=>!top||top.b.id!==b.id);body=`${hm}${rest.length?`<div class="sec"><h2>${top&&top.k!=='go'?'أقرأ الآن':'أقرأ أيضا'}</h2></div><div class="mshelf">${rest.map(shelfC).join('')}</div>`:''}${done.length?`<div class="sec"><h2>أكملتها</h2><small>${done.length} كتب</small></div><div class="mdone">${done.map(smallD).join('')}</div>`:''}${add}`}
  return `${back('lpback2','مكتبتي')}<div class="wrap mv-${MV}">${DEF}${body}
   ${S.books.length?'':`<div class="empty">${IC.book}<p>مكتبتك فارغة الآن. أضف أول كتاب، أو ابدأ بكتاب من المكتبة.</p></div>`}</div>`}
 const DEMOS=()=>`<div class="sec"><h2>جرّب بكتاب تجريبي</h2><small>نص قصير لترى كيف يعمل</small></div><div class="list"><button class="row" data-a="demo" data-k="story"><span class="ic c1 em">${bookIcon({icon:'clock'})}</span><span class="tx"><b>«ساعة جدّي» · قصة قصيرة</b><small>ساعة متوقفة تخبّئ سرّا عمره خمسون عاما</small></span><span class="ch">${IC.chev}</span></button><button class="row" data-a="demo" data-k="course"><span class="ic c2 em">${bookIcon({icon:'sprout'})}</span><span class="tx"><b>«العادات الصغيرة» · دورة قصيرة</b><small>كيف تبني عادة جديدة بدقيقتين في اليوم</small></span><span class="ch">${IC.chev}</span></button></div>`;
@@ -1242,29 +1255,27 @@ async function drawCoverC(g,id,x,y,w,h,ld){const raw=COVERART[id];try{await Prom
  const doc=new DOMParser().parseFromString(raw.replace('<svg class="cv"','<svg xmlns="http://www.w3.org/2000/svg"'),'image/svg+xml');
  doc.querySelectorAll('text').forEach(t=>{const A=n=>t.getAttribute(n);g.globalAlpha=+(A('fill-opacity')||1);g.fillStyle=A('fill')||'#fff';g.font=`${A('font-weight')||400} ${(+A('font-size')||16)*k}px "${A('font-family')||'Rubik'}"`;g.textAlign=A('text-anchor')==='middle'?'center':A('text-anchor')==='end'?'right':'left';g.direction='rtl';g.fillText(t.textContent,x+(+A('x'))*k,y+(+A('y'))*k)});
  g.globalAlpha=1;g.restore();g.strokeStyle='rgba(255,255,255,.18)';g.lineWidth=2;g.beginPath();g.roundRect(x,y,w,h,26);g.stroke();g.direction=g.direction;}
-async function drawStory(g,L,q,id,W,H,ff,ld){const wrapT=(t,font,max)=>{g.font=font;const ws=t.split(/\s+/),ls=[];let c='';for(const w of ws){const x=c?c+' '+w:w;if(g.measureText(x).width>max&&c){ls.push(c);c=w}else c=x}if(c)ls.push(c);return ls};
- g.direction='rtl';const qx=100,qw=W-200;
- let fs=80,ls;do{ls=wrapT(q,`700 ${fs}px Amiri, ${ff}`,qw-280);fs-=4}while(ls.length>6&&fs>48);fs+=4;const lh=Math.round(fs*1.6);
- const qh=Math.max(720,330+ls.length*lh+170),qy=Math.round((H-qh)/2)-10;
- // paper stack
- g.save();g.translate(W/2,qy+qh/2);g.rotate(0.035);g.fillStyle='rgba(251,247,238,.35)';g.beginPath();g.roundRect(-qw/2,-qh/2,qw,qh,40);g.fill();g.restore();
- g.save();g.translate(W/2,qy+qh/2);g.rotate(-0.012);g.translate(-W/2,-(qy+qh/2));
- g.save();g.shadowColor='rgba(0,0,0,.4)';g.shadowBlur=60;g.shadowOffsetY=24;g.fillStyle='#FBF7EE';g.beginPath();g.roundRect(qx,qy,qw,qh,40);g.fill();g.restore();
- const t0=qy+330;g.save();g.beginPath();g.roundRect(qx,qy,qw,qh,40);g.clip();g.strokeStyle='rgba(106,74,240,.13)';g.lineWidth=2;for(let y=t0+Math.round(fs*.28);y<qy+qh-30;y+=lh){g.beginPath();g.moveTo(qx,y);g.lineTo(qx+qw,y);g.stroke()}g.restore();
- g.fillStyle='#E9B949';g.fillRect(qx+qw-120,qy,6,qh);
- g.textAlign='center';const mx=qx+(qw-120)/2;g.fillStyle='#E9B949';g.font='700 220px Georgia,serif';g.fillText('“',mx,qy+290);
- g.fillStyle='#1E1440';g.font=`700 ${fs}px Amiri, ${ff}`;ls.forEach((l,k)=>g.fillText(l,mx,t0+k*lh));
- const uy=t0+(ls.length-1)*lh+90;g.fillStyle='#E9B949';g.fillRect(mx-50,uy,100,6);
- g.font=`500 32px ${ff}`;g.fillStyle='rgba(30,20,64,.55)';g.fillText(`من أفكار «${L.title}»`,mx,uy+64);
- // book tag pinned on top edge
- const cw=640,ch=170,cx=(W-cw)/2,cy=qy-ch/2-10;g.save();g.shadowColor='rgba(0,0,0,.28)';g.shadowBlur=36;g.shadowOffsetY=14;g.fillStyle='#fff';g.beginPath();g.roundRect(cx,cy,cw,ch,30);g.fill();g.restore();
- g.restore();
- await drawCoverC(g,id,cx+cw-24-92,cy+16-40,92,138,ld);
- g.textAlign='right';g.direction='rtl';let tl=wrapT(L.title,`800 44px Rubik, ${ff}`,cw-170);if(tl.length>2)tl=tl.slice(0,2);g.fillStyle='#1E1440';const ty=cy+(tl.length>1?66:80);tl.forEach((l,k)=>g.fillText(l,cx+cw-140,ty+k*48));
- g.font=`500 28px Rubik, ${ff}`;g.fillStyle='#B07A12';g.fillText(L.author||'',cx+cw-140,ty+(tl.length-1)*48+46);
+async function drawStory(g,L,q,id,W,H,ff,ld){const V2=window.SQV||'b';const wrapT=(t,font,max)=>{g.font=font;const ws=t.split(/\s+/),ls=[];let c='';for(const w of ws){const x=c?c+' '+w:w;if(g.measureText(x).width>max&&c){ls.push(c);c=w}else c=x}if(c)ls.push(c);return ls};
+ g.direction='rtl';
+ // book chip
+ const SQ=H<1500;const cw=SQ?760:820,ch=SQ?180:220,cx=(W-cw)/2,cy=SQ?60:290;g.save();g.fillStyle=V2==='b'?'rgba(255,255,255,.12)':'rgba(255,255,255,.14)';g.beginPath();g.roundRect(cx,cy,cw,ch,40);g.fill();g.strokeStyle='rgba(255,255,255,.22)';g.lineWidth=2;g.stroke();g.restore();
+ const cvw=SQ?94:120;await drawCoverC(g,id,cx+cw-26-cvw,cy+(ch-cvw*1.5)/2,cvw,cvw*1.5,ld);
+ g.textAlign='right';g.fillStyle='#fff';const tfs=SQ?44:52;let tl=wrapT(L.title,`800 ${tfs}px Rubik, ${ff}`,cw-230);if(tl.length>2)tl=tl.slice(0,2);const TX=cx+cw-(SQ?150:180);const ty=cy+(tl.length>1?(SQ?66:82):(SQ?84:100));tl.forEach((l,k)=>g.fillText(l,TX,ty+k*(tfs+6)));
+ g.font=`500 ${SQ?28:32}px Rubik, ${ff}`;g.fillStyle='#F7D57A';g.fillText(L.author||'',TX,ty+tl.length*(tfs+6)+(SQ?4:12));
+ // quote card
+ const qx=90,qw=W-180;let fs=SQ?62:76,ls;do{ls=wrapT(q,`700 ${fs}px Amiri, ${ff}`,qw-(V2==='b'?260:180));fs-=4}while(ls.length>(SQ?4:6)&&fs>40);fs+=4;const lh=fs*1.55,tot=ls.length*lh;
+ const qtop=SQ?275:cy+ch+60,qbot=SQ?H-125:H-480;const qh=SQ?Math.min(qbot-qtop,Math.max(470,175+tot+150)):Math.min(qbot-qtop,Math.max(600,250+tot+190)),qy=Math.round(qtop+((qbot)-qtop-qh)/2);
+ if(V2==='b'){g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=50;g.shadowOffsetY=20;g.fillStyle='#FBF7EE';g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.fill();g.restore();
+  g.save();g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.clip();g.strokeStyle='rgba(106,74,240,.10)';g.lineWidth=2;for(let y=qy+150;y<qy+qh-40;y+=86){g.beginPath();g.moveTo(qx,y);g.lineTo(qx+qw,y);g.stroke()}g.restore();
+  g.fillStyle='#E9B949';g.fillRect(qx+qw-110,qy,6,qh);}
+ else{g.save();g.fillStyle='rgba(255,255,255,.10)';g.beginPath();g.roundRect(qx,qy,qw,qh,44);g.fill();g.strokeStyle='rgba(233,185,73,.55)';g.lineWidth=3;g.stroke();g.restore()}
+ g.textAlign='center';g.fillStyle='#E9B949';g.font=`700 ${SQ?170:240}px Georgia,serif`;g.fillText('“',W/2,qy+(SQ?165:230));
+ const ty0=SQ?qy+175+((qh-175-150)-tot)/2+fs*.8:qy+250+fs*.8;g.fillStyle=V2==='b'?'#1E1440':'#fff';g.font=`700 ${fs}px Amiri, ${ff}`;const mx=V2==='b'?W/2-30:W/2;ls.forEach((l,k)=>g.fillText(l,mx,ty0+k*lh));
+ const uy=ty0+(ls.length-1)*lh+60;g.fillStyle='#E9B949';g.fillRect(mx-60,uy,120,6);
+ g.font=`500 34px ${ff}`;g.fillStyle=V2==='b'?'rgba(30,20,64,.6)':'rgba(255,255,255,.75)';g.fillText(`من أفكار «${L.title}»`,mx,uy+70);
  // footer
- const ic=await ld('icons/icon.svg');const s=80,yy=H-270;if(ic){g.save();g.beginPath();g.roundRect(W/2-s/2,yy,s,s,s*.24);g.clip();g.drawImage(ic,W/2-s/2,yy,s,s);g.restore()}
- g.textAlign='center';g.fillStyle='#fff';g.font=`700 44px ${ff}`;g.fillText('هامش',W/2,H-130);g.fillStyle='rgba(255,255,255,.7)';g.font=`400 30px ${ff}`;g.fillText('كل كتاب يصبح رحلة قصيرة',W/2,H-80);
+ const ic=await ld('icons/icon.svg');const s=SQ?60:80,yy=SQ?H-95:H-445;const ix=SQ?W/2+40:W/2-s/2;if(ic){g.save();g.beginPath();g.roundRect(ix,yy,s,s,s*.24);g.clip();g.drawImage(ic,ix,yy,s,s);g.restore()}
+ if(SQ){g.textAlign='right';g.fillStyle='#fff';g.font=`700 40px ${ff}`;g.fillText('هامش',W/2+20,H-52)}else{g.textAlign='center';g.fillStyle='#fff';g.font=`700 48px ${ff}`;g.fillText('هامش',W/2,H-310);g.fillStyle='rgba(255,255,255,.7)';g.font=`400 30px ${ff}`;g.fillText('كل كتاب يصبح رحلة قصيرة',W/2,H-265)}
 }
 async function shareQuote(fmt,id,k){const L=LIBS.find(x=>x.id===id);if(!L)return;const q=(QUOTES[id]||[L.one])[k]||L.one;
  const W=1080,H=fmt==='story'?1920:1080;const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');const [c1,c2]=coverCol(L.title);
@@ -1272,7 +1283,7 @@ async function shareQuote(fmt,id,k){const L=LIBS.find(x=>x.id===id);if(!L)return
  g.fillStyle='rgba(255,255,255,.06)';g.beginPath();g.arc(W*0.85,H*0.12,W*0.35,0,7);g.fill();g.beginPath();g.arc(W*0.1,H*0.9,W*0.3,0,7);g.fill();
  const ff=getComputedStyle(document.body).fontFamily;const rtl=/[؀-ۿ]/.test(q);g.direction=rtl?'rtl':'ltr';g.textAlign=rtl?'right':'left';const X=rtl?W-110:110;
  const ld=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
- if(fmt==='story'&&UX('share')&&window.COVERART&&COVERART[id]){await drawStory(g,L,q,id,W,H,ff,ld)}else{
+ if(UX('share')&&window.COVERART&&COVERART[id]){await drawStory(g,L,q,id,W,H,ff,ld)}else{
  const S2=UX('share');const CB=S2&&window.COVERART&&COVERART[id]?(fmt==='story'?{x:(W-480)/2,y:120,w:480,h:720}:{x:rtl?90:W-90-360,y:(H-540)/2-40,w:360,h:540}):null;
  if(CB){await drawCoverC(g,id,CB.x,CB.y,CB.w,CB.h,ld)}
  const TW=CB&&fmt!=='story'?W-180-CB.w-60:W-220;const PX=CB&&fmt!=='story'?(rtl?W-90:90):X;
@@ -1397,6 +1408,8 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
    const s=b.sections[(+r.part||1)-1];chat[chat.length-1]={t:r.answer||'',ref:s?`الجزء ${r.part}${s.pg?` · الصفحات ${s.pg[0]}–${s.pg[1]}`:''}`:''}}catch(e){chat[chat.length-1]={t:errText(e)}}
   shb(chatHTML(b));const sh=$('#sh .sheet');if(sh)sh.scrollTop=sh.scrollHeight},
  cards(){const b=book();V.ci=0;V.cf=false;cardSheet(b)},
+ mshare(e){G.shq=G.shq||{};G.shq[e.dataset.id]=1;save();shareQuote('story',e.dataset.id,0);render()},
+ mrev(e){const b=S.books.find(x=>x.id===e.dataset.id);if(!b)return;V.id=b.id;G.rev=G.rev||{};G.rev[b.id]=Date.now();save();V.ci=0;V.cf=false;cardSheet(b)},
  flip(){V.cf=!V.cf;$('#fc')?.classList.toggle('f',V.cf)},
  cnext(){V.ci++;V.cf=false;cardSheet(book())},
  tab(e){V={name:e.dataset.tab};render()},
