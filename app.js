@@ -480,7 +480,7 @@ const STARBG=`<svg class="stars" viewBox="0 0 200 120" preserveAspectRatio="xMid
 
 /* ---------- render ---------- */
 const TABS=['home','lib','me','set'];
-document.addEventListener('scroll',e=>{const q=e.target;if(!q.classList||!q.classList.contains('qcs'))return;const w=q.firstElementChild?q.firstElementChild.offsetWidth+12:1;const i=Math.round(Math.abs(q.scrollLeft)/w);q.nextElementSibling?.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
+document.addEventListener('scroll',e=>{const q=e.target;if(!q.classList||!q.classList.contains('qcs'))return;const w=q.firstElementChild?q.firstElementChild.offsetWidth+16:1;const i=Math.round(Math.abs(q.scrollLeft)/w);q.nextElementSibling?.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
 function render(){document.documentElement.dataset.hcv=window.HCV||'0';const s=$('#scr');s.innerHTML=VIEWS[V.name]();s.scrollTop=0;tabs();after()}
 function tabs(){const t=$('#tabs');const on=TABS.includes(V.name),nt=NTv();t.hidden=!on||nt;document.documentElement.classList.toggle('notabs',nt);const bt=$('#beta');if(bt)bt.hidden=!on;$('#scr').classList.toggle('withtabs',on&&!nt);if(nt&&on&&V.name!=='home'){const h=$('#scr .hdr');if(h&&!h.querySelector('.hbk')){h.classList.add('hasbk');h.insertAdjacentHTML('afterbegin',`<button class="ib hbk" data-a="home" aria-label="رجوع">${IC.back}</button>`)}}if(!on)return;t.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===V.name))}
 function paint(){if(V.name==='build'){$('#scr').innerHTML=VIEWS.build();}}
