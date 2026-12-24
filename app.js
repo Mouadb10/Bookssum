@@ -1300,7 +1300,8 @@ const TR={
 };
 for(const k in (window.TR_X||{}))if(!(k in TR))TR[k]=window.TR_X[k];
 const AR_RE=/[؀-ۿ]/;
-function trText(t,l){const k0=t.trim();if(!k0||!AR_RE.test(k0))return null;const k=k0.replace(/^[\s·]+|[\s·]+$/g,'');const one=trOne(k,l);if(one!=null)return t.replace(k,one);if(k.includes(' · ')){const ps=k.split(' · ');const tr=ps.map(p=>trOne(p,l)??p);if(tr.some((x,i)=>x!==ps[i]))return t.replace(k,tr.join(' · '))}return null}
+const TRRE=[[/^نقترح عليك «(.+)» · (.+)$/,'On te propose « $1 » · $2','We suggest “$1” · $2'],[/^نقترح عليك «(.+)»$/,'On te propose « $1 »','We suggest “$1”'],[/^أكملت (\d+) كتاب\. أحسنت!$/,'Tu as terminé $1 livre(s). Bravo !','You finished $1 book(s). Well done!']];
+function trText(t,l){const k0=t.trim();if(!k0||!AR_RE.test(k0))return null;for(const [re,f,e] of TRRE){const m=k0.match(re);if(m){const r=(l==='fr'?f:e).replace(/\$(\d)/g,(_,i)=>trOne(m[i],l)??m[i]);return t.replace(k0,r)}}const k=k0.replace(/^[\s·]+|[\s·]+$/g,'');const one=trOne(k,l);if(one!=null)return t.replace(k,one);if(k.includes(' · ')){const ps=k.split(' · ');const tr=ps.map(p=>trOne(p,l)??p);if(tr.some((x,i)=>x!==ps[i]))return t.replace(k,tr.join(' · '))}return null}
 function trOne(k,l){const i=l==='fr'?0:1;let v=TR[k];if(v&&v[i])return v[i];const nums=k.match(/\d+/g);if(nums){const kk=k.replace(/\d+/g,'{n}');v=TR[kk];if(v&&v[i]){let j=0;return v[i].replace(/\{n\}/g,()=>nums[j++]??'')}}return null}
 function trNode(root){const l=S.set.ui||'ar';if(l==='ar')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const todo=[];while((n=w.nextNode())){if(n.parentElement&&n.parentElement.closest('.prose,.st,.slide p,.dcard,.ct,.qtx,[data-notr]'))continue;const r=trText(n.nodeValue,l);if(r!=null)todo.push([n,r])}todo.forEach(([n,r])=>n.nodeValue=r);
  root.querySelectorAll?.('[placeholder],[aria-label]').forEach(e=>{for(const a of ['placeholder','aria-label']){const v=e.getAttribute(a);if(v){const r=trText(v,l);if(r!=null)e.setAttribute(a,r)}}})}
@@ -1787,7 +1788,7 @@ const A={
  stclose(){$('#story')?.remove();V.story=null;if(V.name==='home'){const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y}},
  stgo(){const id=V.story?.id;$('#story')?.remove();V.story=null;const b=addLib(id);if(b){chat=[];V={name:'book',id:b.id};render()}},
 
- pickui(e){const was=S.set.ui;S.set.ui=e.dataset.k;if(V.name==='onb'){G.obst=V.st||0;save()}if(was&&was!=='ar'&&e.dataset.k!==was){if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();location.reload();return}if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();if($('#sh'))closeSheet();applyLang();render()},
+ pickui(e){const was=S.set.ui;S.set.ui=e.dataset.k;if(V.name==='onb'){G.obst=V.st||0;save()}if(was!==e.dataset.k){if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();location.reload();return}if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();if($('#sh'))closeSheet();applyLang();render()},
  sui(){sheet('لغة التطبيق',optList('pickui',UILANGS,S.set.ui||'ar'))},
  qshare(e){window.__SHNOTEALL='';shareQuote(e.dataset.f,e.dataset.id,+e.dataset.k)},
  build(){build()},
@@ -1944,8 +1945,12 @@ document.addEventListener('input',e=>{if(e.target.id==='ex')V.exa=e.target.value
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='q'){e.preventDefault();A.sendq()}});
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)pickFile(f)});
 
-function applyLang(){const l=S.set.ui||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';trNode(document.body)}
-new MutationObserver(ms=>{if((S.set.ui||'ar')==='ar')return;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType===1)trNode(n);else if(n.nodeType===3&&n.parentElement)trNode(n.parentElement)}}).observe(document.body,{childList:true,subtree:true});
+function applyLang(){const l=S.set.ui||'ar';document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';trNode(document.body);numFix(document.body)}
+/* numbers with a percent sign always read "1%" (digit then sign), whatever the text direction */
+const PCT_RE=/\d+(?:[.,]\d+)?\s?[%٪]/;
+function numFix(root){if(!root||!root.ownerDocument&&root!==document)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const todo=[];while((n=w.nextNode())){const v=n.nodeValue;if(!v||n.parentElement&&n.parentElement.closest('.pct,svg,script,style,textarea'))continue;if(/[\u2066\u2069]/.test(v)||PCT_RE.test(v))todo.push(n)}
+ for(const n of todo){const v=n.nodeValue.replace(/[\u2066\u2069]/g,'').replace(/(\d)\s?٪/g,'$1%');if(!PCT_RE.test(v)){n.nodeValue=v;continue}const f=document.createDocumentFragment();let rest=v,m;while((m=rest.match(/\d+(?:[.,]\d+)?\s?%/))){f.appendChild(document.createTextNode(rest.slice(0,m.index)));const b=document.createElement('bdi');b.className='pct';b.dir='ltr';b.textContent=m[0].replace(/\s/,(S.set.ui==='fr'?'\u00a0':''));f.appendChild(b);rest=rest.slice(m.index+m[0].length)}f.appendChild(document.createTextNode(rest));n.replaceWith(f)}}
+new MutationObserver(ms=>{const tr=(S.set.ui||'ar')!=='ar';for(const m of ms)for(const n of m.addedNodes){const el=n.nodeType===1?n:n.parentElement;if(!el)continue;if(tr)trNode(el);numFix(el)}}).observe(document.body,{childList:true,subtree:true});
 $('#file2').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';const b=book();if(f&&b)attachFile(b,f)});
 const app=$('#app');
 app.addEventListener('dragover',e=>{e.preventDefault();$('#drop')?.classList.add('hot')});
@@ -1997,6 +2002,11 @@ course:{title:'العادات الصغيرة',author:'نص تجريبي',text:`�
 };
 
 
+/* ---------- book content in the app language (i18n-books.js) ---------- */
+function bookLang(){const l=S.set.ui||'ar';if(l==='ar'||!window.BOOK_TR)return;const ix=l==='fr'?0:1;
+ const tw=(o,M,depth)=>{if(depth>8||!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(k==='kw'||k==='raw'||k==='orig')continue;const v=o[k];if(typeof v==='string'){const t=M[v];if(t&&t[ix])o[k]=t[ix]}else if(v&&typeof v==='object')tw(v,M,depth+1)}};
+ for(const b of LIBS){const M=window.BOOK_TR[b.id];if(!M)continue;tw(b,M,0);b.lang=l;if(LIBX[b.id])tw(LIBX[b.id],M,0);const q=QUOTES[b.id];if(q)q.forEach((x,i)=>{if(typeof x==='string'&&M[x]&&M[x][ix])q[i]=M[x][ix];else if(x&&typeof x==='object')tw(x,M,0)})}}
+bookLang();
 /* ---------- boot ---------- */
 if(!G.onb)V={name:'onb',st:G.obst||(G.wantLogin?1:0)};
 if(!['ar','fr','en'].includes(S.set.ui))S.set.ui='ar';applyLang();
