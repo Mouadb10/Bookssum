@@ -883,3 +883,20 @@ html.ux-home .hero.hero2{box-shadow:0 8px 18px -6px color-mix(in srgb,var(--c2) 
 .shpop{max-height:92vh;overflow:auto}.shp{display:flex;justify-content:center;margin:0 0 12px}.shp img{border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:100%}.shp.story img{height:300px}.shp.post img{width:240px}
 .shn{margin-bottom:10px}.shgo{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}.shgo svg{width:18px;height:18px}
 .shapps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 6px;margin:14px 0 6px}.shapps button{display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;color:var(--ink)}.shapps span{width:48px;height:48px;border-radius:16px;background:var(--tint);color:var(--acc);display:flex;align-items:center;justify-content:center}.shapps svg{width:22px;height:22px}.shapps small{font-size:12px;color:var(--mute)}.shhint{text-align:center;margin:8px 0 0;font-size:12px}
+/* أقسام المكتبة */
+.ctg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ctt{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;min-height:104px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 18px -10px rgba(36,18,94,.25);text-align:start;color:var(--ink);position:relative;overflow:hidden}
+.ctt::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--a1),var(--a2))}
+.ctt b{font-size:15px;font-weight:600;line-height:1.35}
+.ctt small{font-size:12.5px;color:var(--mute)}
+.cti{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--tint);color:var(--acc)}
+.cti svg{width:21px;height:21px}
+.ctt.soon .cti{color:var(--mute);background:var(--tint2)}
+.ctt.soon::before{background:var(--line)}
+.soonb{font-style:normal;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:20px;background:rgba(233,185,73,.18);color:light-dark(#8a6410,#E9B949)}
+.cth{display:flex;gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin:2px 0 6px}
+.cth .cti{width:46px;height:46px;border-radius:14px}.cth .cti svg{width:24px;height:24px}
+.cth span:last-child{display:flex;flex-direction:column}.cth b{font-size:17px}.cth small{font-size:13px;color:var(--mute)}
+.soonc{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1.5px dashed var(--line);color:var(--mute)}
+.soonc>svg{flex:none;width:26px;height:26px;color:var(--gold)}
+.soonc span{display:flex;flex-direction:column}.soonc b{color:var(--ink);font-size:14.5px}.soonc small{font-size:12.5px;line-height:1.6}
