@@ -1390,7 +1390,7 @@ const VIEWS={
   const bcard=L=>`<button class="lbk" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small>${esc(L.author||'')}</small><span class="lbm">${U.clock}${mins(L)} د${inMine(L.id)?`<i>${U.check}</i>`:''}</span></button>`;
   const grid=bs=>bs.length?`<div class="lbg">${bs.map(bcard).join('')}</div>`:`<div class="lbsoon">${U.clock}<b>قريبا</b><small>نختار الآن أفضل الكتب لهذا القسم</small></div>`;
   const srch=`<label class="lsr">${U.search}<input id="lq" type="search" placeholder="ابحث عن كتاب أو كاتب" value="${esc(V.q||'')}" autocomplete="off">${q?`<button class="ib lsx" data-a="lqx" aria-label="مسح">${U.x}</button>`:''}</label>`;
-  const head=(t,sub,bk)=>`<header class="hdr lhdr">${bk?`<button class="ib" data-a="lhome" aria-label="رجوع">${IC.back}</button>`:''}<div style="flex:1;min-width:0"><h1>${esc(t)}</h1><div class="sub">${sub}</div></div><button class="mylk" data-a="mine">${U.book}<span>مكتبتي</span>${S.books.length?`<i>${S.books.length}</i>`:''}</button></header>`;
+  const head=(t,sub,bk)=>`<header class="hdr lhdr">${bk?`<button class="ib hbk" data-a="lhome" aria-label="رجوع">${IC.back}</button>`:''}<div style="flex:1;min-width:0"><h1>${esc(t)}</h1><div class="sub">${sub}</div></div><button class="mylk" data-a="mine">${U.book}<span>مكتبتي</span>${S.books.length?`<i>${S.books.length}</i>`:''}</button></header>`;
   let top,body;
   if(q){const n=q.toLowerCase(),r=LIBS.filter(L=>[L.title,L.author,L.orig,L.genre].some(x=>(x||'').toLowerCase().includes(n)));
    top=head('المكتبة',`${nBooks(LIBS.length)} · ${CATS.length} أقسام`)+srch;
