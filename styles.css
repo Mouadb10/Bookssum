@@ -1537,3 +1537,10 @@ body:has(.onb0),body:has(.tsbg),body:has(.swbg){background:#2A1772}
 .sw4 .swc2 .swbl{-webkit-line-clamp:3}
 @media (max-height:700px){.sw4 .swd{height:min(54vh,360px)}.sw4 .swc2 .swbl{-webkit-line-clamp:2}}
 .sw4 .swc2 .swbl{max-height:5.2em}@media (max-height:700px){.sw4 .swc2 .swbl{max-height:3.5em}}
+/* onboarding: the page never scrolls, only the list inside it */
+html:has(.tsw) #scr{overflow:hidden}
+.tsw{height:calc(100% - 64px - env(safe-area-inset-top,0px));min-height:0;overflow:hidden}
+.tsw .tsg,.tsw .list.orl,.tsw .olb{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 2px 8px;margin-inline:-2px;scrollbar-width:none}
+.tsw .tsg::-webkit-scrollbar,.tsw .list.orl::-webkit-scrollbar{display:none}
+.tsw .tsbot,.tsw .tstep,.tsw .oh,.tsw>p.mute,.tsw .obell{flex:none}
+@media (max-height:700px){.tsw .oh{font-size:22px;margin:6px 0 2px}.tsw>p.mute{font-size:13.5px;margin-bottom:6px}.tsw .obell{width:58px;height:58px;margin:8px auto 2px}.tsw .tsc{padding:10px 10px 9px;gap:6px}.tsw .tsc .tsi{width:34px;height:34px}.tsw .opt{min-height:48px;padding:9px 12px}}
