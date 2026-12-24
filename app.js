@@ -1900,7 +1900,7 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  ob(){V.st--;render()},
  othm(e){S.set.theme=e.dataset.k==='auto'?'':e.dataset.k;applyTheme();save();render()},
  async ormd(e){await setRemind(e.dataset.k);render()},
- sw(e){swGo(+e.dataset.v)},
+ sw(e){try{swGo(+e.dataset.v)}catch(er){toast('ERR '+er.message)}},
  swskip(){if(V.re){V={name:'lib',lk:'for'};render();return}V.st=2;render()},
  otaste(e){const k=e.dataset.k,c=(V.cats||myCats()).slice();const i=c.indexOf(k);i<0?c.push(k):c.splice(i,1);V.cats=c;render()},
  staste(){$('#pop')?.remove();const d=document.createElement('div');d.className='pop-bg tpbg';d.id='pop';d.innerHTML=`<div class="tpop" role="dialog" aria-label="ماذا تحب أن تقرأ؟"><div class="tph"><h3>ماذا تحب أن تقرأ؟</h3><button class="ib tpx" data-a="tpclose" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p>اختر قسما أو أكثر، ويمكنك التغيير في أي وقت.</p><div id="tsbox">${tasteCards('setaste')}</div><button class="btn rmok" data-a="tsok">احفظ</button></div>`;d.addEventListener('click',e=>{if(e.target===d)A.tpclose()});$('#app').appendChild(d)},
@@ -2005,7 +2005,7 @@ Object.assign(A,{async instgo(){if(window.__bip){window.__bip.prompt();const r=a
 setTimeout(instShow,1500)})();
 
 function swDone(){const lv=likedIds(),c=[];lv.forEach(id=>(BOOKCAT[id]||[]).forEach(x=>{const m=x.split('/')[0];if(!c.includes(m))c.push(m)}));S.set.cats=c;delete S.set.libk;save();if(V.re){V={name:'lib',lk:c.length?'for':null};render();toast(c.length?'رتّبنا المكتبة حسب ذوقك':'تم');return}V.st=2;V.si=0;render()}
-function swGo(v){const c=$('.swc.top');if(!c||c.dataset.busy)return;c.dataset.busy=1;const id=c.dataset.id;S.set.likes=S.set.likes||{};S.set.likes[id]=v;save();c.style.transition='transform .28s ease,opacity .28s';c.style.transform=`translateX(${v>0?130:-130}%) rotate(${v>0?18:-18}deg)`;c.style.opacity='0';setTimeout(()=>{V.si=(V.si||0)+1;if(V.si>=swDeck().length){V.si=0;swDone()}else render()},260)}
+function swGo(v){const c=$('.swc.top');if(!c||c.dataset.busy)return;c.dataset.busy=1;const id=c.dataset.id;S.set.likes=S.set.likes||{};S.set.likes[id]=v;save();c.style.transition='transform .28s ease,opacity .28s';c.style.transform=`translateX(${v>0?130:-130}%) rotate(${v>0?18:-18}deg)`;c.style.opacity='0';setTimeout(()=>{try{V.si=(V.si||0)+1;if(V.si>=swDeck().length){V.si=0;swDone()}else render()}catch(er){toast('ERR2 '+er.message)}},260)}
 (()=>{let c=null,x0=0,y0=0,dx=0;
 document.addEventListener('pointerdown',e=>{const t=e.target.closest('.swc.top');if(!t||e.target.closest('button'))return;c=t;x0=e.clientX;y0=e.clientY;dx=0;c.style.transition='none';c.setPointerCapture?.(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!c)return;dx=e.clientX-x0;const dy=(e.clientY-y0)*.2;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;c.style.setProperty('--ok',Math.max(0,Math.min(1,dx/90)));c.style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)))});
