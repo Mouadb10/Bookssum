@@ -1675,11 +1675,11 @@ html:has(.cbv) #scr{overflow:hidden;display:flex;flex-direction:column}
 .cbrb{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--ink);font:inherit;padding:2px 0}.cbrb svg{width:18px;height:18px}
 .cbmsgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0;scrollbar-width:none}
 .cbmsg{display:flex;align-items:flex-end;gap:8px;max-width:86%}
-.cbmsg>span{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:16px 16px 16px 6px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.6}
+
 .cbmsg small{font-size:11.5px;color:var(--acc);font-weight:700}
-.cbmsg.me{align-self:flex-start}
-html[dir=rtl] .cbmsg>span{border-radius:16px 16px 6px 16px}
-.cbmsg.me>span{background:linear-gradient(135deg,#6A4AF0,#4B2BC8);color:#fff;border-color:transparent}
+
+html[dir=rtl] 
+
 .cbmsg.me small{display:none}
 .cbmsg:not(.me){align-self:flex-end}
 .cbin{flex:none;display:flex;gap:8px;align-items:center}
