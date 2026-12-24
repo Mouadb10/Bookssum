@@ -1021,4 +1021,4 @@ html.hasinst #scr{padding-top:64px}
 .onb0{min-height:100%;box-sizing:border-box}
 #scr:has(>.onb0){overflow:hidden;padding:0!important}
 .onb0{height:100%}
-.orl .opt .tx{flex:1;text-align:start}
+.opt .tx{flex:1;min-width:0;text-align:start}
