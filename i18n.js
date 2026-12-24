@@ -2285,5 +2285,8 @@ window.TR_X={
 "اختر تمرينا وطبّقه":["Choisis un exercice et applique-le", "Pick an exercise and try it"],
 "التالي":["Suivant", "Next"],
 "{n} من «{n}»":["{n} de « {n} »", "{n} from “{n}”"],
-"إغلاق":["Fermer", "Close"]
+"إغلاق":["Fermer", "Close"],
+"{n} شخصيات":["{n} personnages", "{n} characters"],
+"{n} شخصية":["{n} personnages", "{n} characters"],
+"قصة محكية بأسلوب هامش، بكلماتنا. ليست نص الرواية ولا ترجمتها. إن أعجبتك، فالرواية الكاملة تستحق القراءة.":["Une histoire racontée à la façon Hamish, avec nos mots. Ce n'est ni le texte du roman ni sa traduction. Si elle te plaît, le roman complet vaut la lecture.", "A story retold the Hamish way, in our own words. It isn't the novel's text or a translation of it. If you like it, the full novel is worth reading."]
 };
