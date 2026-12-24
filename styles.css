@@ -1515,3 +1515,18 @@ html.ux-welcome .onb0::before{opacity:.45}
 body:has(.onb0),body:has(.tsbg),body:has(.swbg){background:#2A1772}
 .onb0 .btn:not(.gbtn){background:#fff!important;color:#4B2BC8!important;font-weight:700;box-shadow:0 14px 28px -14px rgba(0,0,0,.6)!important}
 .onb0 .btn:not(.gbtn) svg{color:#4B2BC8}
+/* taste card v8: designed, not plain white */
+.sw4 .swc.swc2{background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 9%,#fff) 0%,#fff 55%)!important;border:3px solid #fff;box-shadow:0 30px 60px -22px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--c1) 18%,transparent)}
+.sw4 .swc2 .lpcv2{position:relative;overflow:hidden;padding:22px 0 20px;border-radius:21px 21px 0 0;background:radial-gradient(90% 120% at 80% 0%,color-mix(in srgb,var(--c1) 55%,#fff 45%) 0%,transparent 60%),linear-gradient(160deg,var(--c1),var(--c2))}
+.sw4 .swc2 .lpcv2::before,.sw4 .swc2 .lpcv2::after{content:"";position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.18);pointer-events:none}
+.sw4 .swc2 .lpcv2::before{width:220px;height:220px;top:-90px;inset-inline-start:-70px}
+.sw4 .swc2 .lpcv2::after{width:140px;height:140px;bottom:-60px;inset-inline-end:-40px;background:rgba(255,255,255,.06)}
+.sw4 .swc2 .lpcv2 .cover{position:relative;z-index:1;transform:rotate(-4deg);box-shadow:0 18px 30px -10px rgba(0,0,0,.55)}
+.sw4 .swc2 .lpg2{margin-top:-14px;position:relative;z-index:2;background:#fff;color:color-mix(in srgb,var(--c1) 78%,#000);box-shadow:0 8px 16px -8px rgba(0,0,0,.35);padding:6px 12px}
+.sw4 .swc2 .fet{font-size:20px;letter-spacing:-.2px}
+.sw4 .swc2 .swbl{position:relative}
+.sw4 .swc2 .lpst span{background:color-mix(in srgb,var(--c1) 11%,#fff);color:color-mix(in srgb,var(--c1) 75%,#000)}
+.sw4 .swd::before{background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.08));border:1px solid rgba(255,255,255,.18)}
+[data-theme=dark] .sw4 .swc.swc2{background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 22%,#1E1A2E) 0%,#1E1A2E 60%)!important;border-color:rgba(255,255,255,.08)}
+[data-theme=dark] .sw4 .swc2 .lpg2{background:#2A2342;color:#EDE7FF}
+[data-theme=dark] .sw4 .swc2 .lpst span{background:rgba(255,255,255,.08);color:#D8CFFF}

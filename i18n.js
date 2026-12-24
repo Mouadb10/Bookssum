@@ -2348,5 +2348,9 @@ window.TR_X={
 "ذوقك واقتراحاتك":["Tes goûts et tes suggestions", "Your taste and suggestions"],
 "أيامك ونقاطك":["Tes jours et tes points", "Your streak and points"],
 "تابع كضيف":["Continuer en invité", "Continue as guest"],
-"قارئ هامش":["Lecteur Hamish", "Hamish reader"]
+"قارئ هامش":["Lecteur Hamish", "Hamish reader"],
+"يعجبني":["Ça me plaît", "I like it"],
+"لا يعجبني":["Pas pour moi", "Not for me"],
+"هل يعجبك هذا الكتاب؟":["Ce livre te plaît ?", "Do you like this book?"],
+"يمينا إن أعجبك، يسارا إن لم يعجبك":["À droite si tu aimes, à gauche sinon", "Right if you like it, left if not"]
 };
