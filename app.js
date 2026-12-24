@@ -2064,6 +2064,7 @@ const cbN=L=>(L.list||[]).length||1;
 const cbCode=()=>'HAM-'+Math.floor(1000+Math.random()*9000);
 const cbMem=n=>n===1?'عضو واحد':n===2?'عضوان':n<=10?n+' أعضاء':n+' عضوا';
 const cbRules={admin:'المدير يختار الكتاب',turn:'كل عضو يختار بدوره',vote:'تصويت بين 3 كتب'};
+Object.assign(BI,{mn:'<path d="M5 12h14"/>'});
 const cbDays=['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const cbJoinT={open:'انضمام مباشر',request:'بموافقة المدير',code:'بالكود فقط'};
 const cbJoinS={open:'أي شخص يدخل مباشرة',request:'المدير يقبل كل طلب',code:'لا يدخل إلا من عنده كود الدعوة'};
@@ -2151,7 +2152,7 @@ function cbAdmV(c){const t=V.cm||'req';let pane='';
 function cbPop(h,cls=''){A.tpclose&&$('#pop')&&$('#pop').remove();const d=document.createElement('div');d.className='pop-bg tpbg';d.id='pop';d.innerHTML=`<div class="tpop cbpop ${cls}" role="dialog">${h}</div>`;document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d)A.tpclose()})}
 const cbOpt=(a,k,on,t,s)=>`<button class="opt ${on?'on':''}" data-a="${a}" data-k="${k}"><span class="dot"></span><span class="tx"><b>${t}</b>${s?`<small>${s}</small>`:''}</span></button>`;
 const cbJoins=v=>v==='public'?['open','request']:['request','code'];
-function cbMeetH(M){return `<div class="cbmeet"><div class="cbstp"><button class="ib" data-a="clmd" data-k="-1" aria-label="قبل">${U.minus}</button><span><small>اليوم</small><b>${cbDays[M.d]}</b></span><button class="ib" data-a="clmd" data-k="1" aria-label="بعد">${U.plus}</button></div><div class="cbstp"><button class="ib" data-a="clmh" data-k="-30" aria-label="أبكر">${U.minus}</button><span><small>الساعة</small><b dir="ltr">${M.t}</b></span><button class="ib" data-a="clmh" data-k="30" aria-label="أبعد">${U.plus}</button></div><p class="cbsub">نذكّر الأعضاء قبل اللقاء بساعة.</p></div>`}
+function cbMeetH(M){return `<div class="cbmeet"><div class="cbstp"><button class="ib" data-a="clmd" data-k="-1" aria-label="قبل">${U.mn}</button><span><small>اليوم</small><b>${cbDays[M.d]}</b></span><button class="ib" data-a="clmd" data-k="1" aria-label="بعد">${U.plus}</button></div><div class="cbstp"><button class="ib" data-a="clmh" data-k="-30" aria-label="أبكر">${U.mn}</button><span><small>الساعة</small><b dir="ltr">${M.t}</b></span><button class="ib" data-a="clmh" data-k="30" aria-label="أبعد">${U.plus}</button></div><p class="cbsub">نذكّر الأعضاء قبل اللقاء بساعة.</p></div>`}
 function cbNewH(){const D=V.cn,s=D.s,N=4;let b='',ti='';
  if(s===1){ti='سمِّ ناديك';b=`<input id="cbname" class="cbinp" placeholder="اسم النادي" value="${esc(D.name||'')}" maxlength="40"><textarea id="cbdesc" class="cbinp" rows="3" placeholder="وصف قصير: لمن هذا النادي؟ (اختياري)" maxlength="90">${esc(D.desc||'')}</textarea>`}
  if(s===2){ti='من يرى النادي ومن يدخله؟';b=`<div class="list">${cbOpt('clpv','public',D.vis==='public','عام','يظهر في قائمة النوادي العامة')}${cbOpt('clpv','private',D.vis==='private','خاص','يظهر اسمه فقط، والمحتوى للأعضاء')}</div><div class="cblbl">طريقة الانضمام</div><div class="list">${cbJoins(D.vis).map(k=>cbOpt('cljn',k,D.join===k,cbJoinT[k],cbJoinS[k])).join('')}</div>`}
