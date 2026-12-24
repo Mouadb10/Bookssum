@@ -1998,7 +1998,7 @@ course:{title:'العادات الصغيرة',author:'نص تجريبي',text:`�
 
 /* ---------- boot ---------- */
 if(!G.onb)V={name:'onb',st:G.obst||(G.wantLogin?1:0)};
-S.set.ui='ar';applyLang();
+if(!['ar','fr','en'].includes(S.set.ui))S.set.ui='ar';applyLang();
 {const rf=new URLSearchParams(location.search).get('ref');if(rf&&!G.refBy&&rf!==G.code){G.refBy=rf;G.credits=(G.credits||0)+1;save();setTimeout(()=>toast('مرحبا! دعاك صديق: كتاب مجاني أُضيف لرصيدك'),2600)}}
 render();
 setTimeout(()=>$('#splash').classList.add('out'),matchMedia('(prefers-reduced-motion:reduce)').matches?300:2300);
