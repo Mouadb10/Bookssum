@@ -1509,3 +1509,9 @@ html:has(.tsw) #scr{padding-bottom:env(safe-area-inset-bottom,0px)}
 [data-theme=dark] .tsw .olb svg{color:#B6A3FF}
 [data-theme=dark] .tsw .obell:not(.og){background:#1E1A2E;color:#B6A3FF}
 .tsw .tsbot{margin-top:12px}
+/* welcome joins the same look */
+.onb0,html.ux-welcome .onb0{background:radial-gradient(70% 45% at 85% 10%,rgba(124,92,255,.55),transparent 70%),radial-gradient(70% 45% at 10% 95%,rgba(233,185,73,.16),transparent 70%),linear-gradient(165deg,#4A2BC2,#22114F)}
+html.ux-welcome .onb0::before{opacity:.45}
+body:has(.onb0),body:has(.tsbg),body:has(.swbg){background:#2A1772}
+.onb0 .btn:not(.gbtn){background:#fff!important;color:#4B2BC8!important;font-weight:700;box-shadow:0 14px 28px -14px rgba(0,0,0,.6)!important}
+.onb0 .btn:not(.gbtn) svg{color:#4B2BC8}
