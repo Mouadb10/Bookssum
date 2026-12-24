@@ -2094,7 +2094,7 @@ function cbSeed(){if(S.clubs&&S.cbv===3)return;const B=i=>(LIBS[i]||LIBS[0]).id,
  {id:'c4',name:'قراءة قبل النوم',desc:'ربع ساعة كل ليلة مع مجموعة صغيرة',code:'HAM-7702',vis:'public',join:'request',rule:'admin',book:B(3),admins:['سلمى'],cnt:23,st:'pending',meet:{d:0,t:'22:00'},members:[{n:'سلمى',c:'#3A6FC4'},{n:'أيوب',c:'#C9862B'}]},
  {id:'c5',name:'نادي المعنى',desc:'كتب الفكر والنفس، والأعضاء بالقبول',code:'HAM-3391',vis:'private',join:'request',rule:'vote',book:B(6),admins:['عمر'],cnt:12,meet:{d:4,t:'21:00'},members:[{n:'عمر',c:'#0FA3B1'},{n:'خديجة',c:'#E4405C'}]},
  {id:'c6',name:'نادي زملاء العمل',desc:'للزملاء فقط، الدخول بكود الدعوة',code:'HAM-9014',vis:'private',join:'code',rule:'admin',book:B(4),admins:['مريم'],cnt:9,members:[{n:'مريم',c:'#9B5DE5'}]}];save()}
-const cbAv=(m,s='')=>`<span class="cbav ${s}" style="--ac:${m.c}">${esc((m.n||'؟')[0])}</span>`;
+const cbAv=(m,s='')=>`<span class="cbav ${s}" style="--ac:${m.c}">${esc(((m.n||'؟')[0]).replace('إ','ا'))}</span>`;
 function cbProgOf(c,m,L){return m.me?cbMine(L):Math.min(m.p||0,cbN(L))}
 function cbWeek(c,L){const n=cbN(L),a=Math.min(n,Math.max(1,(cbMine(L)||0)+1)),b=Math.min(n,a+1);return a===b?`الفصل ${a}`:`الفصل ${a} و${b}`}
 const cbVisI=c=>`<i class="cbvis ${c.vis}">${c.vis==='public'?U.globe2:U.lock}${c.vis==='public'?'عام':'خاص'}</i>`;
