@@ -546,7 +546,7 @@ function mine2(){const MV=window.MV||'c';const reading=S.books.filter(b=>b.list&
  return `${back('lpback2','مكتبتي')}<div class="wrap mv-${MV}">${DEF}${body}
   ${S.books.length?'':`<div class="empty">${IC.book}<p>مكتبتك فارغة الآن. أضف أول كتاب، أو ابدأ بكتاب من المكتبة.</p></div>`}</div>`}
 const DEMOS=()=>`<div class="sec"><h2>جرّب بكتاب تجريبي</h2><small>نص قصير لترى كيف يعمل</small></div><div class="list"><button class="row" data-a="demo" data-k="story"><span class="ic c1 em">${bookIcon({icon:'clock'})}</span><span class="tx"><b>«ساعة جدّي» · قصة قصيرة</b><small>ساعة متوقفة تخبّئ سرّا عمره خمسون عاما</small></span><span class="ch">${IC.chev}</span></button><button class="row" data-a="demo" data-k="course"><span class="ic c2 em">${bookIcon({icon:'sprout'})}</span><span class="tx"><b>«العادات الصغيرة» · دورة قصيرة</b><small>كيف تبني عادة جديدة بدقيقتين في اليوم</small></span><span class="ch">${IC.chev}</span></button></div>`;
-const RATEB={r0:'&lt;1',r1:'1-3',r2:'4-6',r3:'7-15',r4:'15+'};
+const RATEB={r0:'0-1',r1:'1-3',r2:'4-6',r3:'7-15',r4:'15+'};
 const RATES=[['r0','أقل من كتاب في الشهر','أقرأ أحيانا فقط'],['r1','من 1 إلى 3 كتب','قارئ هادئ'],['r2','من 4 إلى 6 كتب','قارئ نشيط'],['r3','من 7 إلى 15 كتابا','قارئ نَهِم'],['r4','أكثر من 15 كتابا','الكتب حياتي']];
 const GOALS=[['5','5 دقائق','خفيف، مناسب للبداية'],['10','10 دقائق','مشهد أو اثنان'],['15','15 دقيقة','درس كامل يوميا'],['20','20 دقيقة','قارئ نشيط'],['30','30 دقيقة','نصف ساعة من القراءة'],['45','45 دقيقة','قارئ نَهِم'],['60','ساعة كاملة','الكتب حياتي']];
 const GOAL_FOR={r0:'5',r1:'10',r2:'20',r3:'30',r4:'45'};
