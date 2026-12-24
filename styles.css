@@ -1444,3 +1444,7 @@ html[data-theme=dark] #tabs button.on{background:#EDE7FF!important}
 .sw5a .swy{background:linear-gradient(135deg,#2BC47A,#16935A);color:#fff;transform:scale(calc(1 + var(--swy,0)*.06));box-shadow:0 0 0 calc(var(--swy,0)*4px) rgba(43,196,122,.5)}
 .sw5a .swn>svg{opacity:.55}.sw5a .swy>svg{opacity:.8}
 .sw4 .swk{color:#fff;opacity:.8;margin-top:10px}
+.sw4 .swc2 .lpcr{padding:0!important;margin:0!important;width:100%!important}
+.sw4 .swc2 .lpcv2{margin:0 0 12px!important;box-sizing:border-box}
+.swbg~.swp .sw5a .swy{background:linear-gradient(135deg,#2BC47A,#16935A)!important;color:#fff!important}
+.swbg~.swp .sw5a .swn{background:#fff!important;color:#D64545!important}
