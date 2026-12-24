@@ -1794,7 +1794,7 @@ const A={
  stgo(){const id=V.story?.id;$('#story')?.remove();V.story=null;const b=addLib(id);if(b){chat=[];V={name:'book',id:b.id};render()}},
 
  pickui(e){const was=S.set.ui;S.set.ui=e.dataset.k;if(V.name==='onb'){G.obst=V.st||0;save()}if(was!==e.dataset.k){if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();location.reload();return}if(!S.set.lang||V.name==='onb')S.set.lang=e.dataset.k;save();if($('#sh'))closeSheet();applyLang();render()},
- sui(){sheet('لغة التطبيق',optList('pickui',UILANGS,S.set.ui||'ar'))},
+ sui(){sheet('لغة التطبيق',optList('pickui',UILANGS,S.set.ui||'ar').replace(/<span class="tx">/g,'<span class="tx" data-notr>'))},
  qshare(e){window.__SHNOTEALL='';shareQuote(e.dataset.f,e.dataset.id,+e.dataset.k)},
  build(){build()},
  nextq(){const j=book().items[`${V.i}|${book().depth}|${book().lang}`];if(V.q>=j.quiz.length-1){V.q=0;V.pick=null;closeSheet();V.sh=null;toast(`أنهيت الاختبار · ${V.qd||0} من ${j.quiz.length} صحيحة`);rerenderItem();return}V.q++;V.pick=null;refreshAct()},
@@ -2008,7 +2008,10 @@ course:{title:'العادات الصغيرة',author:'نص تجريبي',text:`�
 
 
 /* ---------- book content in the app language (i18n-books.js) ---------- */
-function bookLang(){const l=S.set.ui||'ar';if(l==='ar'||!window.BOOK_TR)return;const ix=l==='fr'?0:1;
+function bookLang(){const l=S.set.ui||'ar';if(!window.BOOK_TR)return;const ix=l==='fr'?0:1;
+ for(const b of S.books||[]){const M=window.BOOK_TR[b.id];if(!b.lib||!M)continue;const R={};for(const k in M){const t=l==='ar'?k:(M[k][ix]||k);R[k]=t;if(M[k][0])R[M[k][0]]=t;if(M[k][1])R[M[k][1]]=t}
+  const rw=(o,d)=>{if(d>8||!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(k==='kw'||k==='raw'||k==='orig')continue;const v=o[k];if(typeof v==='string'){if(v in R)o[k]=R[v]}else if(v&&typeof v==='object')rw(v,d+1)}};rw(b,0)}
+ if(l==='ar')return;
  const tw=(o,M,depth)=>{if(depth>8||!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(k==='kw'||k==='raw'||k==='orig')continue;const v=o[k];if(typeof v==='string'){const t=M[v];if(t&&t[ix])o[k]=t[ix]}else if(v&&typeof v==='object')tw(v,M,depth+1)}};
  for(const b of LIBS){const M=window.BOOK_TR[b.id];if(!M)continue;tw(b,M,0);b.lang=l;if(LIBX[b.id])tw(LIBX[b.id],M,0);const q=QUOTES[b.id];if(q)q.forEach((x,i)=>{if(typeof x==='string'&&M[x]&&M[x][ix])q[i]=M[x][ix];else if(x&&typeof x==='object')tw(x,M,0)})}}
 bookLang();

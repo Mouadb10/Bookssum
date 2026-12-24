@@ -2284,5 +2284,6 @@ window.TR_X={
 "{n} صحيحة":["{n} justes", "{n} right"],
 "اختر تمرينا وطبّقه":["Choisis un exercice et applique-le", "Pick an exercise and try it"],
 "التالي":["Suivant", "Next"],
-"{n} من «{n}»":["{n} de « {n} »", "{n} from “{n}”"]
+"{n} من «{n}»":["{n} de « {n} »", "{n} from “{n}”"],
+"إغلاق":["Fermer", "Close"]
 };
