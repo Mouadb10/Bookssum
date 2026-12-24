@@ -1140,3 +1140,19 @@ html:not(.notabs) #beta{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 /* one brand colour for the My Books hero, whatever its state */
 .hc-d.mk-go,.hc-d.mk-rev,.hc-d.mk-streak,.hc-d.mk-share,.hc-d.mk-near,.hc-d.mk-old,.hc-d.mk-new{background:linear-gradient(150deg,#6A4AF0,#3B1E8F)}
 .hc-d .mtag i{background:rgba(233,185,73,.25)!important;color:#F5D58A!important}
+/* ===== profile: compact, everything in view ===== */
+.mev{display:flex;flex-direction:column;gap:10px;padding-bottom:110px}
+.mev>*{margin:0!important}
+.mev .hero.lvl{padding:14px 16px}
+.mev .card{padding:12px 14px}
+.mev .week{height:74px}.mev .week .wb{height:52px}
+.mev .note{font-size:11.5px}
+.mev .tiles.four{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 4px;box-shadow:none}
+.mev .tiles.four .tile{background:none;border:0;box-shadow:none;padding:2px 4px;min-height:0;text-align:center}
+.mev .tiles.four .tile+.tile{border-inline-start:1px solid var(--line)}
+.mev .tiles.four .big{font-size:20px;color:var(--acc)}
+.mev .tiles.four span{font-size:10.5px;line-height:1.35;color:var(--mute);display:block}
+.mev .bgrid{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 6px;scrollbar-width:none}
+.mev .bgrid::-webkit-scrollbar{display:none}
+.mev .bgrid .bdg{flex:0 0 104px;scroll-snap-align:start}
+.mev .sec{margin-top:4px!important}
