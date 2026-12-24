@@ -1719,3 +1719,9 @@ html[dir=rtl] .cbsend svg{transform:scaleX(-1)}
 .cbhow b.h{font-size:14px}
 .cbhow span{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ink)}
 .cbhow span i{width:28px;height:28px;border-radius:10px;flex:none;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:13px;background:var(--tint);color:var(--acc)}
+.cbmsg>.cbbub{display:block;padding:9px 12px;border-radius:16px 16px 6px 16px;background:var(--card);border:1px solid var(--line);font-size:14.5px;line-height:1.6}
+.cbmsg .cbbub small{display:block;font-size:11.5px;color:var(--acc);font-weight:700;margin-bottom:1px}
+.cbmsg.me .cbbub{background:linear-gradient(135deg,#6A4AF0,#4B2BC8);color:#fff;border-color:transparent;border-radius:16px 16px 16px 6px}
+.cbmsg.me .cbbub small{display:none}
+.cbmsg:not(.me){align-self:flex-start}.cbmsg.me{align-self:flex-end}
+.cbv{margin-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
