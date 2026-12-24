@@ -1132,3 +1132,4 @@ html:not(.notabs) #beta{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .clsend{width:30px;height:30px;border-radius:10px;background:var(--tint);color:var(--acc);display:grid;place-items:center}.clsend svg{width:16px;height:16px}
 .clfeat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .clfeat span{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px}.clfeat svg{width:18px;height:18px;color:var(--acc);flex:none}.clfeat b{font-weight:500}
+.mylib.mset .mlc .emp{background:var(--tint);color:var(--acc)}
