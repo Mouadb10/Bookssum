@@ -1600,3 +1600,30 @@ html[data-theme=dark] .sw4 .swc.swc2{border-color:#2A2440}
 html[data-theme=dark] .swhand i{background:#2A2342;color:#C9BDFF}
 .tsw .tsc{flex-direction:row;align-items:center;gap:10px;padding:12px 10px;min-height:0}.tsw .tsc .tsi{width:38px;height:38px;border-radius:12px;flex:none}.tsw .tsc .tsi svg{width:19px;height:19px}.tsw .tsc .tsk{top:50%;margin-top:-11px;width:22px;height:22px}.tsw .tsc .tsx{padding-inline-end:24px}.tsw .tsg{gap:9px}
 html[data-theme=dark] .swbg~.swp .sw5a .swn{background:#1E1A2E!important;color:#FF8A8A!important;border:1px solid rgba(255,138,138,.3)!important}
+/* taste step v10: card stands out, quiet hint, plain buttons */
+.sw4 .swd::after{content:"";position:absolute;inset:8% -6% -4%;z-index:-1;border-radius:40px;background:radial-gradient(60% 55% at 50% 45%,color-mix(in srgb,var(--c1,#6A4AF0) 55%,transparent),transparent 72%);filter:blur(18px);opacity:.75;pointer-events:none}
+.sw4 .swd{isolation:isolate}
+.sw4 .swc.swc2.top{animation:swfl 5s ease-in-out infinite}
+.sw4 .swc.swc2.top.hint{animation:swhint 2.4s ease-in-out .6s 2,swfl 5s ease-in-out 5.4s infinite}
+@keyframes swfl{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.sw4 .swc2 .lpcv2 .cover{animation:swsheen 6s ease-in-out infinite}
+@keyframes swsheen{0%,100%{rotate:0deg}50%{rotate:1.5deg}}
+/* hint: a faint note on the background, not a control */
+.swhand{bottom:-2px;gap:2px;flex-direction:row;justify-content:center}
+.swhand i,html:not([data-theme=dark]) .swhand i,html[data-theme=dark] .swhand i{width:22px;height:22px;background:none!important;box-shadow:none;color:currentColor;opacity:.75}
+.swhand i svg{width:18px;height:18px}
+.swhand small,html:not([data-theme=dark]) .swhand small{background:none!important;box-shadow:none;padding:0;font-weight:500;font-size:12px}
+html:not([data-theme=dark]) .swhand{color:rgba(75,43,200,.55)}
+html[data-theme=dark] .swhand{color:rgba(255,255,255,.45)}
+.swhand small{color:inherit!important}
+@keyframes swhd{0%,40%,80%,100%{transform:translateX(0)}20%{transform:translateX(10px)}60%{transform:translateX(-10px)}}
+.sw4 .swd:has(.swhand){margin-bottom:40px}
+/* buttons: plain, same weight as any button */
+.sw5a,html:not([data-theme=dark]) .sw5a{background:none!important;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none;margin-top:6px}
+.sw5a button{height:50px;justify-content:center;border-radius:14px;font-weight:600;transform:none!important;box-shadow:none!important}
+.sw5a button>svg{display:none}
+.swbg~.swp .sw5a .swn,html:not([data-theme=dark]) .sw5a .swn{background:#fff!important;color:#C24343!important;border:1.5px solid #ECE3EE!important}
+.swbg~.swp .sw5a .swy{background:#E7F6EE!important;color:#167A4A!important;border:1.5px solid #CDEBDB!important}
+html[data-theme=dark] .swbg~.swp .sw5a .swn{background:#1E1A2E!important;color:#FF9A9A!important;border:1px solid rgba(255,255,255,.08)!important}
+html[data-theme=dark] .swbg~.swp .sw5a .swy{background:#1E1A2E!important;color:#7BE3AE!important;border:1px solid rgba(255,255,255,.08)!important}
+@media (prefers-reduced-motion:reduce){.sw4 .swc.swc2.top,.sw4 .swc2 .lpcv2 .cover{animation:none!important}}
