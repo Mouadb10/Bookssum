@@ -157,7 +157,7 @@ function initCloud(){
  sb=window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'midad-auth'}});
  sb.auth.onAuthStateChange((ev,session)=>{
   const was=USER&&USER.id;USER=session?session.user:null;SAMPLE=USER?serverSample:null;
-  if(USER&&USER.id!==was){if(SY.owner!==USER.id){SY={owner:USER.id,h:{},last:null};saveSY()}setTimeout(sync,50)}
+  if(USER&&USER.id!==was){if(SY.owner!==USER.id){SY={owner:USER.id,h:{},last:null};saveSY()}setTimeout(sync,50);setTimeout(pushSync,1500)}
   if(USER?.id!==was&&['home','set','add','me'].includes(V.name)&&!busy)render();
  });
  const errp=new URLSearchParams(location.hash.slice(1)).get('error_description')||new URLSearchParams(location.search).get('error_description');
@@ -1679,7 +1679,15 @@ function goalLbl(){const g=goalNow();return `${g.target} ${g.unit}`}
 const RTIMES=[['07:30','الصباح','مع قهوة الصباح'],['13:00','الظهر','في استراحة الغداء'],['20:00','المساء','بعد العشاء'],['22:30','قبل النوم','آخر شيء في اليوم']];
 async function remindSync(){try{const st={t:G.remind?.t||null,read:G.days[today()]?today():null,last:G.remind?.last||null};const c=await caches.open('hamish-state');await c.put('state',new Response(JSON.stringify(st)))}catch(e){}}
 function remindTick(){clearTimeout(window.__rt);const t=G.remind?.t;if(!t)return;const [h,m]=t.split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);let ms=d-Date.now();if(ms<0)ms+=864e5;window.__rt=setTimeout(async()=>{if(!G.days[today()]&&Notification?.permission==='granted'){const r=await navigator.serviceWorker?.ready;const b=S.books.filter(x=>x.list&&pct(x)<1).sort((x,y)=>(y.lastAt||0)-(x.lastAt||0))[0];r?.showNotification('هامش',{body:b?`درسك اليوم من «${b.title}»: 4 دقائق تكفي`:'4 دقائق من كتاب اليوم تكفي',icon:'icons/icon-192.png',badge:'icons/icon-192.png',tag:'daily',dir:'rtl'})}remindTick()},Math.min(ms,2147e6))}
-async function setRemind(t){if(t){if(!('Notification' in window)){toast('التنبيهات غير متاحة في هذا المتصفح');return}let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){toast('اسمح بالتنبيهات من إعدادات المتصفح');return}G.remind={t};try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('hamish-daily',{minInterval:12*36e5})}catch(e){}toast(`سنذكّرك كل يوم ${t}`)}else{G.remind=null;toast('أوقفنا التذكير')}save();remindSync();remindTick()}
+/* PUSHSYNC */const u8=b=>{const p='='.repeat((4-b.length%4)%4),r=atob((b+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+async function pushSync(){try{if(!sb||!USER||!('PushManager' in window)||!navigator.serviceWorker)return;const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();const t=G.remind?.t||null;
+ if(!t){if(sub)await sb.from('midad_push').update({t:null,updated_at:new Date().toISOString()}).eq('endpoint',sub.endpoint);return}
+ if(Notification.permission!=='granted')return;
+ if(!sub){const {data,error}=await sb.functions.invoke('midad-remind',{body:{op:'key'}});if(error||!data?.key)return;sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(data.key)})}
+ const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Africa/Casablanca';
+ await sb.from('midad_push').upsert({endpoint:sub.endpoint,user_id:USER.id,sub:sub.toJSON(),t,tz,lang:S.set.ui||'ar',updated_at:new Date().toISOString()},{onConflict:'endpoint'})}catch(e){console.error('push',e)}}
+/* PUSHSYNC-END */
+async function setRemind(t){if(t){if(!('Notification' in window)){toast('التنبيهات غير متاحة في هذا المتصفح');return}let p=Notification.permission;if(p!=='granted')p=await Notification.requestPermission();if(p!=='granted'){toast('اسمح بالتنبيهات من إعدادات المتصفح');return}G.remind={t};try{const r=await navigator.serviceWorker.ready;if(r.periodicSync)await r.periodicSync.register('hamish-daily',{minInterval:12*36e5})}catch(e){}toast(`سنذكّرك كل يوم ${t}`)}else{G.remind=null;toast('أوقفنا التذكير')}save();remindSync();remindTick();pushSync()}
 const GST=[['مبتدئ','بداية هادئة تبني العادة'],['متوسط','وتيرة ثابتة كل يوم'],['متقدّم','للقارئ النهم']];
 const GSV={min:[5,15,30],les:[1,3,5],book:[1,2,3]};
 const GQ={min:'كم دقيقة تريد أن تقرأ كل يوم؟',les:'كم درسا أو مشهدا تريد أن تكمل كل يوم؟',book:'كم كتابا تريد أن تنهي كل يوم؟'};
