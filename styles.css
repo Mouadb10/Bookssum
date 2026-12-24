@@ -900,3 +900,30 @@ html.ux-home .hero.hero2{box-shadow:0 8px 18px -6px color-mix(in srgb,var(--c2) 
 .soonc{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:var(--card);border:1.5px dashed var(--line);color:var(--mute)}
 .soonc>svg{flex:none;width:26px;height:26px;color:var(--gold)}
 .soonc span{display:flex;flex-direction:column}.soonc b{color:var(--ink);font-size:14.5px}.soonc small{font-size:12.5px;line-height:1.6}
+/* صفحات بلا تمرير: الصفحة ثابتة، والقائمة وحدها تتحرك داخل مكانها */
+#scr:has(>.fit){overflow:hidden;padding-bottom:0}
+.fit{height:100%;display:flex;flex-direction:column}
+.fit>.hdr{padding-bottom:6px}
+.fitb{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
+.fits{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin:0 -16px;padding:4px 16px calc(84px + env(safe-area-inset-bottom,0px));scrollbar-width:none}.fits::-webkit-scrollbar{display:none}
+.fit .sec{margin:12px 2px 8px}
+.fit .myc{padding:12px 16px;margin:0 0 4px;border-radius:20px}.fit .myc b{font-size:22px}.fit .myc .go{margin-top:4px}.fit .myc .mye{width:48px;height:48px;border-radius:16px}.fit .myc .mye svg{width:24px;height:24px}
+/* بلاطات الأقسام: أيقونة ونص في سطر واحد */
+.ctt,.cst{flex-direction:row;align-items:center;gap:10px;min-height:0;padding:10px 12px;border-radius:16px}
+.ctt{min-height:58px}
+.ctt .tx,.cst .tx{display:flex;flex-direction:column;gap:1px;min-width:0}
+.ctt b,.cst b{font-size:14px;line-height:1.3}
+.ctt small,.cst small{font-size:12px;color:var(--mute)}
+.ctt .cti,.cst .cti{flex:none;width:34px;height:34px;border-radius:11px}.ctt .cti svg,.cst .cti svg{width:19px;height:19px}
+.ctt::before{height:2px}
+.csg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 12px}
+.cst{display:flex;text-align:start;background:var(--card);border:1.5px solid var(--line);color:var(--ink);box-shadow:0 6px 14px -10px rgba(36,18,94,.25)}
+.cst.on{border-color:var(--a1);background:var(--tint)}
+.cst.on .cti{background:linear-gradient(135deg,#6A4AF0,#3B1E8F);color:#fff}
+.cst.soon .cti{color:var(--mute);background:var(--tint2)}
+.fit .cth{padding:10px 12px;margin:0 0 10px;border-radius:16px}.fit .cth .cti{width:40px;height:40px;border-radius:12px}.fit .cth b{font-size:16px}
+/* كل كتاب في شبكة داخل بطاقة بيضاء مع عنوانه، نفس نمط الرئيسية */
+.lgrid .bkc,.lgrid .addt{background:var(--card);border-radius:16px;padding:7px 7px 9px;box-shadow:var(--sh);gap:4px}
+.lgrid .bkc .cover{border-radius:9px!important}
+.lgrid .bkc b{font-size:12.5px;margin-top:3px}.lgrid .bkc small{font-size:11.5px}
+.lgrid{gap:10px}

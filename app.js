@@ -1181,19 +1181,21 @@ const LIBS=[LIB_AH,LIB_ALCH,LIB_RICH,LIB_SEA,LIB_DEEP,LIB_PSY,LIB_FRANKL,LIB_SUN
 const isStoryL=L=>L.type==='story';
 /* أقسام هامش: أقسام كبيرة وداخلها أقسام فرعية، مثل Headway وBlinkist وأخضر. الكتاب يمكن أن يكون في أكثر من قسم. */
 const CATS=[
- {k:'self',n:'تطوير الذات',i:'sprout',subs:[['habits','العادات'],['focus','الإنتاجية والتركيز'],['people','التواصل والعلاقات']]},
- {k:'biz',n:'المال والأعمال',i:'coin',subs:[['money','المال والاستثمار'],['startup','ريادة الأعمال'],['market','التسويق والإقناع'],['lead','القيادة']]},
- {k:'novels',n:'الروايات والقصص',i:'feather',subs:[['world','روايات عالمية'],['arab','روايات عربية']]},
- {k:'mind',n:'العقل والنفس',i:'brain',subs:[['psych','علم النفس'],['heal','الصحة النفسية والجسد'],['philo','الفلسفة والحكمة']]},
- {k:'hist',n:'التاريخ والسير',i:'columns',subs:[['history','التاريخ'],['travel','الرحلات'],['bio','سير ذاتية']]},
- {k:'islam',n:'الفكر الإسلامي',i:'moon',subs:[['sira','السيرة النبوية'],['thought','الفكر والحضارة']]},
- {k:'sci',n:'العلوم والصحة',i:'flask',subs:[['science','العلوم'],['health','الصحة والنوم']]},
- {k:'family',n:'الأسرة والتربية',i:'house',subs:[['kids','تربية الأطفال'],['love','الحب والزواج']]}];
+ {k:'self',n:'تطوير الذات',i:'sprout',subs:[['habits','العادات','sprout'],['focus','الإنتاجية والتركيز','clock'],['people','التواصل والعلاقات','user']]},
+ {k:'biz',n:'المال والأعمال',i:'coin',subs:[['money','المال والاستثمار','coin'],['startup','ريادة الأعمال','rocket'],['market','التسويق والإقناع','chart'],['lead','القيادة','star']]},
+ {k:'novels',n:'الروايات والقصص',i:'feather',subs:[['world','روايات عالمية','globe'],['arab','روايات عربية','feather']]},
+ {k:'mind',n:'العقل والنفس',i:'brain',subs:[['psych','علم النفس','brain'],['heal','الصحة النفسية والجسد','heart'],['philo','الفلسفة والحكمة','bulb']]},
+ {k:'hist',n:'التاريخ والسير',i:'columns',subs:[['history','التاريخ','columns'],['travel','الرحلات','compass'],['bio','سير ذاتية','book']]},
+ {k:'islam',n:'الفكر الإسلامي',i:'moon',subs:[['sira','السيرة النبوية','moon'],['thought','الفكر والحضارة','book']]},
+ {k:'sci',n:'العلوم والصحة',i:'flask',subs:[['science','العلوم','flask'],['health','الصحة والنوم','apple']]},
+ {k:'family',n:'الأسرة والتربية',i:'house',subs:[['kids','تربية الأطفال','house'],['love','الحب والزواج','heart']]}];
 const BOOKCAT={'lib-vagus':['mind/heal','sci/health'],'lib-frankl':['mind/psych','mind/philo'],'lib-battuta':['hist/travel','hist/history'],'lib-shoedog':['hist/bio','biz/startup'],'lib-carnegie':['self/people','biz/lead'],'lib-influence':['biz/market','mind/psych'],'lib-body':['mind/heal','sci/health'],'lib-sugar':['hist/history'],'lib-sira':['islam/sira','hist/bio'],'lib-sun':['novels/arab'],'lib-atomic':['self/habits'],'lib-deepwork':['self/focus'],'lib-richdad':['biz/money'],'lib-psymoney':['biz/money','mind/psych'],'lib-alchemist':['novels/world'],'lib-oldsea':['novels/world']};
 const inCat=(L,c,sub)=>(BOOKCAT[L.id]||[]).some(x=>sub?x===c+'/'+sub:x.split('/')[0]===c);
 const catBooks=(c,sub)=>LIBS.filter(L=>inCat(L,c,sub));
 const nBooks=n=>n===1?'كتاب واحد':n===2?'كتابان':`${n} ${n<11?'كتب':'كتابا'}`;
 let LASTCAT='self';
+const bookCard=L=>`<button class="sb bkc" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small class="mute sm">${L.list.reduce((a,x)=>a+x.minutes,0)} دقيقة${inMine(L.id)?' · في كتبي':''}</small></button>`;
+const soonCard=n=>`<div class="soonc">${U.clock}<span><b>قريبا</b><small>نختار الآن أفضل كتب «${esc(n)}» ونضيفها لهامش.</small></span></div>`;
 const TRIAL=true; // test phase: everything free, prices shown for information only
 const PAID=()=>TRIAL||['full_m','full_y'].includes(curPlan());
 const libLocked=b=>!!(b&&b.lib&&!b.unlocked&&!PAID());
@@ -1354,11 +1356,14 @@ const VIEWS={
   <div class="sec"><h2>${SL?'قصص وكتب قد تعجبك':'كتب قد تعجبك'}</h2></div><div class="shelf">${sim.map(x=>`<button class="sb big" data-a="libv" data-id="${esc(x.id)}">${coverEl(x,'xl')}<b>${esc(x.title)}</b><span class="mute sm">${x.list.reduce((a,y)=>a+y.minutes,0)} دقيقة</span></button>`).join('')}</div>
   </div></div>`},
  cat(){const c=CATS.find(x=>x.k===(V.k||LASTCAT))||CATS[0];LASTCAT=c.k;
-  const sb=L=>`<button class="sb" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small class="mute sm">${esc(L.author)}</small></button>`;
-  const all=catBooks(c.k);
-  return `${back('lib',c.n)}<div class="wrap"><div class="cth"><span class="cti">${U[c.i]}</span><span><b>${esc(c.n)}</b><small>${all.length?nBooks(all.length)+' · '+c.subs.length+' أقسام فرعية':'نضيف كتب هذا القسم قريبا'}</small></span></div>
-   ${c.subs.map(([k,n])=>{const bs=catBooks(c.k,k);return `<div class="sec"><h2>${esc(n)}</h2><small>${bs.length?bs.length:'<i class="soonb">قريبا</i>'}</small></div>${bs.length?`<div class="shelf">${bs.map(sb).join('')}</div>`:`<div class="soonc">${U.clock}<span><b>قريبا</b><small>نختار الآن أفضل كتب «${esc(n)}» ونضيفها لهامش.</small></span></div>`}`}).join('')}
-  </div>`;
+  const all=catBooks(c.k),sub=c.subs.some(x=>x[0]===V.sub)?V.sub:'all';
+  const cur=sub==='all'?null:c.subs.find(x=>x[0]===sub),bs=cur?catBooks(c.k,sub):all;
+  const tile=(k,n,i,cnt)=>`<button class="cst ${sub===k?'on':''} ${cnt?'':'soon'}" data-a="catsub" data-k="${k}"><span class="cti">${U[i]}</span><span class="tx"><b>${esc(n)}</b><small>${cnt?nBooks(cnt):'<i class="soonb">قريبا</i>'}</small></span></button>`;
+  return `<div class="fit">${back('lib',c.n)}<div class="wrap fitb">
+   <div class="cth"><span class="cti">${U[c.i]}</span><span><b>${esc(c.n)}</b><small>${all.length?nBooks(all.length)+' · '+c.subs.length+' أقسام فرعية':'نضيف كتب هذا القسم قريبا'}</small></span></div>
+   <div class="csg">${tile('all','الكل',c.i,all.length)}${c.subs.map(([k,n,i])=>tile(k,n,i,catBooks(c.k,k).length)).join('')}</div>
+   <div class="fits">${bs.length?`<div class="lgrid">${bs.map(bookCard).join('')}</div>`:soonCard(cur?cur[1]:c.n)}</div>
+  </div></div>`;
  },
  store(){
   const nw=LIBS.filter(L=>L.month===LIB_NEW),idea=LIBS;
@@ -1374,14 +1379,13 @@ const VIEWS={
   const isS=L=>isStoryL(L),fan=tasteFan,cnt={all:LIBS.length,story:LIBS.filter(isS).length,growth:LIBS.filter(L=>!isS(L)).length};
   const mineB=S.books.slice(0,3);
   const myc=`<button class="myc" data-a="mine">${STARBG}<span class="tx"><b>مكتبتي</b><small>${S.books.length?S.books.length+' كتاب · ما تقرؤه وما رفعته':'كتبك وما رفعته يظهر هنا'}</small><span class="go">افتح مكتبتي ${IC.chev}</span></span>${S.books.length?`<span class="fan big">${mineB.map(b=>coverEl(b,'fn')).join('')}</span>`:`<span class="mye">${U.book}</span>`}</button>`;
-  return `<header class="hdr"><div><h1>المكتبة</h1><div class="sub">${nBooks(LIBS.length)} في ${CATS.length} أقسام · كتب جديدة كل أسبوع</div></div></header><div class="wrap">
+  return `<div class="fit"><header class="hdr"><div><h1>المكتبة</h1><div class="sub">${nBooks(LIBS.length)} في ${CATS.length} أقسام · كتب جديدة كل أسبوع</div></div></header><div class="wrap fitb">
    ${myc}
    <div class="sec"><h2>الأقسام</h2><small>${CATS.length}</small></div>
-   <div class="ctg">${CATS.map(c=>{const n=catBooks(c.k).length;return `<button class="ctt ${n?'':'soon'}" data-a="catv" data-k="${c.k}"><span class="cti">${U[c.i]}</span><b>${esc(c.n)}</b><small>${n?nBooks(n):'<i class="soonb">قريبا</i>'}</small></button>`}).join('')}</div>
+   <div class="ctg">${CATS.map(c=>{const n=catBooks(c.k).length;return `<button class="ctt ${n?'':'soon'}" data-a="catv" data-k="${c.k}"><span class="cti">${U[c.i]}</span><span class="tx"><b>${esc(c.n)}</b><small>${n?nBooks(n):'<i class="soonb">قريبا</i>'}</small></span></button>`}).join('')}</div>
    <div class="sec"><h2>كل الكتب</h2><small>${LIBS.length}</small></div>
-   <div class="lgrid">${LIBS.map(card).join('')}${ADDT}</div>
-   <p class="lnote" style="margin-top:16px">ملخّصات بأسلوب هامش، بكلماتنا. كلها مجانية في فترة التجربة.</p>
-  </div>`;
+   <div class="fits"><div class="lgrid">${LIBS.map(bookCard).join('')}${ADDT}</div></div>
+  </div></div>`;
  },
  mine(){
   if(UX('mine'))return mine2();
@@ -1722,6 +1726,7 @@ const A={
  libv(e){const L=LIBS.find(x=>x.id===e.dataset.id);if(!L)return;closeSheet();V={name:'libp',id:L.id,from:V.name==='libp'?V.from:V.name};render();$('#scr').scrollTop=0},
  mine(){V={name:'mine',from:TABS.includes(V.name)?V.name:'me'};render()},
  lpback2(){V={name:V.from||'me'};render()},
+ catsub(e){V.sub=e.dataset.k;render()},
  catv(e){V={name:'cat',k:e.dataset.k};LASTCAT=e.dataset.k;render();$('#scr').scrollTop=0},
  libk(e){S.set.libk=e.dataset.k;save();const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y},
  lpback(){V={name:V.from&&VIEWS[V.from]&&V.from!=='book'?V.from:'home'};render()},
