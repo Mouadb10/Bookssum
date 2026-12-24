@@ -1415,3 +1415,7 @@ html[data-theme=dark] #tabs button.on{background:#EDE7FF!important}
 .sw4a small{font-size:12.5px}
 .sw4 .sw3h{display:none}
 @media (max-height:700px){.sw4 .swd{height:min(46vh,310px)}.sw4 .swc2 .lpcv2 .cover{width:80px;height:116px}}
+.sw4 .swd{height:min(56vh,400px)}
+.sw4 .swc2 .swbl{flex:none;max-height:3.4em}
+.sw4{justify-content:flex-start}
+.sw4 .swk{margin-top:6px}
