@@ -2541,5 +2541,14 @@ window.TR_X={
 "تبدؤون بهذا الكتاب؟":["Commencer par ce livre ?", "Start with this book?"],
 "أول كتاب للنادي":["Premier livre du club", "Club's first book"],
 "ابدؤوا القراءة":["Commencer la lecture", "Start reading"],
-"اختر كتابا آخر":["Choisir un autre", "Pick another"]
+"اختر كتابا آخر":["Choisir un autre", "Pick another"],
+"ما الكتاب الذي تتمنى أن نقرأه معا، ولماذا؟":["Quel livre aimerais-tu lire ensemble, et pourquoi ?", "Which book would you like us to read together, and why?"],
+"ما أكثر فكرة أعجبتك في هذا الفصل؟":["Quelle idée t'a le plus plu dans ce chapitre ?", "Which idea did you like most in this chapter?"],
+"ترقية للإدارة":["Nommer admin", "Make admin"],
+"بعد الإزالة لا يظهر النقاش لهذا العضو، ويبقى طلب الانضمام من جديد ممكنا.":["Après le retrait, ce membre ne voit plus la discussion, mais peut redemander.", "Once removed, this member no longer sees the chat but can ask to join again."],
+"إزالة من النادي":["Retirer du club", "Remove from club"],
+"ذكّر بالاختيار":["Rappeler le choix", "Send a reminder"],
+"تحدٍّ مكتمل":["Défi réussi", "Challenge done"],
+"كتاب مكتمل":["Livre terminé", "Book finished"],
+"تأسيس نادٍ":["Club fondé", "Club founded"]
 };
