@@ -1631,3 +1631,4 @@ html .sw4 .swc.swc2.top{box-shadow:0 34px 60px -22px color-mix(in srgb,var(--c1)
 .sw4 .swd::after{opacity:1;inset:4% -10% -6%}
 .swhand{bottom:-12px}
 .sw4 .swd:has(.swhand){margin-bottom:46px}
+html body .sw4 .swc.swc2.top{box-shadow:0 34px 60px -22px color-mix(in srgb,var(--c1) 75%,#000),0 0 0 1px color-mix(in srgb,var(--c1) 25%,transparent),0 0 50px -4px color-mix(in srgb,var(--c1) 55%,transparent)!important}
