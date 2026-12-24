@@ -1456,7 +1456,7 @@ const VIEWS={
   return `<header class="hdr"><div><h1>نوادي القراءة</h1><div class="sub">اقرأ مع غيرك وناقش كل فصل</div></div></header><div class="wrap clubs">
    <div class="clhero"><span class="clbadge">${U.clock}قريبا</span><b>اقرأ كتابا واحدا مع أصدقائك</b><p>أنشئ ناديا، ادعُ أصدقاءك، واقرأوا نفس الكتاب في نفس الأسبوع. لكل فصل نقاش صغير، وتقدّم الجميع ظاهر.</p><button class="btn gold" data-a="clubnotify">${G.clubN?'سنخبرك عند الإطلاق':'نبّهني عند الإطلاق'}</button></div>
    <div class="sec"><h2>ما الذي ستجده</h2></div>
-   <div class="clfl">${[[U.users||U.user,'نوادي خاصة وعامة','ادعُ أصدقاءك أو انضم لنادٍ مفتوح'],[U.book,'كتاب واحد كل شهر','الكل يقرأ نفس الكتاب في نفس الوقت'],[U.bulb,'نقاش لكل فصل','شارك فكرتك واقرأ آراء الآخرين'],[U.chart,'تقدّم كل عضو','ترى أين وصل كل واحد'],[U.trophy,'تحدّيات شهرية','شارات خاصة لمن يكمل']].map(([i,t,d])=>`<div class="clf"><span class="clfi">${i}</span><span class="tx"><b>${t}</b><small>${d}</small></span></div>`).join('')}<div class="clmore">${U.spark||U.star}<span>والمزيد قريبا</span></div></div>
+   <div class="clfl">${[[IC.users,'نوادي خاصة وعامة','ادعُ أصدقاءك أو انضم لنادٍ مفتوح'],[U.book,'كتاب واحد كل شهر','الكل يقرأ نفس الكتاب في نفس الوقت'],[U.bulb,'نقاش لكل فصل','شارك فكرتك واقرأ آراء الآخرين'],[U.chart,'تقدّم كل عضو','ترى أين وصل كل واحد'],[U.trophy,'تحدّيات شهرية','شارات خاصة لمن يكمل']].map(([i,t,d])=>`<div class="clf"><span class="clfi">${i}</span><span class="tx"><b>${t}</b><small>${d}</small></span></div>`).join('')}<div class="clmore">${U.spark||U.star}<span>والمزيد قريبا</span></div></div>
   </div>`;
  },
  notes(){return notesV()},
