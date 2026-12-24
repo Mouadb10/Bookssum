@@ -2203,5 +2203,41 @@ window.TR_X={
 "هدية": [
 "Cadeau",
 "Gift"
+],
+"لغة التطبيق": [
+"Langue de l'application",
+"App language"
+],
+"لغة الشرح": [
+"Langue des explications",
+"Explanation language"
+],
+"أحد": [
+"Dim",
+"Sun"
+],
+"إثنين": [
+"Lun",
+"Mon"
+],
+"ثلاثاء": [
+"Mar",
+"Tue"
+],
+"أربعاء": [
+"Mer",
+"Wed"
+],
+"خميس": [
+"Jeu",
+"Thu"
+],
+"جمعة": [
+"Ven",
+"Fri"
+],
+"سبت": [
+"Sam",
+"Sat"
 ]
 };
