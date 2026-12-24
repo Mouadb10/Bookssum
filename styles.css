@@ -1201,3 +1201,4 @@ html[data-theme=dark] #tabs button.on{color:#fff}
 .lib2 .cstrip{padding:0 16px 8px;margin:0}
 /* soft colour wash at the top of every tab page, so screens are not all white */
 html:not(.notabs) #scr{background:radial-gradient(120% 260px at 50% -40px,color-mix(in srgb,var(--acc) 13%,var(--bg)),var(--bg) 100%) no-repeat,var(--bg)}
+html[dir=ltr] svg.dirx{transform:scaleX(-1)}
