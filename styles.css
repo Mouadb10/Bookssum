@@ -1536,3 +1536,4 @@ body:has(.onb0),body:has(.tsbg),body:has(.swbg){background:#2A1772}
 .sw4 .swd{height:min(56vh,420px)}
 .sw4 .swc2 .swbl{-webkit-line-clamp:3}
 @media (max-height:700px){.sw4 .swd{height:min(54vh,360px)}.sw4 .swc2 .swbl{-webkit-line-clamp:2}}
+.sw4 .swc2 .swbl{max-height:5.2em}@media (max-height:700px){.sw4 .swc2 .swbl{max-height:3.5em}}
