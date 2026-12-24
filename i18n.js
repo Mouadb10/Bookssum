@@ -2394,5 +2394,9 @@ window.TR_X={
 "لم نجد ناديا بهذا الكود":["Aucun club avec ce code", "No club with this code"],
 "اكتب اسم النادي":["Écris le nom du club", "Type the club name"],
 "يفتح هذا النقاش حين تصل إلى هذا الفصل، حتى لا يُحرق عليك الكتاب":["Cette discussion s'ouvre quand tu atteins ce chapitre, pour éviter les spoilers", "This chat opens when you reach this chapter, so nothing is spoiled"],
-"الأعضاء":["Membres", "Members"]
+"الأعضاء":["Membres", "Members"],
+"كيف يعمل النادي":["Comment marche un club", "How a club works"],
+"أنشئ ناديا وشارك الرابط أو الكود":["Crée un club et partage le lien ou le code", "Create a club and share the link or code"],
+"اختاروا كتابا واقرأوه معا كل أسبوع":["Choisissez un livre et lisez-le ensemble chaque semaine", "Pick a book and read it together each week"],
+"ناقشوا كل فصل وشاركوا الاقتباسات":["Discutez chaque chapitre et partagez des citations", "Discuss each chapter and share quotes"]
 };
