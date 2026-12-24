@@ -1530,3 +1530,6 @@ body:has(.onb0),body:has(.tsbg),body:has(.swbg){background:#2A1772}
 [data-theme=dark] .sw4 .swc.swc2{background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 22%,#1E1A2E) 0%,#1E1A2E 60%)!important;border-color:rgba(255,255,255,.08)}
 [data-theme=dark] .sw4 .swc2 .lpg2{background:#2A2342;color:#EDE7FF}
 [data-theme=dark] .sw4 .swc2 .lpst span{background:rgba(255,255,255,.08);color:#D8CFFF}
+.sw4 .swc.swc2{background:linear-gradient(180deg,color-mix(in srgb,var(--c1) 16%,#fff) 0%,color-mix(in srgb,var(--c1) 6%,#fff) 100%)!important}
+.sw4 .swd{height:min(52vh,384px)}
+.sw4 .swc2 .lpcv2{padding:18px 0 18px}
