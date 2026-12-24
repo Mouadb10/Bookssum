@@ -1726,3 +1726,4 @@ html[dir=rtl] .cbsend svg{transform:scaleX(-1)}
 .cbmsg:not(.me){align-self:flex-start}.cbmsg.me{align-self:flex-end}
 .cbv{margin-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
 .cbpop .list .opt{flex:none}.cbpop .cbbk{flex:none}
+.cbpop a.btn{text-decoration:none}

@@ -2398,5 +2398,7 @@ window.TR_X={
 "كيف يعمل النادي":["Comment marche un club", "How a club works"],
 "أنشئ ناديا وشارك الرابط أو الكود":["Crée un club et partage le lien ou le code", "Create a club and share the link or code"],
 "اختاروا كتابا واقرأوه معا كل أسبوع":["Choisissez un livre et lisez-le ensemble chaque semaine", "Pick a book and read it together each week"],
-"ناقشوا كل فصل وشاركوا الاقتباسات":["Discutez chaque chapitre et partagez des citations", "Discuss each chapter and share quotes"]
+"ناقشوا كل فصل وشاركوا الاقتباسات":["Discutez chaque chapitre et partagez des citations", "Discuss each chapter and share quotes"],
+"عضو واحد":["1 membre", "1 member"],
+"عضوان":["2 membres", "2 members"]
 };
