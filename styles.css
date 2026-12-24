@@ -1190,3 +1190,14 @@ html:not(.notabs) #beta{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 #tabs button.on svg{color:var(--acc);stroke-width:2.1}
 #tabs button.on b{font-weight:700}
 html[data-theme=dark] #tabs button.on{color:#fff}
+/* ===== category strip: one tap to any section ===== */
+.cstrip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 8px;margin:0 -2px;scroll-snap-type:x proximity}
+.cstrip::-webkit-scrollbar{display:none}
+.cst{flex:0 0 auto;display:flex;align-items:center;gap:7px;padding:6px 12px 6px 6px;border-radius:99px;background:color-mix(in srgb,var(--cc) 11%,var(--card));border:1px solid color-mix(in srgb,var(--cc) 22%,transparent);color:var(--ink);font:inherit;font-size:13px;scroll-snap-align:start;white-space:nowrap}
+.cst .csi{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff;flex:none}.cst .csi svg{width:15px;height:15px}
+.cst b{font-weight:600}
+.cst.on{background:var(--cc);color:#fff;border-color:transparent}.cst.on .csi{background:rgba(255,255,255,.22)}
+.cst.soon{opacity:.6}
+.lib2 .cstrip{padding:0 16px 8px;margin:0}
+/* soft colour wash at the top of every tab page, so screens are not all white */
+html:not(.notabs) #scr{background:radial-gradient(120% 260px at 50% -40px,color-mix(in srgb,var(--acc) 13%,var(--bg)),var(--bg) 100%) no-repeat,var(--bg)}
