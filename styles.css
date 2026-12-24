@@ -1209,9 +1209,9 @@ html[dir=ltr] svg.dirx{transform:scaleX(-1)}
 .tsbg{position:fixed;inset:0;z-index:0;background:linear-gradient(170deg,#EFEAFF 0%,#F8F1FF 45%,#FFF4E3 100%);overflow:hidden}
 .tsbg .stars{position:absolute;inset:0;width:100%;height:100%;opacity:.25}
 .tsbg.b{background:linear-gradient(170deg,color-mix(in srgb,var(--c1) 22%,#F4F0FF) 0%,#F7F3FF 55%,color-mix(in srgb,var(--c2) 18%,#FFF6E8) 100%);transition:background .4s}
-.tsbg.b i{position:absolute;border-radius:50%;filter:blur(40px);opacity:.55}
-.tsbg.b i:first-child{width:260px;height:260px;top:-60px;inset-inline-end:-80px;background:var(--c1)}
-.tsbg.b i:last-child{width:220px;height:220px;bottom:40px;inset-inline-start:-90px;background:var(--c2)}
+.tsbg.b i{position:absolute;border-radius:50%;filter:blur(50px);opacity:.35}
+.tsbg.b i:first-child{width:260px;height:260px;top:-60px;inset-inline-end:-80px;background:color-mix(in srgb,var(--c1) 55%,#fff)}
+.tsbg.b i:last-child{width:220px;height:220px;bottom:40px;inset-inline-start:-90px;background:color-mix(in srgb,var(--c2) 45%,#fff)}
 .tsbg~.otop,.tsbg~.wrap{position:relative;z-index:1}
 .tstep{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;font-size:12.5px;font-weight:600;color:var(--a1,#6A4AF0);background:rgba(106,74,240,.1);padding:4px 12px;border-radius:99px;margin-top:4px}
 .tstep svg{width:14px;height:14px}
@@ -1234,7 +1234,7 @@ html[dir=ltr] svg.dirx{transform:scaleX(-1)}
 .tsbot .btn{width:100%}
 .tsbot .btn[disabled]{opacity:.5}
 .sw3p{flex:1;height:6px;border-radius:99px;background:rgba(106,74,240,.14);margin:0 12px;overflow:hidden}
-.sw3p i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6A4AF0,#9A82F8);transition:width .3s}
+.sw3p i{display:block;height:100%;margin-inline-start:0;border-radius:99px;background:linear-gradient(90deg,#6A4AF0,#9A82F8);transition:width .3s}
 html[dir=rtl] .sw3p i{margin-inline-start:0}
 .sw3n{font-size:13px;font-weight:600;color:var(--mute);min-width:36px;text-align:center}
 .sw3 .swd{min-height:330px}
@@ -1251,7 +1251,6 @@ html[dir=rtl] .sw3p i{margin-inline-start:0}
 .sw3s span{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--a1,#6A4AF0);background:rgba(106,74,240,.09);padding:4px 10px;border-radius:99px}
 .sw3s svg{width:14px;height:14px}
 .sw3a3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:8px;direction:ltr}
-html[dir=rtl] .sw3a3{direction:rtl}
 .sw3k{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border-radius:18px;border:1.5px solid var(--line);background:#fff;font:inherit;color:var(--ink);box-shadow:0 10px 18px -14px rgba(36,18,94,.4)}
 .sw3k svg{width:24px;height:24px}
 .sw3k small{font-size:12px;font-weight:600}
