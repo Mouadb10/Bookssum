@@ -1388,3 +1388,30 @@ html:has(.sw4) #scr{overflow:hidden}
 #tabs button.on::after{content:"";position:absolute}
 html[data-theme=dark] #tabs{background:linear-gradient(135deg,#2E1C6E 0%,#20134F 60%,#170E38 100%);box-shadow:0 18px 36px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
 html[data-theme=dark] #tabs button.on{background:#EDE7FF!important}
+/* taste step v5: centred card, deck look, clear sides */
+.sw4 .swdir{position:relative;margin:10px 2px 0}
+.sw4 .swdir::before{content:"";position:absolute;left:96px;right:86px;top:50%;border-top:2px dashed rgba(255,255,255,.22)}
+.sw4 .swdir span{position:relative;background:none;padding:4px 2px}
+.sw4 .swdir .n{color:#FF9C9C}.sw4 .swdir .y{color:#8FF0BC}
+.sw4 .swdir .n svg,.sw4 .swdir .y svg{width:20px;height:20px}
+.sw4 .swd{width:100%;max-width:330px;align-self:center;height:min(50vh,360px);margin:14px auto 6px}
+.sw4 .swd::before{content:"";position:absolute;inset:0;border-radius:24px;background:rgba(255,255,255,.08);transform:scale(.86) translateY(30px)}
+.sw4 .swc.swc2{justify-content:flex-start;align-items:center;text-align:center;padding:18px 18px 16px;border:1px solid rgba(255,255,255,.16)}
+.sw4 .swc2 .lpcr{flex-direction:column;align-items:center;gap:10px;width:100%}
+.sw4 .swc2 .lpct{align-items:center;display:flex;flex-direction:column;gap:3px}
+.sw4 .swc2 .lpcv2 .cover{width:96px;height:140px;box-shadow:0 16px 26px -8px rgba(0,0,0,.55)}
+.sw4 .swc2 .fet{font-size:20px;line-height:1.35}
+.sw4 .swc2 .lpg2{margin-bottom:2px}
+.sw4 .swc2 .swbl{margin-top:8px;-webkit-line-clamp:2}
+.sw4 .swc2 .lpst{justify-content:center;margin-top:auto;padding-top:10px}
+.sw4 .swc2.nx{transform:scale(.93) translateY(18px);opacity:.6}
+.sw4a{gap:44px;margin-top:14px}
+.sw4a i{width:66px;height:66px}
+.sw4a .swn i{background:rgba(255,255,255,.96);color:#E04848;box-shadow:0 0 0 3px rgba(224,72,72,.35),0 12px 24px -10px rgba(0,0,0,.5)}
+.sw4a .swy i{background:linear-gradient(135deg,#2BC47A,#16935A);color:#fff;box-shadow:0 0 0 3px rgba(43,196,122,.35),0 12px 24px -10px rgba(0,0,0,.5)}
+.sw4a .swy i svg path{fill:rgba(255,255,255,.25)}
+.sw4a .swn i{transform:scale(calc(1 + var(--swn,0)*.18))}
+.sw4a .swy i{transform:scale(calc(1 + var(--swy,0)*.18))}
+.sw4a small{font-size:12.5px}
+.sw4 .sw3h{display:none}
+@media (max-height:700px){.sw4 .swd{height:min(46vh,310px)}.sw4 .swc2 .lpcv2 .cover{width:80px;height:116px}}
