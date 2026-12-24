@@ -1957,3 +1957,5 @@ setTimeout(()=>$('#splash')?.remove(),3000);
 {const go=new URLSearchParams(location.search).get('go');if(go){history.replaceState(null,'',location.pathname);if(go==='add'&&G.onb){V={name:'add'};render()}}}
 initCloud();
 if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+;(()=>{try{const h=location.hostname;if(/-git-/.test(h)){const s=document.createElement('div');s.id='stgtag';s.textContent='STAGING · نسخة التجربة';document.body.appendChild(s)}}catch(e){}})();

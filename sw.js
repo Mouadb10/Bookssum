@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION on every release. Books and progress live in localStorage + the cloud, never here.
-const VERSION = 'hamish-v11';
+const VERSION = 'hamish-v12';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'covers.js', 'config.js', 'vendor/supabase.js', 'vendor/jszip.min.js', 'vendor/pdf.min.js', 'vendor/pdf.worker.min.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/app-midad.png', 'icons/app-miqat.png', 'icons/app-dayn.png', 'icons/app-hob.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
