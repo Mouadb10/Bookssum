@@ -1196,7 +1196,7 @@ const CATS=[
 const CATC={self:'#C9862B',biz:'#2E8B57',novels:'#6A4AF0',mind:'#C2477A',hist:'#9A6B3F',islam:'#1F7A6E',sci:'#2F6FB3',family:'#D0643C'};
 const SWIPE=['lib-atomic','lib-psymoney','lib-alchemist','lib-frankl','lib-battuta','lib-sira','lib-body','lib-deepwork','lib-sun','lib-richdad'];
 const swDeck=()=>SWIPE.map(id=>LIBS.find(L=>L.id===id)).filter(Boolean);
-const mineHead=()=>`<header class="hdr"><div><h1>كتبي</h1><div class="sub">${S.books.length?nBooks(S.books.length)+' · خاصة بك وحدك':'كتبك وتقدّمك وملاحظاتك'}</div></div><button class="mylk" data-a="add">${U.pen}<span>أضف كتابك</span></button></header>`;
+const mineHead=()=>`<header class="hdr"><div><h1>كتبي</h1><div class="sub">${S.books.length?nBooks(S.books.length)+' · خاصة بك وحدك':'كتبك وتقدّمك وملاحظاتك'}</div></div></header>`;
 const likedIds=()=>Object.keys(S.set.likes||{}).filter(k=>S.set.likes[k]>0);
 const BOOKCAT={'lib-vagus':['mind/heal','sci/health'],'lib-frankl':['mind/psych','mind/philo'],'lib-battuta':['hist/travel','hist/history'],'lib-shoedog':['hist/bio','biz/startup'],'lib-carnegie':['self/people','biz/lead'],'lib-influence':['biz/market','mind/psych'],'lib-body':['mind/heal','sci/health'],'lib-sugar':['hist/history'],'lib-sira':['islam/sira','hist/bio'],'lib-sun':['novels/arab'],'lib-atomic':['self/habits'],'lib-deepwork':['self/focus'],'lib-richdad':['biz/money'],'lib-psymoney':['biz/money','mind/psych'],'lib-alchemist':['novels/world'],'lib-oldsea':['novels/world']};
 const inCat=(L,c,sub)=>(BOOKCAT[L.id]||[]).some(x=>sub?x===c+'/'+sub:x.split('/')[0]===c);

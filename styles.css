@@ -1137,3 +1137,6 @@ html:not(.notabs) #beta{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .clubs .sec{margin:2px 0 0}.clc{padding:10px}.clcv{width:42px;height:42px}
 .clwf{padding:12px;gap:9px}.clwf .clwb+.clwb{display:none}
 .clfeat{grid-template-columns:repeat(4,1fr);gap:6px}.clfeat span{flex-direction:column;gap:5px;padding:10px 4px;font-size:11.5px;text-align:center}
+/* one brand colour for the My Books hero, whatever its state */
+.hc-d.mk-go,.hc-d.mk-rev,.hc-d.mk-streak,.hc-d.mk-share,.hc-d.mk-near,.hc-d.mk-old,.hc-d.mk-new{background:linear-gradient(150deg,#6A4AF0,#3B1E8F)}
+.hc-d .mtag i{background:rgba(233,185,73,.25)!important;color:#F5D58A!important}
