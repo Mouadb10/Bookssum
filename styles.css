@@ -1885,3 +1885,5 @@ html[data-theme=dark] .pill.cbwait{color:#F2CF6B}
 .cbqpin svg{width:18px;height:18px;color:#C9862B;flex:none;margin-top:2px}
 .cbpane .note{margin:6px 0 0;display:flex;align-items:center;justify-content:center;gap:6px}.cbpane .note svg{width:14px;height:14px}
 .cbfacts span{background:var(--card);box-shadow:var(--sh)}
+.cbk .cbnocv,.bk .cbnocv{display:grid;place-items:center;flex:none;border-radius:10px;background:var(--tint);border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc)}.cbk .cbnocv svg{width:24px;height:24px}
+.cbv .cbhero .hgo{display:none}.cbv .cbhero{padding-bottom:14px}.cbch .htx b{font-size:16px;line-height:1.5}.cbch .lvn b{font-size:24px}.cbpane .bgrid .bdg{flex:0 0 96px}.cbpane .bm{width:64px;height:64px}
