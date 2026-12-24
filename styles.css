@@ -1133,3 +1133,7 @@ html:not(.notabs) #beta{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .clfeat{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .clfeat span{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px}.clfeat svg{width:18px;height:18px;color:var(--acc);flex:none}.clfeat b{font-weight:500}
 .mylib.mset .mlc .emp{background:var(--tint);color:var(--acc)}
+.clubs{gap:10px}.clhero{padding:14px 16px}.clhero b{font-size:17px;margin:6px 0 2px}.clhero p{font-size:13px;line-height:1.6;margin:0 0 10px}.clhero .btn{height:40px}
+.clubs .sec{margin:2px 0 0}.clc{padding:10px}.clcv{width:42px;height:42px}
+.clwf{padding:12px;gap:9px}.clwf .clwb+.clwb{display:none}
+.clfeat{grid-template-columns:repeat(4,1fr);gap:6px}.clfeat span{flex-direction:column;gap:5px;padding:10px 4px;font-size:11.5px;text-align:center}
