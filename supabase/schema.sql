@@ -66,3 +66,8 @@ revoke all on function public.midad_spent(uuid) from public, anon, authenticated
 revoke all on function public.midad_add(uuid, numeric, bigint, bigint) from public, anon, authenticated;
 grant execute on function public.midad_spent(uuid) to service_role;
 grant execute on function public.midad_add(uuid, numeric, bigint, bigint) to service_role;
+
+-- 3) Daily reading reminder (Web Push). Applied Dec 24 2026 with the Supabase connector.
+-- midad_push: one row per phone (endpoint), with the reminder time. midad_secret: هامش's own cron key
+-- (random, made in the database, readable only by the server), so حب's CRON_SECRET is never reused.
+-- Cron job 'hamish-remind' (*/5) posts to the midad-remind Edge Function with header x-hamish-key.
