@@ -1087,3 +1087,5 @@ html[dir=ltr] .lct .lcv{transform:rotate(12deg)}
 .lct .lcv{bottom:-18px;inset-inline-end:-4px}.lct .lcv .cover.fn{width:40px;height:58px}
 .lfor{min-height:80px;padding:12px 14px}
 .lcg{gap:8px}
+.swc .sws.ok{opacity:var(--ok,0)}.swc .sws.no{opacity:var(--no,0)}
+.swt .cover.xl{transform:scale(1.2)}
