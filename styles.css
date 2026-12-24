@@ -1473,3 +1473,4 @@ html[data-theme=dark] #tabs button.on{background:#EDE7FF!important}
 .swc.top.hint,.swc.top.hint .swov.y,.swc.top.hint .swov.n{animation-iteration-count:2}
 html:has(.sw4) #scr{padding-bottom:env(safe-area-inset-bottom,0px)}
 .swp.sw4{height:100%;min-height:0;padding-top:0}
+@media (prefers-reduced-motion:reduce){.swhand i,.swside{animation:none!important}}
