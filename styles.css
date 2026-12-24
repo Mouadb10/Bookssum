@@ -1334,3 +1334,6 @@ html[dir=rtl] .sw3p i{margin-inline-start:0}
 [data-theme=dark] .osg i{background:rgba(255,255,255,.12)}
 [data-theme=dark] .rvpk.no svg{color:#FF7A7A}
 [data-theme=dark] .ost .opt,[data-theme=dark] .olb span{background:var(--card)}
+html[dir=rtl] .osg,html[dir=rtl] .sw3p{direction:rtl}
+.onb0 .obtn .lk.ow{color:#fff!important;opacity:.9;font-weight:600}
+.sw4 .swk{display:block;margin:2px auto calc(4px + env(safe-area-inset-bottom,0px))}
