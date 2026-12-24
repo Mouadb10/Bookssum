@@ -2552,3 +2552,4 @@ window.TR_X={
 "كتاب مكتمل":["Livre terminé", "Book finished"],
 "تأسيس نادٍ":["Club fondé", "Club founded"]
 };
+Object.assign(window.TR_X,{"اقرأ الكتاب كاملا":["Lire le livre complet","Read the full book"],"مجانا في المكتبة الشاملة":["Gratuit sur al-Maktaba al-Shamela","Free on al-Maktaba al-Shamela"],"استعره أو تصفّحه في Open Library":["Empruntez-le ou feuilletez-le sur Open Library","Borrow or browse it on Open Library"]});
