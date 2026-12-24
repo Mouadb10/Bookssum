@@ -1392,16 +1392,16 @@ const VIEWS={
   const bcard=L=>`<button class="lbk" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small>${esc(L.author||'')}</small><span class="lbm">${U.clock}${mins(L)} د${inMine(L.id)?`<i>${U.check}</i>`:''}</span></button>`;
   const grid=bs=>bs.length?`<div class="lbg">${bs.map(bcard).join('')}</div>`:`<div class="lbsoon">${U.clock}<b>قريبا</b><small>نختار الآن أفضل الكتب لهذا القسم</small></div>`;
   const srch=`<label class="lsr">${U.search}<input id="lq" type="search" placeholder="ابحث عن كتاب أو كاتب" value="${esc(V.q||'')}" autocomplete="off">${q?`<button class="ib lsx" data-a="lqx" aria-label="مسح">${U.x}</button>`:''}</label>`;
-  const head=(t,sub,bk)=>`<header class="hdr lhdr">${bk?`<button class="ib hbk" data-a="lhome" aria-label="رجوع">${IC.back}</button>`:''}<div style="flex:1;min-width:0"><h1>${esc(t)}</h1><div class="sub">${sub}</div></div><button class="mylk" data-a="mine">${U.book}<span>مكتبتي</span>${S.books.length?`<i>${S.books.length}</i>`:''}</button></header>`;
+  const head=(t,sub,bk)=>`<header class="hdr lhdr">${bk?`<button class="ib hbk" data-a="lhome" aria-label="رجوع">${IC.back}</button>`:''}<div style="flex:1;min-width:0"><h1>${esc(t)}</h1><div class="sub">${sub}</div></div></header>`;
   let top,body;
   if(q){const n=q.toLowerCase(),r=LIBS.filter(L=>[L.title,L.author,L.orig,L.genre].some(x=>(x||'').toLowerCase().includes(n)));
-   top=head('المكتبة',`${nBooks(LIBS.length)} · ${CATS.length} أقسام`)+srch;
+   top=head('اكتشف',`${nBooks(LIBS.length)} · ${CATS.length} أقسام`)+srch;
    body=r.length?`<div class="lsres">${r.map(L=>`<button class="lrow" data-a="libv" data-id="${esc(L.id)}">${coverEl(L)}<span class="tx"><b>${esc(L.title)}</b><small>${esc(L.author||'')} · ${esc(L.genre||'')}</small></span><span class="lbm">${mins(L)} د</span></button>`).join('')}</div>`:`<div class="lbsoon">${U.search}<b>لا نتائج</b><small>جرّب اسما آخر أو تصفّح الأقسام</small></div>`}
   else if(!lk){
    const fb=LIBS.filter(L=>tasteMatch(L)),lv=likedIds();
    const forB=lv.length?[...LIBS.filter(L=>lv.includes(L.id)),...fb.filter(L=>!lv.includes(L.id))]:fb;
    const ctile=c=>{const bs=catBooks(c.k);return `<button class="lct ${bs.length?'':'soon'}" style="--cc:${CATC[c.k]||'#6A4AF0'}" data-a="lktab" data-k="${c.k}"><span class="lci">${U[c.i]}</span><b>${esc(c.n)}</b><small>${bs.length?nBooks(bs.length):'قريبا'}</small>${bs[0]?`<span class="lcv">${coverEl(bs[0],'fn')}</span>`:''}</button>`};
-   top=head('المكتبة',`${nBooks(LIBS.length)} · ${CATS.length} أقسام`)+srch;
+   top=head('اكتشف',`${nBooks(LIBS.length)} · ${CATS.length} أقسام`)+srch;
    body=`${(my.length||lv.length)?`<button class="lfor" data-a="lktab" data-k="for"><span class="lfi">${U.spark}</span><span class="tx"><b>مختار لك</b><small>${nBooks(forB.length)} حسب ذوقك</small></span><span class="fan">${forB.slice(0,3).map(L=>coverEl(L,'fn')).join('')}</span></button>`:''}<div class="sec lsec"><h2>تصفّح الأقسام</h2><button class="lk" data-a="lktab" data-k="all">كل الكتب</button></div><div class="lcg">${CATS.map(ctile).join('')}</div>`}
   else if(lk==='for'||lk==='all'){
    const lv=likedIds(),bs=lk==='all'?LIBS:[...LIBS.filter(L=>lv.includes(L.id)),...LIBS.filter(L=>!lv.includes(L.id)&&tasteMatch(L))];
