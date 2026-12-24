@@ -2056,18 +2056,6 @@ document.addEventListener('pointerdown',e=>{const t=e.target.closest('.swc.top')
 document.addEventListener('pointermove',e=>{if(!c)return;dx=e.clientX-x0;const dy=(e.clientY-y0)*.2;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;const fy=Math.max(0,Math.min(1,dx/90)),fn=Math.max(0,Math.min(1,-dx/90));c.style.setProperty('--swy',fy);c.style.setProperty('--swn',fn);const w=c.closest('.swp');if(w){w.style.setProperty('--swy',fy);w.style.setProperty('--swn',fn)}});
 const up=()=>{if(!c)return;const t=c;c=null;if(Math.abs(dx)>90){swGo(dx>0?1:-1)}else{t.style.transition='transform .25s ease';t.style.transform='';t.style.setProperty('--swy',0);t.style.setProperty('--swn',0);const w=t.closest('.swp');if(w){w.style.setProperty('--swy',0);w.style.setProperty('--swn',0)}}};
 document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
-}
-{const go=new URLSearchParams(location.search).get('go');if(go){history.replaceState(null,'',location.pathname);if(go==='add'&&G.onb){V={name:'add'};render()}}}
-initCloud();
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-
-;(()=>{try{const h=location.hostname;if(/-git-/.test(h)){const s=document.createElement('div');s.id='stgtag';s.textContent='STAGING · نسخة التجربة';document.body.appendChild(s)}}catch(e){}})();
-
-;(()=>{const st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-window.instShow=()=>{if(st()||G.instHide||!G.onb||$('#instbar'))return;if(!window.__bip&&!ios)return;const d=document.createElement('div');d.id='instbar';d.innerHTML=`<span class="ib1"><img src="icons/icon-192.png" alt=""></span><span class="ib2"><b>ثبّت هامش على هاتفك</b><small>يفتح بلمسة، ويعمل حتى بدون إنترنت</small></span><button class="ibgo" data-a="instgo">ثبّت</button><button class="ibx" data-a="instx" aria-label="إغلاق">×</button>`;$('#app').prepend(d);document.documentElement.classList.add('hasinst')};
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;instShow()});
-window.addEventListener('appinstalled',()=>{$('#instbar')?.remove();document.documentElement.classList.remove('hasinst');toast('ثُبّت هامش على هاتفك')});
-Object.assign(A,{async instgo(){if(window.__bip){window.__bip.prompt();const r=await window.__bip.userChoice.catch(()=>null);window.__bip=null;if(r&&r.outcome==='accepted')A.instx(true);return}fpop('ثبّت هامش على هاتفك',`<ol class="insts"><li>اضغط زر المشاركة في أسفل Safari</li><li>اختر «إضافة إلى الشاشة الرئيسية»</li><li>اضغط «إضافة»، وسيظهر هامش مع تطبيقاتك</li></ol>`)},instx(keep){$('#instbar')?.remove();document.documentElement.classList.remove('hasinst');if(keep!==true){G.instHide=true;save()}}});
 /* ===== Book Clubs v1 (demo, stored on this device) ===== */
 Object.assign(BI,{share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',plus:'<path d="M12 5v14M5 12h14"/>',chat:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',quote:'<path d="M7 7h4v4c0 3-2 5-4 6M14 7h4v4c0 3-2 5-4 6"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',send:'<path d="M4 12l16-8-6 16-2.5-6.5z"/>',copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',globe2:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'});
 const CBC=['#6A4AF0','#E4405C','#23B07F','#E9B949','#3A6FC4','#C9862B'];
@@ -2122,6 +2110,17 @@ Object.assign(A,{
 });
 VIEWS.clubs=clubsV;
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cbmsg'){e.preventDefault();A.clsend()}});
+}
+{const go=new URLSearchParams(location.search).get('go');if(go){history.replaceState(null,'',location.pathname);if(go==='add'&&G.onb){V={name:'add'};render()}}}
+initCloud();
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 
+;(()=>{try{const h=location.hostname;if(/-git-/.test(h)){const s=document.createElement('div');s.id='stgtag';s.textContent='STAGING · نسخة التجربة';document.body.appendChild(s)}}catch(e){}})();
+
+;(()=>{const st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.instShow=()=>{if(st()||G.instHide||!G.onb||$('#instbar'))return;if(!window.__bip&&!ios)return;const d=document.createElement('div');d.id='instbar';d.innerHTML=`<span class="ib1"><img src="icons/icon-192.png" alt=""></span><span class="ib2"><b>ثبّت هامش على هاتفك</b><small>يفتح بلمسة، ويعمل حتى بدون إنترنت</small></span><button class="ibgo" data-a="instgo">ثبّت</button><button class="ibx" data-a="instx" aria-label="إغلاق">×</button>`;$('#app').prepend(d);document.documentElement.classList.add('hasinst')};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;instShow()});
+window.addEventListener('appinstalled',()=>{$('#instbar')?.remove();document.documentElement.classList.remove('hasinst');toast('ثُبّت هامش على هاتفك')});
+Object.assign(A,{async instgo(){if(window.__bip){window.__bip.prompt();const r=await window.__bip.userChoice.catch(()=>null);window.__bip=null;if(r&&r.outcome==='accepted')A.instx(true);return}fpop('ثبّت هامش على هاتفك',`<ol class="insts"><li>اضغط زر المشاركة في أسفل Safari</li><li>اختر «إضافة إلى الشاشة الرئيسية»</li><li>اضغط «إضافة»، وسيظهر هامش مع تطبيقاتك</li></ol>`)},instx(keep){$('#instbar')?.remove();document.documentElement.classList.remove('hasinst');if(keep!==true){G.instHide=true;save()}}});
 setTimeout(instShow,1500)})();
 
