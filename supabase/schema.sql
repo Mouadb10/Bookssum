@@ -71,3 +71,5 @@ grant execute on function public.midad_add(uuid, numeric, bigint, bigint) to ser
 -- midad_push: one row per phone (endpoint), with the reminder time. midad_secret: هامش's own cron key
 -- (random, made in the database, readable only by the server), so حب's CRON_SECRET is never reused.
 -- Cron job 'hamish-remind' (*/5) posts to the midad-remind Edge Function with header x-hamish-key.
+-- This project does not grant new tables to service_role by default, so the Edge Functions need:
+grant select, insert, update, delete on public.midad_records, public.midad_usage, public.midad_push, public.midad_secret to service_role;
