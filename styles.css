@@ -1474,3 +1474,37 @@ html[data-theme=dark] #tabs button.on{background:#EDE7FF!important}
 html:has(.sw4) #scr{padding-bottom:env(safe-area-inset-bottom,0px)}
 .swp.sw4{height:100%;min-height:0;padding-top:0}
 @media (prefers-reduced-motion:reduce){.swhand i,.swside{animation:none!important}}
+/* onboarding v8: every step shares the taste-step look (violet, centred, white cards) */
+.tsbg,[data-theme=dark] .tsbg{background:radial-gradient(70% 45% at 85% 10%,rgba(124,92,255,.55),transparent 70%),radial-gradient(70% 45% at 10% 95%,rgba(233,185,73,.16),transparent 70%),linear-gradient(165deg,#4A2BC2,#22114F)}
+.tsbg~.otop .ib{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
+.tsbg~.otop .osg i,[data-theme=dark] .tsbg~.otop .osg i{background:rgba(255,255,255,.22)}
+.tsbg~.otop .osg i.on,[data-theme=dark] .tsbg~.otop .osg i.on{background:#fff}
+.tsbg~.otop .sw3n{color:rgba(255,255,255,.9)}
+html:has(.tsw) #scr{padding-bottom:env(safe-area-inset-bottom,0px)}
+.tsw{min-height:calc(100% - 64px - env(safe-area-inset-top,0px));justify-content:center;padding-top:0}
+.tsw .tstep,[data-theme=dark] .tsw .tstep{align-self:center;background:rgba(255,255,255,.18);color:#fff}
+.tsw .oh{color:#fff;text-align:center}
+.tsw>p.mute{color:rgba(255,255,255,.78);text-align:center}
+.tsw .tsg{flex:none}
+.tsw .opt,.tsw .olb span,.tsw .tsc{background:#fff;color:#1F1A33;border:2px solid transparent;box-shadow:0 14px 28px -16px rgba(0,0,0,.55)}
+.tsw .opt .tx small,.tsw .tsc small{color:#6B6680}
+.tsw .opt .dot{border-color:#D9D3EA}
+.tsw .opt.on{border-color:#7C5CFF;background:#F4F0FF}
+.tsw .opt.on .dot{border-color:#6A4AF0}
+.tsw .tsc.on{background:color-mix(in srgb,var(--cc) 12%,#fff);border-color:var(--cc)}
+.tsw .tsc .tsk{border-color:#D9D3EA}
+.tsw .tsc.soon{opacity:.6}
+.tsw .olb svg{color:#6A4AF0}
+.tsw .tsbot .btn:not(.gold){background:#fff;color:#4B2BC8;box-shadow:0 14px 28px -14px rgba(0,0,0,.6);font-weight:700}
+.tsw .tsbot .btn:not(.gold) svg{color:#4B2BC8}
+.tsw .tsbot .btn[disabled]{opacity:1;background:rgba(255,255,255,.22);color:rgba(255,255,255,.75);box-shadow:none}
+.tsw .tsbot .lk,.tsw .swk{color:rgba(255,255,255,.85)}
+.tsw .obell{background:#fff;color:#6A4AF0;box-shadow:0 16px 30px -12px rgba(0,0,0,.5)}
+.tsw .obell.og{background:linear-gradient(135deg,#E9B949,#C9952A);color:#fff}
+[data-theme=dark] .tsw .opt,[data-theme=dark] .tsw .olb span,[data-theme=dark] .tsw .tsc{background:#1E1A2E;color:#F2EFFA;border-color:transparent}
+[data-theme=dark] .tsw .opt .tx small,[data-theme=dark] .tsw .tsc small{color:#A9A2C0}
+[data-theme=dark] .tsw .opt .dot,[data-theme=dark] .tsw .tsc .tsk{border-color:rgba(255,255,255,.22)}
+[data-theme=dark] .tsw .opt.on{background:#2A2342;border-color:#9A82F8}
+[data-theme=dark] .tsw .tsc.on{background:color-mix(in srgb,var(--cc) 22%,#1E1A2E);border-color:var(--cc)}
+[data-theme=dark] .tsw .olb svg{color:#B6A3FF}
+[data-theme=dark] .tsw .obell:not(.og){background:#1E1A2E;color:#B6A3FF}
