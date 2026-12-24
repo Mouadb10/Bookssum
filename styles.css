@@ -1888,3 +1888,4 @@ html[data-theme=dark] .pill.cbwait{color:#F2CF6B}
 .cbk .cbnocv,.bk .cbnocv{display:grid;place-items:center;flex:none;border-radius:10px;background:var(--tint);border:1.5px dashed color-mix(in srgb,var(--acc) 45%,transparent);color:var(--acc)}.cbk .cbnocv svg{width:24px;height:24px}
 .cbv .cbhero .hgo{display:none}.cbv .cbhero{padding-bottom:14px}.cbch .htx b{font-size:16px;line-height:1.5}.cbch .lvn b{font-size:24px}.cbpane .bgrid .bdg{flex:0 0 96px}.cbpane .bm{width:64px;height:64px}
 .cbv .hero .htx b{color:#fff}.cbv .hero .htx small{color:rgba(255,255,255,.88)!important}.cbv .hero .lvn small{color:rgba(255,255,255,.85)}
+.cbpane .cbnav{flex:none;display:flex;gap:8px;width:100%}.cbpane .cbnav .btn{flex:1 1 0;min-width:0}.cbpane .cbnav .btn.ghost{flex:0 0 34%}
