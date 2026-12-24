@@ -1018,3 +1018,5 @@ html.hasinst #scr{padding-top:64px}
 .osr button.on{background:#fff;color:#3B1E8F;opacity:1;font-weight:600}
 .osi button{display:grid;place-items:center;padding:7px 14px}
 .osi svg{width:18px;height:18px}
+.onb0{min-height:100%;box-sizing:border-box}
+#scr:has(>.onb0){overflow:hidden}

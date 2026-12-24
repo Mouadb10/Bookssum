@@ -511,7 +511,7 @@ const tasteFan=list=>`<span class="fan">${list.slice(0,3).map(L=>coverEl(L,'fn')
 function myCats(){let c=S.set.cats;if(!Array.isArray(c)){const k=S.set.libk;c=k==='story'?['novels']:k==='growth'?['self','biz','mind','sci']:[]}return c.filter(k=>CATS.some(x=>x.k===k))}
 function tasteMatch(L){const c=myCats();if(!c.length)return true;const bc=BOOKCAT[L.id]||[];return bc.some(x=>c.includes(x.split('/')[0]))}
 function tasteCards(act,sel){const cur=sel||myCats();return `<div class="tcg">${CATS.map(c=>{const n=catBooks(c.k).length,on=cur.includes(c.k);return `<button class="tct ${on?'on':''}" data-a="${act}" data-k="${c.k}" aria-pressed="${on}"><span class="cti">${U[c.i]}</span><span class="tx"><b>${esc(c.n)}</b><small>${n?nBooks(n):'<i class="soonb">قريبا</i>'}</small></span><span class="tck">${on?CKI:''}</span></button>`}).join('')}</div>`}
-const tasteLbl=()=>{const c=myCats();return !c.length||c.length===CATS.length?'كل الأقسام':c.length===1?CATS.find(x=>x.k===c[0]).n:`${c.length} أقسام`};
+const tasteLbl=()=>{const c=myCats();return !c.length||c.length===CATS.length?'كل الأقسام':c.length===1?CATS.find(x=>x.k===c[0]).n:c.length===2?'قسمان':`${c.length} أقسام`};
 const UXON=['home','read','mine','badge','share','welcome'];const UX=k=>UXON.includes(k);document.documentElement.classList.add(...UXON.map(k=>'ux-'+k));
 function mine2(){const MV=window.MV||'c';const reading=S.books.filter(b=>b.list&&pct(b)<1),done=S.books.filter(b=>b.list&&pct(b)>=1);
  const nx=b=>{const i=b.list.findIndex((x,k)=>!b.done.includes(k));return i<0?null:{i,t:b.list[i].title}};
