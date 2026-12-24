@@ -1305,3 +1305,32 @@ html[dir=rtl] .sw3p i{margin-inline-start:0}
 .rvpk.no svg{color:#D64545}.rvpk.meh svg{color:#8A8599}
 .rvpop .lk{display:block;margin:8px auto 0;color:var(--mute)}
 .rvpt{display:block;font-size:14px;color:var(--mute);font-weight:600;margin:0 0 6px}
+/* top bar v2: same on every tab */
+.tb2{display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px;position:relative;z-index:2}
+.tb2 .tav{width:46px;height:46px;padding:2px;margin:0;background:linear-gradient(135deg,#E9B949,#6A4AF0);box-shadow:0 8px 16px -8px rgba(59,30,143,.5)}
+.tb2 .tav .av{width:42px;height:42px;margin:0;border:2px solid var(--bg);font-size:17px}
+.tb2t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tb2t h1{margin:0;font-size:22px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb2t small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb2 .hsa{flex:none}
+@media (max-width:370px){.tb2t h1{font-size:19px}.tb2{gap:8px}}
+/* onboarding v5 */
+.osg{flex:1;display:flex;gap:6px;margin:0 12px}.osg i{flex:1;height:6px;border-radius:99px;background:rgba(106,74,240,.14)}.osg i.on{background:linear-gradient(90deg,#6A4AF0,#9A82F8)}
+.ost .orl{margin-top:14px}
+.ost .opt{background:var(--card)}
+.obell{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;margin:16px auto 4px;background:linear-gradient(135deg,#7C5CFF,#4B2BC8);color:#fff;box-shadow:0 16px 30px -12px rgba(75,43,200,.6)}
+.obell svg{width:34px;height:34px}
+.obell.og{background:linear-gradient(135deg,#E9B949,#C9952A);box-shadow:0 16px 30px -12px rgba(201,149,42,.6)}
+.ost .obell~.oh,.ost .obell~p.mute{text-align:center}
+.olog{justify-content:center}
+.olb{display:flex;flex-direction:column;gap:8px;margin:18px 0 6px}
+.olb span{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.olb svg{width:20px;height:20px;color:var(--a1,#6A4AF0)}.olb b{font-size:14.5px}
+.onb0 .lk.ow{color:#fff;opacity:.85;display:block;margin:12px auto 0}
+/* dark mode for new screens */
+[data-theme=dark] .tsc{border-color:var(--line)}
+[data-theme=dark] .tsc .tsx small,[data-theme=dark] .sw3h{color:var(--mute)}
+[data-theme=dark] .tstep{background:rgba(154,130,248,.16);color:#C9BDFF}
+[data-theme=dark] .osg i{background:rgba(255,255,255,.12)}
+[data-theme=dark] .rvpk.no svg{color:#FF7A7A}
+[data-theme=dark] .ost .opt,[data-theme=dark] .olb span{background:var(--card)}
