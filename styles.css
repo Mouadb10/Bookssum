@@ -1627,3 +1627,7 @@ html[data-theme=dark] .swhand{color:rgba(255,255,255,.45)}
 html[data-theme=dark] .swbg~.swp .sw5a .swn{background:#1E1A2E!important;color:#FF9A9A!important;border:1px solid rgba(255,255,255,.08)!important}
 html[data-theme=dark] .swbg~.swp .sw5a .swy{background:#1E1A2E!important;color:#7BE3AE!important;border:1px solid rgba(255,255,255,.08)!important}
 @media (prefers-reduced-motion:reduce){.sw4 .swc.swc2.top,.sw4 .swc2 .lpcv2 .cover{animation:none!important}}
+html .sw4 .swc.swc2.top{box-shadow:0 34px 60px -22px color-mix(in srgb,var(--c1) 70%,#000),0 0 0 1px color-mix(in srgb,var(--c1) 22%,transparent),0 0 46px -6px color-mix(in srgb,var(--c1) 45%,transparent)}
+.sw4 .swd::after{opacity:1;inset:4% -10% -6%}
+.swhand{bottom:-12px}
+.sw4 .swd:has(.swhand){margin-bottom:46px}
