@@ -1160,3 +1160,33 @@ html:not(.notabs) #beta{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 .swbg~.swp .swt .cover{box-shadow:0 18px 34px -10px rgba(0,0,0,.55)}
 .swbg~.swp .swb{background:var(--card)}
 .swbg{background:radial-gradient(120% 70% at 50% 25%,color-mix(in srgb,var(--c1) 75%,#fff 25%) 0%,var(--c1) 40%,color-mix(in srgb,var(--c2) 85%,#000 15%) 100%)}
+/* ===== swipe v2: card = home "pick of the day" card ===== */
+.swbg{background:radial-gradient(70% 45% at 85% 10%,color-mix(in srgb,var(--c1) 75%,transparent),transparent 70%),radial-gradient(70% 45% at 10% 95%,color-mix(in srgb,var(--c2) 70%,transparent),transparent 70%),linear-gradient(165deg,#4A2BC2,#22114F)!important}
+.swc.swc2{position:absolute;inset:0;margin:0;border:0;border-radius:28px;padding:20px 18px 18px;display:flex;flex-direction:column;justify-content:center;gap:4px;background:linear-gradient(150deg,var(--c1),var(--c2));color:#fff;box-shadow:0 26px 50px -18px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.08) inset}
+.swc2 .lpcr{align-items:center}
+.swc2 .lpcv2 .cover{width:118px;height:170px}
+.swc2 .fet{font-size:22px}
+.swc2 .lpau{opacity:.85;font-size:13.5px}.swc2 .lpor{opacity:.6;font-size:12px}
+.swc2 .lpg2{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.18);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600}.swc2 .lpg2 svg{width:13px;height:13px;color:#F5D58A}
+.swc2 .swbl{position:relative;margin:16px 0 0;font-size:14.5px;line-height:1.75;opacity:.95}
+.swc2 .lpst{margin:14px 0 0}
+.swc2 .sws{z-index:3}
+.swc2.nx{transform:scale(.93) translateY(16px);opacity:.55}
+/* ===== clubs v2: feature list ===== */
+.clfl{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.clf{display:flex;align-items:center;gap:12px;padding:11px 14px}.clf+.clf{border-top:1px solid var(--line)}
+.clfi{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--tint);color:var(--acc);flex:none}.clfi svg{width:19px;height:19px}
+.clf .tx{display:flex;flex-direction:column;min-width:0}.clf b{font-size:14.5px;font-weight:600}.clf small{font-size:12px;color:var(--mute)}
+.clmore{display:flex;align-items:center;justify-content:center;gap:6px;padding:11px;border-top:1px dashed var(--line);font-size:13px;font-weight:600;color:var(--acc)}.clmore svg{width:15px;height:15px}
+/* ===== profile header: small settings button ===== */
+.mehdr .hact{display:flex;align-items:center;gap:8px}
+.hgear{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:0 6px 14px -8px rgba(20,16,60,.25)}.hgear svg{width:21px;height:21px}
+/* ===== tab bar v2 (like Markazi): floating glass, active = full pill ===== */
+#tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:auto;padding:6px;gap:2px;border-radius:24px;border:1px solid var(--line);background:color-mix(in srgb,var(--card) 86%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 14px 32px -14px rgba(20,16,60,.35)}
+#tabs button{min-height:54px;border-radius:18px;gap:3px;font-size:11px;color:var(--mute);transition:background .2s,color .2s}
+#tabs button span.i,#tabs button.on span.i{background:none!important;padding:0!important;border-radius:0}
+#tabs button svg{width:22px;height:22px}
+#tabs button.on{background:var(--tint);color:#2A1772}
+#tabs button.on svg{color:var(--acc);stroke-width:2.1}
+#tabs button.on b{font-weight:700}
+html[data-theme=dark] #tabs button.on{color:#fff}
