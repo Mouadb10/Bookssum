@@ -37,7 +37,7 @@ const _CF={};const readable=h=>{if(_CF[h])return _CF[h];let c=h,k=1;while(1.05/(
 const coverCol=t=>{const L=typeof LIBS!=='undefined'&&LIBS.find(x=>x.title===t);const c=(L&&L.cc)||COLORS[hash(t)%COLORS.length];return [readable(c[0]),c[1]]};
 const coverStyle=t=>{const c=coverCol(t);return `--c1:${c[0]};--c2:${c[1]}`};
 const initial=t=>(String(t||'؟').trim()[0]||'؟');
-const BI={user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+const BI={check:'<path d="M5 12.5l4.5 4.5L19 7"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
 clock:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 3h6"/>',
 sprout:'<path d="M12 21v-9"/><path d="M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 10c0-3 2-5 6-5 0 3-2 5-6 5z"/>',
 heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
@@ -1193,6 +1193,10 @@ const CATS=[
  {k:'islam',n:'الفكر الإسلامي',i:'moon',subs:[['sira','السيرة النبوية','moon'],['thought','الفكر والحضارة','book']]},
  {k:'sci',n:'العلوم والصحة',i:'flask',subs:[['science','العلوم','flask'],['health','الصحة والنوم','apple']]},
  {k:'family',n:'الأسرة والتربية',i:'house',subs:[['kids','تربية الأطفال','house'],['love','الحب والزواج','heart']]}];
+const CATC={self:'#C9862B',biz:'#2E8B57',novels:'#6A4AF0',mind:'#C2477A',hist:'#9A6B3F',islam:'#1F7A6E',sci:'#2F6FB3',family:'#D0643C'};
+const SWIPE=['lib-atomic','lib-psymoney','lib-alchemist','lib-frankl','lib-battuta','lib-sira','lib-body','lib-deepwork','lib-sun','lib-richdad'];
+const swDeck=()=>SWIPE.map(id=>LIBS.find(L=>L.id===id)).filter(Boolean);
+const likedIds=()=>Object.keys(S.set.likes||{}).filter(k=>S.set.likes[k]>0);
 const BOOKCAT={'lib-vagus':['mind/heal','sci/health'],'lib-frankl':['mind/psych','mind/philo'],'lib-battuta':['hist/travel','hist/history'],'lib-shoedog':['hist/bio','biz/startup'],'lib-carnegie':['self/people','biz/lead'],'lib-influence':['biz/market','mind/psych'],'lib-body':['mind/heal','sci/health'],'lib-sugar':['hist/history'],'lib-sira':['islam/sira','hist/bio'],'lib-sun':['novels/arab'],'lib-atomic':['self/habits'],'lib-deepwork':['self/focus'],'lib-richdad':['biz/money'],'lib-psymoney':['biz/money','mind/psych'],'lib-alchemist':['novels/world'],'lib-oldsea':['novels/world']};
 const inCat=(L,c,sub)=>(BOOKCAT[L.id]||[]).some(x=>sub?x===c+'/'+sub:x.split('/')[0]===c);
 const catBooks=(c,sub)=>LIBS.filter(L=>inCat(L,c,sub));
@@ -1301,9 +1305,11 @@ function trNode(root){const l=S.set.ui||'ar';if(l==='ar')return;const w=document
 const VIEWS={
  onb(){
   const st=V.st||0;const dots=`<div class="odots">${[0,1,2,3,4].map(k=>`<i class="${k<=st?'on':''}"></i>`).join('')}</div>`;
-  const top=`<div class="otop">${st?`<button class="ib" data-a="ob" aria-label="رجوع">${IC.back}</button>`:'<span style="width:44px"></span>'}${dots}<span style="width:44px"></span></div>`;
+  const top=V.re?`<div class="otop"><button class="ib" data-a="swskip" aria-label="رجوع">${IC.back}</button><span></span><span style="width:44px"></span></div>`:`<div class="otop">${st?`<button class="ib" data-a="ob" aria-label="رجوع">${IC.back}</button>`:'<span style="width:44px"></span>'}${dots}<span style="width:44px"></span></div>`;
   if(st===0)return `<div class="onb0">${UX('welcome')?'<div class="sp-pt"></div>':STARBG}<div class="obig"><img src="icons/icon.svg" alt=""></div><h1>مرحبا بك في هامش</h1><p>كل كتاب يصبح رحلة قصيرة: رواية تعيشها في مشاهد، أو كتاب تعليمي يصبح دورة. لنجهّز التطبيق على مقاسك في 4 خطوات.</p><div class="obtn"><button class="btn xl gold gbtn" data-a="ologin">${GLOGO} تابع بحساب Google</button><button class="btn xl ghostw" data-a="on">تابع كضيف</button><small>بالحساب تُحفظ كتبك وتقدّمك في كل أجهزتك. يمكنك التسجيل لاحقا من الإعدادات.</small></div>${(()=>{const th=S.set.theme||'auto',ui=S.set.ui||'ar';return `<div class="oset"><div class="osr" role="group" aria-label="لغة التطبيق">${[['ar','العربية'],['fr','Français'],['en','English']].map(([k,n])=>`<button class="${ui===k?'on':''}" data-a="pickui" data-k="${k}">${n}</button>`).join('')}</div><div class="osr osi" role="group" aria-label="المظهر">${[['auto',U.spark,'تلقائي'],['light',SUNI,'فاتح'],['dark',MOONI,'داكن']].map(([k,i,n])=>`<button class="${th===k?'on':''}" data-a="othm" data-k="${k}" aria-label="${n}" title="${n}">${i}</button>`).join('')}</div></div>`})()}</div>`;
-  if(st===1){const sel=V.cats||myCats();return `${top}<div class="wrap ofit"><h1 class="oh">ماذا تحب أن تقرأ؟</h1><p class="mute">اختر قسما أو أكثر، ونرتّب لك المكتبة والاقتراحات حسب ذوقك.</p>${tasteCards('otaste',sel)}<div class="sticky"><button class="btn" data-a="on">${sel.length?`متابعة · ${sel.length===1?'قسم واحد':sel.length===2?'قسمان':sel.length+' أقسام'}`:'متابعة بكل الأقسام'}</button></div></div>`}
+  if(st===1){const D=swDeck(),i=Math.min(V.si||0,D.length-1),L=D[i],N=D[i+1];
+   const card=(B,k)=>`<div class="swc ${k}" data-id="${esc(B.id)}"><div class="swt" style="${coverStyle(B.title)}">${coverEl(B,'xl')}<span class="sws ok">${U.heart}يعجبني</span><span class="sws no">${U.x}لا</span></div><div class="swb"><span class="swg">${esc(B.genre||'')}</span><b>${esc(B.title)}</b><small>${esc(B.author||'')}</small><p>${esc(B.blurb||'')}</p></div></div>`;
+   return `${top}<div class="wrap ofit swp"><h1 class="oh">ماذا تحب أن تقرأ؟</h1><p class="mute">اسحب الكتاب يمينا إن أعجبك، ويسارا إن لم يعجبك. نرتّب لك المكتبة حسب ذوقك.</p><div class="swd">${N?card(N,'nx'):''}${card(L,'top')}</div><div class="swa"><button class="swn" data-a="sw" data-v="-1" aria-label="لا يعجبني">${U.x}</button><span class="swc2">${i+1} / ${D.length}</span><button class="swy" data-a="sw" data-v="1" aria-label="يعجبني">${U.heart}</button></div><button class="lk swk" data-a="swskip">${V.re?'رجوع للمكتبة':'تخطَّ هذه الخطوة'}</button></div>`}
   if(st===2)return `${top}<div class="wrap ofit"><h1 class="oh">كم كتابا تقرأ عادة في الشهر؟</h1><p class="mute">اختر ما يشبهك فعلا، ونقترح عليك هدفا يناسبك. لا يوجد جواب خاطئ.</p><div class="list orl">${RATES.map(x=>`<button class="opt ${G.rate===x[0]?'on':''}" data-a="orate" data-k="${x[0]}"><span class="rtb">${RATEB[x[0]]}<small>كتب</small></span><span class="tx"><b>${x[1]}</b><small>${x[2]}</small></span><span class="dot"></span></button>`).join('')}</div></div>`;
   if(st===3){const t=V.gtab||'min',sug=(GSUG[t]||{})[G.rate]||GSV[t][0];const cur=V.g!=null&&V.gtab===V.gt0?+V.g:sug;return `${top}<div class="wrap ofit ogoal"><h1 class="oh">هدفك اليومي</h1><p class="mute">اختر كيف تقيس قراءتك: بالوقت، أو بالدروس والمشاهد، أو بالكتب. اقترحنا لك هدفا حسب قراءتك.</p>${goalUI(t,cur,sug)}<div class="sticky"><button class="btn" data-a="on">متابعة</button></div></div>`}
   if(st===4){const cur=G.remind?.t||'';return `${top}<div class="wrap ofit"><h1 class="oh">تذكير يومي</h1><p class="mute">نرسل لك تنبيها واحدا في اليوم، فقط إن لم تقرأ بعد. اختر الوقت الذي يناسبك.</p><div class="list">${RTIMES.map(([t,a,b])=>`<button class="opt ${cur===t?'on':''}" data-a="ormd" data-k="${t}"><span class="dot"></span><span class="tx"><b>${a} · ${t}</b><small>${b}</small></span></button>`).join('')}</div><div class="sticky"><button class="btn" data-a="on">${cur?'متابعة':'لاحقا، بدون تذكير'}</button></div></div>`}
@@ -1379,19 +1385,30 @@ const VIEWS={
   </div>`;
  },
  lib(){
-  const my=myCats(),lk=V.lk||(my.length?'for':'all');
-  const card=L=>`<button class="shb" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small>${L.list.reduce((a,x)=>a+x.minutes,0)} دقيقة${inMine(L.id)?' · في كتبي':''}</small></button>`;
-  const shelf=(t,bs,act,k,sub)=>`<section class="lshf"><div class="sec"><h2>${esc(t)}</h2>${bs.length>3&&act?`<button class="lk" data-a="${act}" data-k="${k}"${sub?` data-s="${sub}"`:''}>عرض الكل</button>`:`<small>${bs.length?nBooks(bs.length):''}</small>`}</div><div class="shr">${bs.length?bs.map(card).join(''):`<div class="shsoon">${U.clock}<span><b>قريبا</b><small>نختار الآن أفضل الكتب لهذا القسم</small></span></div>`}</div></section>`;
-  const tile=(k,n,i,cnt)=>`<button class="lkt ${lk===k?'on':''} ${cnt===0?'soon':''}" data-a="lktab" data-k="${k}"><span class="cti">${i}</span><b>${esc(n)}</b></button>`;
-  const ban=(ic,t,sub,bs)=>{const top=bs[0]||LIBS[0];return `<div class="lban" style="${coverStyle(top.title)}">${STARBG}<span class="lbi">${ic}</span><span class="lbt"><b>${esc(t)}</b><small>${sub}</small></span>${bs.length?`<span class="fan">${bs.slice(0,3).map(L=>coverEl(L,'fn')).join('')}</span>`:''}</div>`};
-  let body='';
-  if(lk==='all'){const full=CATS.filter(c=>catBooks(c.k).length),soon=CATS.filter(c=>!catBooks(c.k).length);body=ban(LIBI,'كل الكتب',`${nBooks(LIBS.length)} في ${CATS.length} أقسام`,LIBS)+full.map(c=>shelf(c.n,catBooks(c.k),'lktab',c.k)).join('')+(soon.length?`<div class="shnote">${U.clock}<span>قريبا: ${soon.map(c=>esc(c.n)).join('، ')}</span></div>`:'')+`<div class="shadd">${ADDT}</div>`}
-  else if(lk==='for'){const fb=LIBS.filter(tasteMatch);body=ban(U.spark,'مختار لك',`حسب ذوقك · ${tasteLbl()}`,fb)+shelf('كتب تناسبك',fb)+my.map(k=>{const c=CATS.find(x=>x.k===k);return shelf(c.n,catBooks(k),'lktab',k)}).join('')+`<button class="lk shedit" data-a="staste">غيّر اختياراتك</button>`}
-  else{const c=CATS.find(x=>x.k===lk)||CATS[0],all=catBooks(c.k);body=ban(U[c.i],c.n,all.length?`${nBooks(all.length)} · ${c.subs.length} أقسام فرعية`:'نضيف كتب هذا القسم قريبا',all)+c.subs.map(([k,n])=>shelf(n,catBooks(c.k,k),'catsubv',c.k,k)).join('')}
-  return `<div class="fit"><header class="hdr lhdr"><div><h1>المكتبة</h1><div class="sub">${nBooks(LIBS.length)} · ${CATS.length} أقسام</div></div><button class="mylk" data-a="mine">${U.book}<span>مكتبتي</span>${S.books.length?`<i>${S.books.length}</i>`:''}</button></header><div class="wrap fitb">
-   <div class="lks">${my.length?tile('for','لك',U.spark,null):''}${tile('all','الكل',LIBI,LIBS.length)}${CATS.map(c=>tile(c.k,c.n,U[c.i],catBooks(c.k).length)).join('')}</div>
-   <div class="fits shs">${body}</div>
-  </div></div>`;
+  const my=myCats(),lk=V.lk||null,q=(V.q||'').trim();
+  const mins=L=>L.list.reduce((a,x)=>a+x.minutes,0);
+  const bcard=L=>`<button class="lbk" data-a="libv" data-id="${esc(L.id)}">${coverEl(L,'lg')}<b>${esc(L.title)}</b><small>${esc(L.author||'')}</small><span class="lbm">${U.clock}${mins(L)} د${inMine(L.id)?`<i>${U.check}</i>`:''}</span></button>`;
+  const grid=bs=>bs.length?`<div class="lbg">${bs.map(bcard).join('')}</div>`:`<div class="lbsoon">${U.clock}<b>قريبا</b><small>نختار الآن أفضل الكتب لهذا القسم</small></div>`;
+  const srch=`<label class="lsr">${U.search}<input id="lq" type="search" placeholder="ابحث عن كتاب أو كاتب" value="${esc(V.q||'')}" autocomplete="off">${q?`<button class="ib lsx" data-a="lqx" aria-label="مسح">${U.x}</button>`:''}</label>`;
+  const head=(t,sub,bk)=>`<header class="hdr lhdr">${bk?`<button class="ib" data-a="lhome" aria-label="رجوع">${IC.back}</button>`:''}<div style="flex:1;min-width:0"><h1>${esc(t)}</h1><div class="sub">${sub}</div></div><button class="mylk" data-a="mine">${U.book}<span>مكتبتي</span>${S.books.length?`<i>${S.books.length}</i>`:''}</button></header>`;
+  let top,body;
+  if(q){const n=q.toLowerCase(),r=LIBS.filter(L=>[L.title,L.author,L.orig,L.genre].some(x=>(x||'').toLowerCase().includes(n)));
+   top=head('المكتبة',`${nBooks(LIBS.length)} · ${CATS.length} أقسام`)+srch;
+   body=r.length?`<div class="lsres">${r.map(L=>`<button class="lrow" data-a="libv" data-id="${esc(L.id)}">${coverEl(L)}<span class="tx"><b>${esc(L.title)}</b><small>${esc(L.author||'')} · ${esc(L.genre||'')}</small></span><span class="lbm">${mins(L)} د</span></button>`).join('')}</div>`:`<div class="lbsoon">${U.search}<b>لا نتائج</b><small>جرّب اسما آخر أو تصفّح الأقسام</small></div>`}
+  else if(!lk){
+   const fb=LIBS.filter(L=>tasteMatch(L)),lv=likedIds();
+   const forB=lv.length?[...LIBS.filter(L=>lv.includes(L.id)),...fb.filter(L=>!lv.includes(L.id))]:fb;
+   const ctile=c=>{const bs=catBooks(c.k);return `<button class="lct ${bs.length?'':'soon'}" style="--cc:${CATC[c.k]||'#6A4AF0'}" data-a="lktab" data-k="${c.k}"><span class="lci">${U[c.i]}</span><b>${esc(c.n)}</b><small>${bs.length?nBooks(bs.length):'قريبا'}</small>${bs[0]?`<span class="lcv">${coverEl(bs[0],'fn')}</span>`:''}</button>`};
+   top=head('المكتبة',`${nBooks(LIBS.length)} · ${CATS.length} أقسام`)+srch;
+   body=`${(my.length||lv.length)?`<button class="lfor" data-a="lktab" data-k="for"><span class="lfi">${U.spark}</span><span class="tx"><b>مختار لك</b><small>${nBooks(forB.length)} حسب ذوقك</small></span><span class="fan">${forB.slice(0,3).map(L=>coverEl(L,'fn')).join('')}</span></button>`:''}<div class="sec lsec"><h2>تصفّح الأقسام</h2><button class="lk" data-a="lktab" data-k="all">كل الكتب</button></div><div class="lcg">${CATS.map(ctile).join('')}</div>`}
+  else if(lk==='for'||lk==='all'){
+   const lv=likedIds(),bs=lk==='all'?LIBS:[...LIBS.filter(L=>lv.includes(L.id)),...LIBS.filter(L=>!lv.includes(L.id)&&tasteMatch(L))];
+   top=head(lk==='all'?'كل الكتب':'مختار لك',lk==='all'?nBooks(bs.length):`حسب ذوقك · ${nBooks(bs.length)}`,1);
+   body=grid(bs)+(lk==='for'?`<button class="lk shedit" data-a="retaste">غيّر ذوقك</button>`:`<div class="shadd">${ADDT}</div>`)}
+  else{const c=CATS.find(x=>x.k===lk)||CATS[0],sub=V.sub||'',all=catBooks(c.k),bs=sub?catBooks(c.k,sub):all;
+   top=head(c.n,all.length?`${nBooks(all.length)} · ${c.subs.length} أقسام فرعية`:'نضيف كتب هذا القسم قريبا',1)+`<div class="lchips" style="--cc:${CATC[c.k]}"><button class="${sub?'':'on'}" data-a="lsub" data-s="">الكل</button>${c.subs.map(([k,n,i])=>{const m=catBooks(c.k,k).length;return `<button class="${sub===k?'on':''}" data-a="lsub" data-s="${k}">${U[i]}${esc(n)}${m?`<i>${m}</i>`:''}</button>`}).join('')}</div>`;
+   body=grid(bs)}
+  return `<div class="fit lib2">${top}<div class="wrap fitb"><div class="fits shs">${body}</div></div></div>`;
  },
  mine(){
   if(UX('mine'))return mine2();
@@ -1735,9 +1752,13 @@ const A={
  mine(){V={name:'mine',from:TABS.includes(V.name)?V.name:'me'};render()},
  lpback2(){V={name:V.from||'me'};render()},
  catsub(e){V.sub=e.dataset.k;render()},
- catv(e){V={name:'lib',lk:e.dataset.k};LASTCAT=e.dataset.k;render()},
- lktab(e){V.lk=e.dataset.k;LASTCAT=CATS.some(c=>c.k===V.lk)?V.lk:LASTCAT;render();const f=$('.shs');if(f)f.scrollTop=0;const t=$('.lkt.on');t&&t.scrollIntoView({inline:'center',block:'nearest'})},
- catsubv(e){V={name:'cat',k:e.dataset.k,sub:e.dataset.s};LASTCAT=e.dataset.k;render()},
+ catv(e){V={name:'lib',lk:e.dataset.k,sub:''};LASTCAT=e.dataset.k;render()},
+ lktab(e){V.lk=e.dataset.k;V.sub='';V.q='';if(CATS.some(c=>c.k===V.lk))LASTCAT=V.lk;render();const f=$('.shs');if(f)f.scrollTop=0},
+ lhome(){V={name:'lib'};render()},
+ lsub(e){V.sub=e.dataset.s;render()},
+ lqx(){V.q='';render();$('#lq')?.focus()},
+ retaste(){V={name:'onb',st:1,re:1};render()},
+ catsubv(e){V={name:'lib',lk:e.dataset.k,sub:e.dataset.s};LASTCAT=e.dataset.k;render()},
 
  libk(e){S.set.libk=e.dataset.k;save();const y=$('#scr').scrollTop;render();$('#scr').scrollTop=y},
  lpback(){V={name:V.from&&VIEWS[V.from]&&V.from!=='book'?V.from:'home'};render()},
@@ -1879,6 +1900,8 @@ Reply in ${langOf(b.lang)[2]} with JSON only: {"answer":"2 to 6 sentences","part
  ob(){V.st--;render()},
  othm(e){S.set.theme=e.dataset.k==='auto'?'':e.dataset.k;applyTheme();save();render()},
  async ormd(e){await setRemind(e.dataset.k);render()},
+ sw(e){swGo(+e.dataset.v)},
+ swskip(){if(V.re){V={name:'lib',lk:'for'};render();return}V.st=2;render()},
  otaste(e){const k=e.dataset.k,c=(V.cats||myCats()).slice();const i=c.indexOf(k);i<0?c.push(k):c.splice(i,1);V.cats=c;render()},
  staste(){$('#pop')?.remove();const d=document.createElement('div');d.className='pop-bg tpbg';d.id='pop';d.innerHTML=`<div class="tpop" role="dialog" aria-label="ماذا تحب أن تقرأ؟"><div class="tph"><h3>ماذا تحب أن تقرأ؟</h3><button class="ib tpx" data-a="tpclose" aria-label="إغلاق"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p>اختر قسما أو أكثر، ويمكنك التغيير في أي وقت.</p><div id="tsbox">${tasteCards('setaste')}</div><button class="btn rmok" data-a="tsok">احفظ</button></div>`;d.addEventListener('click',e=>{if(e.target===d)A.tpclose()});$('#app').appendChild(d)},
  fpdon(){A.tpclose();setTimeout(()=>A.donate(),220)},
@@ -1903,7 +1926,7 @@ function cardSheet(b){const cs=b.cards;if(!cs.length){sheet('بطاقات الم
  const c=cs[V.ci%cs.length];sheet('بطاقات المراجعة',`<p class="mute sm">البطاقة ${V.ci%cs.length+1} من ${cs.length} · اضغط على البطاقة لقلبها</p><div class="flash"><div class="fc" id="fc" data-a="flip"><div class="fr" dir="auto">${esc(c.front)}</div><div class="bkk" dir="auto">${esc(c.back)}</div></div></div><button class="btn ghost" data-a="cnext">البطاقة التالية</button>`)}
 function rerenderItem(){const s=$('#scr');const y=s.scrollTop;s.innerHTML=VIEWS.item();s.scrollTop=y}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||t.disabled)return;const f=A[t.dataset.a];if(f){e.preventDefault();f(t)}});
-document.addEventListener('input',e=>{if(e.target.id==='ex')V.exa=e.target.value});
+document.addEventListener('input',e=>{if(e.target.id==='ex')V.exa=e.target.value;if(e.target.id==='lq'){V.q=e.target.value;clearTimeout(window.__lq);window.__lq=setTimeout(()=>{if(V.name!=='lib')return;render();const i=$('#lq');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},180)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&e.target.id==='q'){e.preventDefault();A.sendq()}});
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)pickFile(f)});
 
@@ -1980,3 +2003,11 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bi
 window.addEventListener('appinstalled',()=>{$('#instbar')?.remove();document.documentElement.classList.remove('hasinst');toast('ثُبّت هامش على هاتفك')});
 Object.assign(A,{async instgo(){if(window.__bip){window.__bip.prompt();const r=await window.__bip.userChoice.catch(()=>null);window.__bip=null;if(r&&r.outcome==='accepted')A.instx(true);return}fpop('ثبّت هامش على هاتفك',`<ol class="insts"><li>اضغط زر المشاركة في أسفل Safari</li><li>اختر «إضافة إلى الشاشة الرئيسية»</li><li>اضغط «إضافة»، وسيظهر هامش مع تطبيقاتك</li></ol>`)},instx(keep){$('#instbar')?.remove();document.documentElement.classList.remove('hasinst');if(keep!==true){G.instHide=true;save()}}});
 setTimeout(instShow,1500)})();
+
+function swDone(){const lv=likedIds(),c=[];lv.forEach(id=>(BOOKCAT[id]||[]).forEach(x=>{const m=x.split('/')[0];if(!c.includes(m))c.push(m)}));S.set.cats=c;delete S.set.libk;save();if(V.re){V={name:'lib',lk:c.length?'for':null};render();toast(c.length?'رتّبنا المكتبة حسب ذوقك':'تم');return}V.st=2;V.si=0;render()}
+function swGo(v){const c=$('.swc.top');if(!c||c.dataset.busy)return;c.dataset.busy=1;const id=c.dataset.id;S.set.likes=S.set.likes||{};S.set.likes[id]=v;save();c.style.transition='transform .28s ease,opacity .28s';c.style.transform=`translateX(${v>0?130:-130}%) rotate(${v>0?18:-18}deg)`;c.style.opacity='0';setTimeout(()=>{V.si=(V.si||0)+1;if(V.si>=swDeck().length){V.si=0;swDone()}else render()},260)}
+(()=>{let c=null,x0=0,y0=0,dx=0;
+document.addEventListener('pointerdown',e=>{const t=e.target.closest('.swc.top');if(!t||e.target.closest('button'))return;c=t;x0=e.clientX;y0=e.clientY;dx=0;c.style.transition='none';c.setPointerCapture?.(e.pointerId)});
+document.addEventListener('pointermove',e=>{if(!c)return;dx=e.clientX-x0;const dy=(e.clientY-y0)*.2;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/18}deg)`;c.style.setProperty('--ok',Math.max(0,Math.min(1,dx/90)));c.style.setProperty('--no',Math.max(0,Math.min(1,-dx/90)))});
+const up=()=>{if(!c)return;const t=c;c=null;if(Math.abs(dx)>90){swGo(dx>0?1:-1)}else{t.style.transition='transform .25s ease';t.style.transform='';t.style.setProperty('--ok',0);t.style.setProperty('--no',0)}};
+document.addEventListener('pointerup',up);document.addEventListener('pointercancel',up)})();
