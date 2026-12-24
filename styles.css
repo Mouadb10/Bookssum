@@ -1081,3 +1081,9 @@ html[dir=ltr] .lct .lcv{transform:rotate(12deg)}
 .swy{background:linear-gradient(135deg,#7C5CFF,#4B2BC8);color:#fff}
 .swa .swc2{font-size:13px;color:var(--mute);min-width:44px;text-align:center}
 .swk{display:block;margin:8px auto 0}
+.lct{min-height:84px;padding:10px 12px}
+.lct .lci{width:32px;height:32px;border-radius:10px;margin-bottom:4px}.lct .lci svg{width:17px;height:17px}
+.lct b{max-width:72%;font-size:14px}
+.lct .lcv{bottom:-18px;inset-inline-end:-4px}.lct .lcv .cover.fn{width:40px;height:58px}
+.lfor{min-height:80px;padding:12px 14px}
+.lcg{gap:8px}
