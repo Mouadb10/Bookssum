@@ -1274,3 +1274,34 @@ html[dir=rtl] .sw3p i{margin-inline-start:0}
 .rvk.on.meh{background:#6B6680;border-color:#6B6680;color:#fff}
 .rvk.on.no{background:#D64545;border-color:#D64545;color:#fff}
 .rvn{display:block;margin-top:10px;font-size:12.5px;color:var(--mute);text-align:center}
+/* taste step 2 v4: colourful card like the first version, three round buttons */
+.sw4 .tstep{align-self:center;background:rgba(255,255,255,.18);color:#fff}
+.sw4 .oh{text-align:center}
+.swbg~.otop .sw3p{background:rgba(255,255,255,.22)}
+.swbg~.otop .sw3p i{background:#fff}
+.swbg~.otop .sw3n{color:rgba(255,255,255,.9)}
+.sw4 .swd{min-height:320px;flex:1;max-height:440px}
+.sw4a{gap:22px;margin-top:12px}
+.sw4a button{width:auto;height:auto;background:none!important;border:0!important;box-shadow:none!important;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0}
+.sw4a i{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;box-shadow:0 12px 24px -10px rgba(0,0,0,.45)}
+.sw4a i svg{width:27px;height:27px}
+.sw4a small{font-size:12px;font-weight:600;color:#fff;opacity:.9}
+.sw4a .swn i{background:#fff;color:#D64545}
+.sw4a .swm i{width:50px;height:50px;background:rgba(255,255,255,.22);color:#fff}
+.sw4a .swm i svg{width:23px;height:23px}
+.sw4a .swy i{background:#fff;color:#E4405C}
+.swbg~.sw4 .sw3h{color:rgba(255,255,255,.78)}
+/* review popup after a book */
+.rvpop{text-align:center;padding-top:0;overflow:hidden}
+.rvph{position:relative;display:grid;place-items:center;margin:0 -16px 14px;height:150px;background:linear-gradient(160deg,var(--c1),var(--c2));overflow:hidden}
+.rvph .stars{position:absolute;inset:0;width:100%;height:100%;opacity:.4}
+.rvpc .cover{width:84px;height:124px;border-radius:8px;box-shadow:0 14px 26px rgba(0,0,0,.4)}
+.rvpop h3{font-size:19px;line-height:1.45;margin-bottom:4px}
+.rvpop p{line-height:1.7}
+.rvpl{display:flex;flex-direction:column;gap:8px;margin:14px 0 4px}
+.rvpk{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:1.5px solid var(--line);background:transparent;font:inherit;font-weight:600;font-size:15px;color:var(--ink,inherit);text-align:start}
+.rvpk svg{width:22px;height:22px;flex:none}
+.rvpk.like{background:linear-gradient(135deg,#7C5CFF,#4B2BC8);color:#fff;border-color:transparent}
+.rvpk.no svg{color:#D64545}.rvpk.meh svg{color:#8A8599}
+.rvpop .lk{display:block;margin:8px auto 0;color:var(--mute)}
+.rvpt{display:block;font-size:14px;color:var(--mute);font-weight:600;margin:0 0 6px}

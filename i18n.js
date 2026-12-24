@@ -2318,5 +2318,13 @@ window.TR_X={
 "{n} كتب حسب ذوقك":["{n} livres selon tes goûts", "{n} books for your taste"],
 "{n} كتابا حسب ذوقك":["{n} livres selon tes goûts", "{n} books for your taste"],
 "كتاب واحد حسب ذوقك":["1 livre selon tes goûts", "1 book for your taste"],
-"كتابان حسب ذوقك":["2 livres selon tes goûts", "2 books for your taste"]
+"كتابان حسب ذوقك":["2 livres selon tes goûts", "2 books for your taste"],
+"مرّت مدة على هذه الرواية":["Ça fait un moment pour ce roman", "It's been a while with this novel"],
+"مرّت مدة على هذا الكتاب":["Ça fait un moment pour ce livre", "It's been a while with this book"],
+"أكملت الرواية":["Tu as fini le roman", "You finished the novel"],
+"أكملت الكتاب":["Tu as fini le livre", "You finished the book"],
+"هل أعجبتك الرواية؟":["Le roman t'a plu ?", "Did you like the novel?"],
+"هل أعجبك الكتاب؟":["Le livre t'a plu ?", "Did you like the book?"],
+"لا يهمّني هذا النوع":["Ce genre n'est pas pour moi", "This kind isn't for me"],
+"اسحب يمينا إن أعجبك ويسارا إن لم يعجبك. «لا يهمّني» إن كان هذا النوع ليس لك.":["Glisse à droite si tu aimes, à gauche sinon. « Pas pour moi » si ce genre n'est pas pour toi.", "Swipe right if you like it, left if you don't. “Not for me” if this kind isn't for you."]
 };
