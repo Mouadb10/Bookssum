@@ -1372,17 +1372,19 @@ html:has(.sw4) #scr{overflow:hidden}
 .swc.top.hint .swov.y{animation:swhy 2.4s ease-in-out .6s 1}.swc.top.hint .swov.n{animation:swhn 2.4s ease-in-out .6s 1}
 @keyframes swhy{0%,40%,100%{opacity:0}20%{opacity:.55}}@keyframes swhn{0%,40%,80%,100%{opacity:0}60%{opacity:.55}}
 @media (max-height:700px){.sw4 .swd{height:min(42vh,300px);min-height:240px}.sw4 .swc2 .swbl{-webkit-line-clamp:2}}
-/* bottom tabs v3 */
-#tabs{left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:7px 6px;border-radius:28px;gap:0;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:color-mix(in srgb,var(--card) 90%,transparent);box-shadow:0 18px 34px -16px rgba(36,18,94,.38),0 2px 6px rgba(36,18,94,.06)}
-#tabs button{min-height:56px;gap:4px;border-radius:20px;background:none!important;color:var(--mute);transition:color .2s,transform .15s}
-#tabs button:active{transform:scale(.94)}
-#tabs button span.i,#tabs button.on span.i{width:48px;height:32px;border-radius:99px!important;display:grid;place-items:center;padding:0!important;transition:background .25s,box-shadow .25s,color .25s}
-#tabs button svg{width:22px;height:22px}
-#tabs button b{font-size:11px;font-weight:600;letter-spacing:0}
-#tabs button.on span.i{background:linear-gradient(135deg,#7C5CFF,#4B2BC8)!important;color:#fff;box-shadow:0 8px 16px -8px rgba(75,43,200,.75)}
-#tabs button.on svg{color:#fff;stroke-width:2}
-#tabs button.on svg path,#tabs button.on svg circle{fill:rgba(255,255,255,.18)}
-#tabs button.on b{color:var(--acc);font-weight:700}
-html[data-theme=dark] #tabs{background:color-mix(in srgb,var(--card) 92%,transparent);border-color:rgba(255,255,255,.08);box-shadow:0 18px 34px -16px rgba(0,0,0,.7)}
-html[data-theme=dark] #tabs button.on{color:inherit}
-html[data-theme=dark] #tabs button.on b{color:#C9BDFF}
+/* bottom tabs v4: dark violet floating bar, active tab opens into a pill with its label */
+#tabs{display:flex!important;align-items:center;gap:4px;left:16px;right:16px;bottom:calc(14px + env(safe-area-inset-bottom,0px));height:66px;padding:8px;border-radius:33px;border:0;background:linear-gradient(135deg,#4B2BC8 0%,#3B1E8F 55%,#2A1772 100%);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 18px 36px -14px rgba(59,30,143,.65),inset 0 1px 0 rgba(255,255,255,.14)}
+#tabs[hidden]{display:none!important}
+#tabs button{flex:1 1 0;min-width:0;height:50px;min-height:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;border-radius:25px;padding:0 10px;background:transparent!important;color:rgba(255,255,255,.62);transition:flex-grow .35s cubic-bezier(.2,.9,.3,1),background .3s,color .3s,transform .15s}
+#tabs button:active{transform:scale(.93)}
+#tabs button span.i,#tabs button.on span.i{width:auto;height:auto;background:none!important;box-shadow:none!important;padding:0!important;display:grid;place-items:center}
+#tabs button svg{width:23px;height:23px;stroke-width:1.9}
+#tabs button b{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tabs button:not(.on) b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#tabs button.on{flex-grow:2.3;background:#fff!important;color:#3B1E8F;box-shadow:0 8px 18px -8px rgba(0,0,0,.45)}
+#tabs button.on svg{color:#3B1E8F;stroke-width:2.1}
+#tabs button.on svg path,#tabs button.on svg circle{fill:rgba(106,74,240,.16)}
+#tabs button.on b{color:#3B1E8F}
+#tabs button.on::after{content:"";position:absolute}
+html[data-theme=dark] #tabs{background:linear-gradient(135deg,#2E1C6E 0%,#20134F 60%,#170E38 100%);box-shadow:0 18px 36px -14px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08)}
+html[data-theme=dark] #tabs button.on{background:#EDE7FF!important}
