@@ -1508,3 +1508,4 @@ html:has(.tsw) #scr{padding-bottom:env(safe-area-inset-bottom,0px)}
 [data-theme=dark] .tsw .tsc.on{background:color-mix(in srgb,var(--cc) 22%,#1E1A2E);border-color:var(--cc)}
 [data-theme=dark] .tsw .olb svg{color:#B6A3FF}
 [data-theme=dark] .tsw .obell:not(.og){background:#1E1A2E;color:#B6A3FF}
+.tsw .tsbot{margin-top:12px}
