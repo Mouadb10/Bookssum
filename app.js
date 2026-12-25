@@ -1486,7 +1486,7 @@ const VIEWS={
   const wf=`<div class="ctwf" aria-hidden="true">${[0,1,2,3,4].map(i=>`<div class="ctwr"><i class="ctwc"></i><span><i style="width:${70-i*6}%"></i><i style="width:${46+i*5}%"></i><i style="width:${58-i*4}%"></i></span></div>`).join('')}</div>`;
   const f=[[IC.users,'نوادي خاصة وعامة','مع أصدقائك أو مع قرّاء جدد'],[U.book,'كتاب واحد للجميع','الكل يقرأ نفس الفصل'],[U.bulb,'نقاش لكل فصل','شارك فكرتك واقرأ غيرك'],[U.chart,'تقدّم كل عضو','وتحدّيات وشارات']];
   return `${tb2('نوادي القراءة','اقرأ مع غيرك وناقش كل فصل')}<div class="wrap clubs ctz">${wf}<div class="ctfg">
-   <span class="clbadge">${U.clock}قريبا</span><h2 class="ctt">اقرأ كتابا واحدا مع أصدقائك</h2>
+   <span class="clbadge">${U.clock}قريبا</span><b class="ctt">اقرأ كتابا واحدا مع أصدقائك</b>
    <div class="ctg">${f.map(([i,t,d])=>`<div class="ctc"><span class="clfi">${i}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
    <button class="btn gold" data-a="clubnotify">${G.clubN?'سنخبرك عند الإطلاق':'نبّهني عند الإطلاق'}</button></div>
   </div>`;

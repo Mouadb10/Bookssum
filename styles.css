@@ -1920,3 +1920,7 @@ html:not([data-theme=dark]) .swbg~.otop .osg i{background:rgba(106,74,240,.15)}h
 .ctc b{font-size:13.5px}
 .ctc small{font-size:11.5px;color:var(--mute);line-height:1.35}
 .ctfg .btn{width:100%}
+.ctz{align-items:flex-end}
+.ctwf{opacity:.75;filter:blur(1px);-webkit-mask-image:linear-gradient(#000 0,#000 30%,transparent 70%);mask-image:linear-gradient(#000 0,#000 30%,transparent 70%)}
+.ctfg{background:color-mix(in srgb,var(--bg) 88%,transparent)}
+.ctt{display:block;font-size:20px;font-weight:700;line-height:1.35}
