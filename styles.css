@@ -1927,3 +1927,5 @@ html:not([data-theme=dark]) .swbg~.otop .osg i{background:rgba(106,74,240,.15)}h
 .ctz{flex-direction:column;justify-content:flex-end;align-items:stretch}
 .ctt{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
 .ctt::before,.ctt::after{display:none!important}
+:root:not([data-theme=dark]) .ctfg .clbadge{background:#F6E3B4!important;color:#7A4E00!important}
+:root:not([data-theme=dark]) .ctfg .clbadge svg{color:#7A4E00!important;stroke:#7A4E00}
