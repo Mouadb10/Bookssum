@@ -1924,3 +1924,6 @@ html:not([data-theme=dark]) .swbg~.otop .osg i{background:rgba(106,74,240,.15)}h
 .ctwf{opacity:.75;filter:blur(1px);-webkit-mask-image:linear-gradient(#000 0,#000 30%,transparent 70%);mask-image:linear-gradient(#000 0,#000 30%,transparent 70%)}
 .ctfg{background:color-mix(in srgb,var(--bg) 88%,transparent)}
 .ctt{display:block;font-size:20px;font-weight:700;line-height:1.35}
+.ctz{flex-direction:column;justify-content:flex-end;align-items:stretch}
+.ctt{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+.ctt::before,.ctt::after{display:none!important}
