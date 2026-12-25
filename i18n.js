@@ -2553,3 +2553,5 @@ window.TR_X={
 "تأسيس نادٍ":["Club fondé", "Club founded"]
 };
 Object.assign(window.TR_X,{"اقرأ الكتاب كاملا":["Lire le livre complet","Read the full book"],"مجانا في المكتبة الشاملة":["Gratuit sur al-Maktaba al-Shamela","Free on al-Maktaba al-Shamela"],"استعره أو تصفّحه في Open Library":["Empruntez-le ou feuilletez-le sur Open Library","Borrow or browse it on Open Library"]});
+Object.assign(window.TR_X,{"الكتب":["Livres","Books"],"طريقة القراءة":["Façon de lire","How you read"],"هدفي اليومي":["Mon objectif du jour","My daily goal"],"التطبيق":["Application","App"],"حول هامش":["À propos de Hamish","About Hamish"]});
+Object.assign(window.TR_X,{"الكتاب كاملا":["Livre complet","Full book"]});
