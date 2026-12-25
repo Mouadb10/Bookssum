@@ -1482,14 +1482,13 @@ const VIEWS={
   </div>`;
  },
  clubs(){
-  const sk=(w)=>`<i class="sk" style="width:${w}"></i>`;
-  const club=(n,b,m,c)=>`<div class="clc"><span class="clcv" style="--cc:${c}">${U.book}</span><span class="tx"><b>${n}</b><small>${b}</small><span class="clm">${[0,1,2].map(i=>`<i style="--k:${i}"></i>`).join('')}<em>${m}</em></span></span><span class="clsoon">قريبا</span></div>`;
-  return `${tb2('نوادي القراءة','اقرأ مع غيرك وناقش كل فصل')}<div class="wrap clubs">
-   <div class="clhero"><span class="clbadge">${U.clock}قريبا</span><b>اقرأ كتابا واحدا مع أصدقائك</b><p>أنشئ ناديا، ادعُ أصدقاءك، واقرأوا نفس الكتاب في نفس الأسبوع. لكل فصل نقاش صغير، وتقدّم الجميع ظاهر.</p><button class="btn gold" data-a="clubnotify">${G.clubN?'سنخبرك عند الإطلاق':'نبّهني عند الإطلاق'}</button></div>
-   <div class="sec"><h2>نظرة أولى</h2></div>
-   <div class="clpv">${club('نادي آسفي للقراءة','«العادات الذرية» · الفصل 3','12 عضوا يقرؤون الآن','#6A4AF0')}${club('قرّاء الفجر','«الفوائد» لابن القيم','8 أعضاء · لقاء الجمعة','#1F7A6E')}${club('نادي المال والأعمال','«سيكولوجية المال»','24 عضوا · نادٍ عام','#B8862E')}</div>
-   <div class="sec"><h2>ما الذي ستجده</h2></div>
-   <div class="clfl">${[[IC.users,'نوادي خاصة وعامة','ادعُ أصدقاءك أو انضم لنادٍ مفتوح'],[U.book,'كتاب واحد كل شهر','الكل يقرأ نفس الكتاب في نفس الوقت'],[U.bulb,'نقاش لكل فصل','شارك فكرتك واقرأ آراء الآخرين'],[U.chart,'تقدّم كل عضو','ترى أين وصل كل واحد'],[U.trophy,'تحدّيات شهرية','شارات خاصة لمن يكمل']].map(([i,t,d])=>`<div class="clf"><span class="clfi">${i}</span><span class="tx"><b>${t}</b><small>${d}</small></span></div>`).join('')}<div class="clmore">${U.spark||U.star}<span>والمزيد قريبا</span></div></div>
+  /* «قريبا»: faded wireframe of the club screens behind, 4 feature cards and the notify button on top (fits one screen) */
+  const wf=`<div class="ctwf" aria-hidden="true">${[0,1,2,3,4].map(i=>`<div class="ctwr"><i class="ctwc"></i><span><i style="width:${70-i*6}%"></i><i style="width:${46+i*5}%"></i><i style="width:${58-i*4}%"></i></span></div>`).join('')}</div>`;
+  const f=[[IC.users,'نوادي خاصة وعامة','مع أصدقائك أو مع قرّاء جدد'],[U.book,'كتاب واحد للجميع','الكل يقرأ نفس الفصل'],[U.bulb,'نقاش لكل فصل','شارك فكرتك واقرأ غيرك'],[U.chart,'تقدّم كل عضو','وتحدّيات وشارات']];
+  return `${tb2('نوادي القراءة','اقرأ مع غيرك وناقش كل فصل')}<div class="wrap clubs ctz">${wf}<div class="ctfg">
+   <span class="clbadge">${U.clock}قريبا</span><h2 class="ctt">اقرأ كتابا واحدا مع أصدقائك</h2>
+   <div class="ctg">${f.map(([i,t,d])=>`<div class="ctc"><span class="clfi">${i}</span><b>${t}</b><small>${d}</small></div>`).join('')}</div>
+   <button class="btn gold" data-a="clubnotify">${G.clubN?'سنخبرك عند الإطلاق':'نبّهني عند الإطلاق'}</button></div>
   </div>`;
  },
  notes(){return notesV()},
@@ -2261,7 +2260,7 @@ Object.assign(A,{
 });
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='cbq'){V.cq=e.target.value;const p=e.target.selectionStart;render();const i=$('#cbq');if(i){i.focus();i.setSelectionRange(p,p)}}});
 /* Book Clubs work only on the test copies; the live app shows the «قريبا» preview */
-const CLUBS_ON=/-git-|localhost|githack|^127\./.test(location.hostname)||/\/test\//.test(location.pathname);
+const CLUBS_ON=(/-git-|localhost|githack|^127\./.test(location.hostname)||/\/test\//.test(location.pathname))&&!/[?&]teaser/.test(location.search);
 if(CLUBS_ON)VIEWS.clubs=clubsV;
 setTimeout(()=>{const q=new URLSearchParams(location.search).get('club');if(CLUBS_ON&&q&&G.onb){V={name:'clubs'};render();A.cljoin();const i=$('#cbjc');if(i)i.value=q.toUpperCase()}},600);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='cbmsg'){e.preventDefault();A.clsend()}});

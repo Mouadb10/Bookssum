@@ -1906,3 +1906,17 @@ html:not([data-theme=dark]) .swbg~.otop .osg i{background:rgba(106,74,240,.15)}h
 .lpbtn .lpfull{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;border-radius:16px;text-decoration:none;font-size:11px;font-weight:600;line-height:1.2;text-align:center;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.24)!important;box-shadow:none!important}
 .lpbtn .lpfull svg{width:18px;height:18px}
 .lpbtn .lpfull span{display:block;font-size:11px;font-weight:600;opacity:.92}
+/* Book Clubs «قريبا» teaser: wireframe behind, cards on top */
+.ctz{position:relative;min-height:calc(100dvh - 210px);display:flex;align-items:center;overflow:hidden}
+.ctwf{position:absolute;inset:0;display:flex;flex-direction:column;gap:10px;padding:4px 0;filter:blur(1.5px);opacity:.45;pointer-events:none;-webkit-mask-image:linear-gradient(#000 0,#000 40%,transparent 95%);mask-image:linear-gradient(#000 0,#000 40%,transparent 95%)}
+.ctwr{display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.ctwc{width:46px;height:64px;border-radius:8px;background:linear-gradient(160deg,var(--a1),var(--a2));opacity:.55;flex:none}
+.ctwr span{flex:1;display:flex;flex-direction:column;gap:7px}
+.ctwr span i{display:block;height:9px;border-radius:6px;background:var(--line)}
+.ctfg{position:relative;width:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:18px 14px;border-radius:24px;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line)}
+.ctt{margin:0;font-size:20px;line-height:1.35}
+.ctg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.ctc{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.ctc b{font-size:13.5px}
+.ctc small{font-size:11.5px;color:var(--mute);line-height:1.35}
+.ctfg .btn{width:100%}
