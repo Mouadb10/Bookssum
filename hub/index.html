@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>اللوحة الموحدة</title>
+<meta name="claude:search" content="A preview of one admin and reseller dashboard that gathers two business apps, a tutoring-center system and a restaurant system, in one place. The admin sees every client of both apps in one list, combined money, per-client features and all resellers; a reseller sees their own clients and commission across both apps. Phone-first, Arabic with French and English, sample data only.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F2F3F7,#0C0E14);--card:light-dark(#fff,#161A24);--soft:light-dark(#EBEDF3,#1E2330);--ink:light-dark(#141824,#E9ECF4);--mut:light-dark(#646B7D,#9AA2B5);--line:light-dark(#E0E3EB,#2A3040);
+--hub:light-dark(#1F1B3A,#ECE8FF);--hubB:#1F1B3A;--acc:light-dark(#E2483D,#FF7A6E);--accS:light-dark(#FDE6E3,#3A1C19);
+--ok:light-dark(#137A52,#4CD39B);--okS:light-dark(#DFF4EA,#10291F);--bad:light-dark(#C0341F,#FF7A66);--badS:light-dark(#FDE5E0,#331512);--warn:light-dark(#8A5D00,#F0C35A);--warnS:light-dark(#FCF0D3,#2E2510);
+--mk:#1B2A55;--mkA:#E2B857;--cz:#0D5A4D;--czA:#F5B841;--jw:#5A2A82;--jwA:#F06BA8;
+--r:18px;--sh:0 1px 2px rgb(20 24 36/.05),0 10px 26px -14px rgb(20 24 36/.25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+h1,h2,h3{margin:0;line-height:1.15}
+.mut{color:var(--mut)}small{font-size:13px}
+.ltr{direction:ltr;unicode-bidi:isolate}
+/* top bar */
+.top{position:sticky;top:0;z-index:5;background:var(--hubB);color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px}
+.top .brand{display:flex;align-items:center;gap:10px;flex:1}
+.top b{font-size:17px}.top small{opacity:.75;display:block;font-size:12.5px}
+.logo{width:38px;height:38px;border-radius:12px;flex:none}
+.lg{display:flex;background:rgb(255 255 255/.12);border-radius:12px;padding:3px}
+.lg button{min-width:36px;height:34px;border-radius:9px;font-size:13px;font-weight:600;color:#fff;opacity:.75}
+.lg button.on{background:#fff;color:var(--hubB);opacity:1}
+.out{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgb(255 255 255/.12)}
+.demo{background:var(--warnS);color:var(--warn);text-align:center;font-size:13px;padding:6px 12px}
+/* layout */
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:0 auto}
+main{padding:16px 16px 96px;display:grid;gap:16px;align-content:start}
+nav.tabs{position:fixed;inset-inline:0;bottom:0;z-index:4;background:var(--card);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;display:grid;justify-items:center;gap:2px;padding:6px 2px;border-radius:12px;font-size:12px;color:var(--mut);min-height:52px}
+nav.tabs button.on{color:var(--ink);background:var(--soft);font-weight:600}
+@media(min-width:900px){.wrap{grid-template-columns:230px minmax(0,1fr)}
+ nav.tabs{position:sticky;top:58px;height:calc(100vh - 90px);flex-direction:column;gap:4px;border:0;background:none;padding:16px 0 16px 0;padding-inline-start:16px}
+ nav.tabs button{flex:none;display:flex;gap:10px;font-size:15px;padding:12px 14px;justify-content:start}
+ main{padding:16px 16px 40px}}
+.hd{display:flex;align-items:end;gap:12px;flex-wrap:wrap}
+.hd h1{font-size:clamp(24px,4.5vw,34px);flex:1}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.big{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.fig small{color:var(--mut);display:block}
+.fig b{font-size:clamp(26px,5vw,34px);font-weight:700;display:block;line-height:1.1;margin:4px 0 2px}
+.fig.acc{background:var(--hubB);color:#fff}.fig.acc small{color:#fff;opacity:.75}
+.app{display:grid;gap:10px;border-top:6px solid var(--c)}
+.app .h{display:flex;align-items:center;gap:10px}.app .h b{font-size:18px;flex:1}
+.ico{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center}
+.app .row{display:flex;justify-content:space-between;gap:8px}
+.soon{border:2px dashed var(--line);box-shadow:none;background:none;display:grid;gap:8px;align-content:center}
+.bar{height:8px;border-radius:9px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--c,var(--ok))}
+/* chips, inputs, buttons */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:40px;padding:0 14px;border-radius:20px;background:var(--card);box-shadow:var(--sh);font-size:14px;display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--hubB);color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.in{height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;width:100%;font-size:16px}
+.btn{height:46px;padding:0 18px;border-radius:14px;background:var(--hubB);color:#fff;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.s{height:38px;padding:0 12px;font-size:14px;border-radius:11px}
+.btn.g{background:var(--soft);color:var(--ink)}
+.btn.r{background:var(--badS);color:var(--bad)}
+.btn.ok{background:var(--okS);color:var(--ok)}
+.btn.w{width:100%}
+.pill{font-size:12.5px;padding:3px 9px;border-radius:9px;background:var(--soft);white-space:nowrap;font-weight:500}
+.pill.ok{background:var(--okS);color:var(--ok)}.pill.bad{background:var(--badS);color:var(--bad)}.pill.warn{background:var(--warnS);color:var(--warn)}
+.tag{font-size:12px;padding:2px 8px;border-radius:8px;color:#fff;background:var(--c);white-space:nowrap}
+/* lists */
+.list{display:grid;gap:8px}
+.li{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px;box-shadow:var(--sh);text-align:start;width:100%}
+.li .tx{flex:1;display:grid;gap:3px}.li .tx b{font-weight:600}
+.av{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--c,var(--hubB));font-size:18px}
+.mon{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.alert{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.alert:first-of-type{border-top:0}
+.alert .tx{flex:1}
+.months{display:grid;gap:8px}
+.mrow{display:grid;grid-template-columns:56px minmax(0,1fr) 90px;align-items:center;gap:10px;font-size:14px}
+.mrow .bar{height:14px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.leg span{display:flex;align-items:center;gap:6px}
+/* sheet */
+.veil{position:fixed;inset:0;background:rgb(10 12 20/.5);z-index:10;display:flex;align-items:end;justify-content:center}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:94vh;border-radius:24px 24px 0 0;padding:16px;display:grid;gap:14px;overflow:auto;align-content:start}
+@media(min-width:700px){.veil{align-items:center}.sheet{border-radius:24px}}
+.sh{display:flex;align-items:center;gap:12px}.sh .tx{flex:1}.sh h2{font-size:21px}
+.x{width:42px;height:42px;border-radius:13px;background:var(--soft);display:grid;place-items:center;flex:none}
+.seg{display:flex;background:var(--soft);border-radius:13px;padding:3px}
+.seg button{flex:1;height:38px;border-radius:10px;font-size:14px;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink);font-weight:600;box-shadow:var(--sh)}
+.feat{display:grid;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.feat:first-child{border-top:0}
+.feat .t{display:flex;justify-content:space-between;gap:8px}
+.f3{display:flex;background:var(--soft);border-radius:11px;padding:3px}
+.f3 button{flex:1;height:36px;border-radius:9px;font-size:13px;color:var(--mut)}
+.f3 button.on{background:var(--card);color:var(--ink);font-weight:600}
+.f3 button.on.on2{background:var(--okS);color:var(--ok)}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;font-size:15px}
+.kv span{color:var(--mut)}
+label.f{display:grid;gap:6px;font-size:14px}label.f>span{color:var(--mut)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sug{background:var(--okS);color:var(--ok);border-radius:14px;padding:12px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.sug b{font-size:22px}
+/* login */
+.login{min-height:calc(100vh - 92px);display:grid;place-items:center;padding:20px 16px}
+.lbox{width:min(460px,100%);display:grid;gap:16px}
+.lhero{background:var(--hubB);color:#fff;border-radius:24px;padding:22px;display:grid;gap:14px}
+.lhero h1{font-size:clamp(26px,6vw,36px)}
+.apps3{display:flex;gap:10px;flex-wrap:wrap}
+.apps3 span{display:flex;align-items:center;gap:8px;background:rgb(255 255 255/.1);border-radius:12px;padding:6px 10px 6px 6px;font-size:14px}
+[dir=rtl] .apps3 span{padding:6px 6px 6px 10px}
+.door{display:grid;gap:10px}
+.door h2{font-size:18px}
+.gbtn{height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;width:100%}
+/* phone mock */
+.phone{width:min(300px,100%);margin:0 auto;border-radius:34px;border:9px solid #12141c;background:var(--card);overflow:hidden;box-shadow:var(--sh)}
+.ph{background:var(--c);color:#fff;padding:14px;display:flex;align-items:center;gap:10px}
+.ph b{flex:1}
+.pb{padding:12px;display:grid;gap:8px;min-height:330px;align-content:start}
+.pt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pt div{background:var(--soft);border-radius:12px;padding:10px}.pt b{display:block;font-size:20px}
+.pr{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px;font-size:14px}
+.pr i{width:28px;height:28px;border-radius:9px;background:var(--c);opacity:.85;flex:none}
+.pr span{flex:1}
+.toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--hubB);color:#fff;padding:10px 16px;border-radius:14px;z-index:20;font-size:14px}
+@media(min-width:900px){.toast{bottom:30px}}
+.empty{padding:20px;text-align:center}
+.demo.live{background:var(--okS);color:var(--ok)}
+.in.big{height:62px;font-size:26px;font-weight:600;text-align:center;letter-spacing:.12em;border-radius:16px}
+.glink{justify-self:center;display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);padding:10px 14px;border-radius:12px;min-height:44px}
+.glink:hover{background:var(--soft)}
+a.btn{text-decoration:none}
+
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:24px">…</p></div>
+<script src="config.js"></script>
+<script>
+{
+/* ================= apps registry: add one row here to add an app ================= */
+const APPS = [
+  { id: 'mk', name: 'مركزي', nameL: 'Markazi', c: 'var(--mk)', units: ['مراكز', 'Centres', 'Centers'], states: ['hidden', 'on'], url: 'https://markazi-seven.vercel.app',
+    icon: '<path d="M12 4 21 8 12 12 3 8z" fill="#E2B857"/><path d="M7 10.5v3.6c0 1.3 2.2 2.4 5 2.4s5-1.1 5-2.4v-3.6l-5 2.2z" fill="#C79A3F"/><path d="M19 9v5" stroke="#E2B857" stroke-width="1.6" stroke-linecap="round"/>',
+    kinds: ['system', 'addon', 'other'], pricing: 'mk',
+    roles: [['mgr', ['المدير', 'Directeur', 'Manager']], ['tch', ['الأستاذ', 'Professeur', 'Teacher']], ['sub', ['المشترك', 'Abonné', 'Subscriber']]] },
+  { id: 'cz', name: 'Caisify', nameL: 'Caisify', c: 'var(--cz)', units: ['مطاعم', 'Restaurants', 'Restaurants'], states: ['hidden', 'shown', 'on'], url: 'https://caisify.vercel.app',
+    icon: '<path d="M4.5 15.5Q4.5 8 12 7.6q7.5.4 7.5 7.9z" fill="#F5B841"/><circle cx="12" cy="6.2" r="1.4" fill="#F5B841"/><rect x="3" y="16.4" width="18" height="1.8" rx=".9" fill="#E08A2A"/>',
+    kinds: ['deposit', 'rest', 'maint'], pricing: 'cz',
+    roles: [['cus', ['الزبون', 'Client', 'Customer']], ['wai', ['النادل', 'Serveur', 'Waiter']], ['kit', ['المطبخ', 'Cuisine', 'Kitchen']], ['tll', ['الصندوق', 'Caisse', 'Till']], ['own', ['المالك', 'Propriétaire', 'Owner']]] },
+  { id: 'jw', name: 'جولة', nameL: 'Jawla', soon: true, c: 'var(--jw)', units: ['صالات ألعاب', 'Salles de jeux', 'Game lounges'], states: [], kinds: [], roles: [],
+    icon: '<rect x="4" y="8" width="16" height="9" rx="4.5" fill="#F06BA8"/><path d="M8 11v3M6.5 12.5h3" stroke="#5A2A82" stroke-width="1.5" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1" fill="#5A2A82"/><circle cx="17" cy="13.5" r="1" fill="#5A2A82"/>' }
+];
+const LIVE = APPS.filter(a => !a.soon);
+const FL = {
+  wa_auto: ['تذكير واتساب تلقائي', 'Rappels WhatsApp auto', 'Auto WhatsApp reminders'], adv_reports: ['تقارير متقدمة', 'Rapports avancés', 'Advanced reports'], online_signup: ['التسجيل عبر الإنترنت', 'Inscription en ligne', 'Online sign-up'], multi_center: ['عدة مراكز بحساب واحد', 'Plusieurs centres', 'Several centers'], teacher_pay: ['أجور الأساتذة', 'Paie des profs', 'Teacher pay'],
+  qr: ['طلب الزبون بالـ QR', 'Commande QR', 'QR ordering'], cashier: ['شاشة الصندوق', 'Écran caisse', 'Cashier screen'], pos: ['الربط مع صندوق آخر', 'Caisse externe', 'External POS link'], print: ['طابعة المطبخ', 'Imprimante cuisine', 'Kitchen printer'], stats: ['إحصائيات مفصّلة', 'Statistiques détaillées', 'Detailed stats'], langs: ['القائمة بأربع لغات', 'Menu en 4 langues', 'Menu in 4 languages'], import: ['القائمة من صورة', 'Menu depuis photo', 'Menu from photo'], dlv: ['التوصيل والاستلام', 'Livraison', 'Delivery & pickup'], page: ['صفحة الطلب أونلاين', 'Page de commande', 'Online order page'], shift: ['حصيلة النوبة', 'Bilan de service', 'Shift handover'], bar: ['شاشة البار', 'Écran bar', 'Bar screen'], days: ['أطباق حسب اليوم', 'Plats par jour', 'Dishes by day'], badge: ['الدخول بشارة QR', 'Badge QR', 'Badge sign-in']
+};
+
+/* ================= strings: [ar, fr, en] ================= */
+const T = {
+  hub: ['اللوحة الموحدة', 'Tableau unifié', 'Unified hub'], sys: ['كل تطبيقاتك في مكان واحد', 'Toutes vos applis au même endroit', 'All your apps in one place'],
+  demo: ['معاينة ببيانات تجريبية · لا شيء يُحفظ', 'Aperçu avec données d’exemple · rien n’est enregistré', 'Preview with sample data · nothing is saved'],
+  liveBar: ['بيانات حقيقية · كل تعديل يُحفظ مباشرة في التطبيقين', 'Données réelles · chaque modification est enregistrée', 'Real data · every change is saved right away'],
+  selPrev: ['صفحة البائع ما زالت معاينة ببيانات تجريبية', 'Page revendeur : aperçu avec données d’exemple', 'Reseller page is still a preview with sample data'],
+  welcome: ['مرحبا بك', 'Bienvenue', 'Welcome'], codeT: ['أدخل رمزك', 'Entrez votre code', 'Enter your code'], codeH: ['الرمز الذي سلّمته لك الإدارة', 'Le code qu’on vous a donné', 'The code you were given'],
+  google: ['أو الدخول بحساب Google', 'ou continuer avec Google', 'or continue with Google'],
+  code: ['الرمز', 'Code', 'Code'], enter: ['دخول', 'Entrer', 'Sign in'], badCode: ['هذا الرمز غير صحيح', 'Code incorrect', 'Wrong code'],
+  tryCode: ['للتجربة: AHMED123 · وGoogle يفتح لوحة الإدارة', 'Essai : AHMED123 · Google ouvre l’admin', 'Try: AHMED123 · Google opens the admin side'],
+  noLink: ['هذا الحساب غير مرتبط بأي رمز. اطلب رمزك من الإدارة.', 'Ce compte n’est lié à aucun code.', 'This account isn’t linked to any code. Ask for your code.'],
+  t_home: ['الرئيسية', 'Accueil', 'Home'], t_cli: ['الزبناء', 'Clients', 'Clients'], t_sel: ['البائعون', 'Revendeurs', 'Resellers'], t_money: ['الأموال', 'Argent', 'Money'], t_feat: ['الميزات', 'Fonctions', 'Features'], t_prev: ['المعاينة', 'Aperçus', 'Previews'], t_add: ['زبون جديد', 'Nouveau client', 'New client'],
+  hello: ['مرحبا معاذ', 'Bonjour Mouad', 'Hi Mouad'], helloS: ['مرحبا', 'Bonjour', 'Hi'],
+  got: ['المقبوض', 'Encaissé', 'Received'], left: ['الباقي عند الزبناء', 'Reste à encaisser', 'Still owed by clients'], commDue: ['عمولة البائعين', 'Commissions revendeurs', 'Reseller commission'], month: ['هذا الشهر', 'Ce mois', 'This month'],
+  sold: ['المبيع', 'Vendu', 'Sold'], active: ['نشط', 'Actif', 'Active'], susp: ['موقوف', 'Suspendu', 'Suspended'], test: ['تجريبي', 'Test', 'Test'],
+  soon: ['قريبا', 'Bientôt', 'Soon'], soonH: ['تطبيق جديد يُضاف هنا بسطر واحد، ويظهر في كل الصفحات تلقائيا', 'Une nouvelle appli s’ajoute ici en une ligne', 'A new app is added here in one line and shows up everywhere'],
+  alerts: ['يحتاجك الآن', 'À traiter', 'Needs you'], noAlerts: ['لا شيء ينتظرك', 'Rien en attente', 'Nothing waiting'],
+  reqFeat: ['يطلب ميزة', 'demande une fonction', 'asks for a feature'], approve: ['تفعيل', 'Activer', 'Turn on'], refuse: ['رفض', 'Refuser', 'Decline'],
+  newBy: ['زبون جديد أضافه', 'Nouveau client ajouté par', 'New client added by'], seen: ['تمت', 'Vu', 'Seen'],
+  pay: ['تسجيل دفعة', 'Ajouter un paiement', 'Record a payment'], months6: ['المقبوض في آخر 6 أشهر', 'Encaissé sur 6 mois', 'Received over 6 months'],
+  all: ['الكل', 'Tous', 'All'], search: ['ابحث بالاسم أو المدينة أو الرمز', 'Nom, ville ou code', 'Name, city or code'], onlyOwe: ['عليهم الباقي', 'Avec reste', 'Still owing'],
+  none: ['لا يوجد', 'Aucun', 'None'], seller: ['البائع', 'Revendeur', 'Reseller'], me: ['بدون بائع (أنا)', 'Sans revendeur (moi)', 'No reseller (me)'],
+  d_info: ['المعلومات', 'Infos', 'Details'], d_money: ['الأموال', 'Argent', 'Money'], d_feat: ['الميزات', 'Fonctions', 'Features'],
+  city: ['المدينة', 'Ville', 'City'], owner: ['بريد المالك', 'E-mail du propriétaire', 'Owner e-mail'], since: ['منذ', 'Depuis', 'Since'], price: ['الثمن المتفق عليه', 'Prix convenu', 'Agreed price'], fprice: ['الثمن', 'Prix', 'Price'],
+  paid: ['المدفوع', 'Payé', 'Paid'], rest: ['الباقي', 'Reste', 'Left'], amount: ['المبلغ', 'Montant', 'Amount'], kind: ['النوع', 'Type', 'Type'],
+  k_deposit: ['تسبيق', 'Acompte', 'Deposit'], k_rest: ['الباقي', 'Solde', 'Balance'], k_maint: ['الصيانة', 'Maintenance', 'Maintenance'], k_system: ['ثمن النظام', 'Système', 'System'], k_addon: ['ميزة إضافية', 'Option', 'Add-on'], k_other: ['أخرى', 'Autre', 'Other'],
+  openApp: ['فتح التطبيق', 'Ouvrir l’appli', 'Open the app'], suspend: ['إيقاف', 'Suspendre', 'Suspend'], resume: ['إعادة التشغيل', 'Réactiver', 'Resume'],
+  f_hidden: ['مخفية', 'Masquée', 'Hidden'], f_off: ['غير مفعّلة', 'Inactive', 'Off'], f_shown: ['معروضة للطلب', 'Proposée', 'Offered'], f_on: ['مفعّلة', 'Active', 'On'], free: ['مجانية', 'Gratuite', 'Free'],
+  featH: ['لكل زبون: ما يراه وما هو مفعّل. «معروضة» تعني أنه يراها ويستطيع طلبها.', 'Par client : ce qu’il voit et ce qui est actif.', 'Per client: what they see and what is on. Offered means they see it and can ask for it.'],
+  comm: ['العمولة', 'Commission', 'Commission'], pct: ['نسبة %', 'Pourcentage %', 'Percent %'], fixed: ['مبلغ ثابت لكل زبون', 'Fixe par client', 'Fixed per client'], notSet: ['غير محددة', 'Non définie', 'Not set'],
+  earned: ['الربح', 'Gagné', 'Earned'], paidOut: ['دُفع له', 'Versé', 'Paid out'], due: ['المستحق', 'Dû', 'Due'], payOut: ['تسجيل دفعة للبائع', 'Payer le revendeur', 'Pay the reseller'],
+  newCode: ['رمز جديد', 'Nouveau code', 'New code'], codeOld: ['الرمز القديم يتوقف فورا، ونفس الرمز يصلح للتطبيقين', 'L’ancien code s’arrête ; le même code sert aux deux applis', 'The old code stops at once; one code works for both apps'], addSel: ['بائع جديد', 'Nouveau revendeur', 'New reseller'],
+  name: ['الاسم', 'Nom', 'Name'], phone: ['الهاتف', 'Téléphone', 'Phone'], email: ['البريد (اختياري)', 'E-mail (facultatif)', 'E-mail (optional)'], save: ['حفظ', 'Enregistrer', 'Save'], saved: ['تم الحفظ', 'Enregistré', 'Saved'], add: ['إضافة', 'Ajouter', 'Add'],
+  perApp: ['لكل تطبيق عمولته', 'Commission par appli', 'Commission per app'], clientsN: ['زبناء', 'clients', 'clients'], inApps: ['في التطبيقات', 'Dans les applis', 'In the apps'],
+  catalog: ['الأثمنة وحصة البائع', 'Prix et part revendeur', 'Prices and reseller share'], share: ['حصة البائع', 'Part revendeur', 'Reseller share'], onAt: ['مفعّلة عند', 'active chez', 'on for'],
+  reqs: ['طلبات الميزات', 'Demandes', 'Feature requests'], log: ['آخر الدفعات', 'Derniers paiements', 'Latest payments'], toSellers: ['البائعون', 'Revendeurs', 'Resellers'],
+  byApp: ['حسب التطبيق', 'Par appli', 'By app'], net: ['الصافي بعد العمولات', 'Net après commissions', 'Net after commission'],
+  prevH: ['شاهد كل شاشة في كل تطبيق دون الدخول بحساب.', 'Chaque écran sans compte.', 'Every screen without an account.'],
+  app: ['التطبيق', 'Appli', 'App'], members: ['عدد المشتركين', 'Nombre d’abonnés', 'Members'], fee: ['ثمن الشهر للمشترك (درهم)', 'Prix mensuel (DH)', 'Monthly fee (DH)'], tables: ['عدد الطاولات', 'Nombre de tables', 'Tables'], bill: ['متوسط الفاتورة (درهم)', 'Ticket moyen (DH)', 'Average bill (DH)'],
+  suggest: ['الثمن المقترح', 'Prix suggéré', 'Suggested price'], proposed: ['جدول مقترح، لم يُعتمد بعد', 'Grille proposée, non validée', 'Proposed table, not agreed yet'], agreed: ['حسب جدول 22 دجنبر', 'Grille du 22 déc.', 'Dec 22 table'],
+  addedOk: ['أضيف الزبون ونشط مباشرة', 'Client ajouté et actif', 'Client added and active'], code2: ['رمز الزبون (حروف لاتينية)', 'Code client (lettres latines)', 'Client code (Latin letters)'],
+  myEarn: ['عمولتي', 'Ma commission', 'My commission'], myCli: ['زبنائي', 'Mes clients', 'My clients'], showClient: ['اعرض على زبون', 'Montrer à un client', 'Show a client'],
+  sellerNote: ['هذه صفحتك في جميع التطبيقات. الزبناء الذين تضيفهم ينشطون مباشرة.', 'Votre page pour toutes les applis.', 'Your page across every app. Clients you add go live right away.'],
+  logout: ['خروج', 'Sortir', 'Sign out'], dh: ['درهم', 'DH', 'DH'], noSel: ['بدون بائع', 'Direct', 'Direct'], linked: ['مرتبط', 'Lié', 'Linked'], notYet: ['لم يدخل بعد', 'Pas encore', 'Not yet'],
+  sample: ['أسماء وأرقام تجريبية', 'Noms et chiffres fictifs', 'Sample names and numbers'], wait: ['لحظة…', 'Un instant…', 'One moment…'], err: ['لم ينجح، حاول مرة أخرى', 'Échec, réessayez', 'That didn’t work, try again'],
+  notInApp: ['هذا البائع غير موجود في هذا التطبيق', 'Ce revendeur n’existe pas dans cette appli', 'This reseller isn’t in this app'], badMail: ['بريد المالك ضروري لمركزي', 'E-mail requis pour Markazi', 'Markazi needs the owner e-mail'],
+  loadErr: ['تعذّر تحميل البيانات', 'Chargement impossible', 'Couldn’t load the data'], retry: ['إعادة المحاولة', 'Réessayer', 'Try again']
+};
+const MON = [['يناير', 'فبراير', 'مارس', 'أبريل', 'ماي', 'يونيو', 'يوليوز', 'غشت', 'شتنبر', 'أكتوبر', 'نونبر', 'دجنبر'], ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'], ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']];
+
+/* ================= sample data (preview) ================= */
+const SAMPLE_PRICES = {
+  mk: { wa_auto: [500, 70], adv_reports: [200, 20], online_signup: [1000, 30], multi_center: [500, 50], teacher_pay: [300, 30] },
+  cz: { qr: [0, 0], cashier: [0, 0], pos: [500, 25], print: [0, 0], stats: [200, 25], langs: [0, 0], import: [200, 25], dlv: [300, 25], page: [500, 30], shift: [200, 25], bar: [200, 25], days: [100, 25], badge: [300, 25] }
+};
+const D0 = () => {
+  const sl = (id, name, phone, code, comm, paidOut, linked = true) => ({ id, name, phone, email: '', codes: { mk: code, cz: code }, comm, ref: { mk: id, cz: id }, act: { mk: true, cz: true }, linked, paidOut });
+  return {
+    sellers: [sl('s1', 'أحمد', '0661000000', 'AHMED123', { mk: ['pct', 20], cz: ['pct', 20] }, 300), sl('s2', 'سعيد', '0662000000', 'SAID777', { mk: ['fixed', 150], cz: ['pct', 15] }, 0), sl('s3', 'خديجة', '0663000000', 'KHAD42', { mk: ['pct', 20], cz: ['pct', 20] }, 0, false)],
+    clients: [
+      { id: 'c1', app: 'mk', code: 'DEMO', name: 'مركز تجريبي', city: 'آسفي', owner: 'demo@example.com', seller: null, price: 0, test: true, status: 'active', at: '2026-12-22', feat: { wa_auto: 'on', adv_reports: 'on' } },
+      { id: 'c2', app: 'mk', code: 'NAJAH', name: 'مركز النجاح', city: 'آسفي', owner: 'najah@example.com', seller: null, price: 700, status: 'active', at: '2026-12-21', feat: {} },
+      { id: 'c3', app: 'mk', code: 'AMAL', name: 'مركز الأمل للدعم', city: 'آسفي', owner: 'amal@example.com', seller: 's1', price: 1500, status: 'active', at: '2026-12-24', feat: {} },
+      { id: 'c4', app: 'mk', code: 'IBNSINA', name: 'أكاديمية ابن سينا', city: 'الجديدة', owner: 'ibnsina@example.com', seller: 's2', price: 2500, status: 'active', at: '2026-12-27', feat: { wa_auto: 'on' } },
+      { id: 'c5', app: 'cz', code: 'ATLAS', name: 'بيتزيريا أطلس', city: 'آسفي', owner: 'atlas@example.com', seller: null, price: 1500, status: 'active', at: '2026-12-29', feat: { qr: 'on', cashier: 'on', stats: 'on', import: 'on', dlv: 'shown' } },
+      { id: 'c6', app: 'cz', code: 'ANDALUS', name: 'مقهى الأندلس', city: 'آسفي', owner: 'andalus@example.com', seller: 's1', price: 2500, status: 'active', at: '2026-12-26', feat: { qr: 'on', cashier: 'on', page: 'shown' } },
+      { id: 'c7', app: 'cz', code: 'MARINA', name: 'مطعم المرسى', city: 'مراكش', owner: 'marina@example.com', seller: 's2', price: 3500, status: 'suspended', at: '2026-12-10', feat: { qr: 'on', stats: 'on', shift: 'on' } },
+      { id: 'c8', app: 'cz', code: 'TACOS', name: 'تاكوس سيتي', city: 'آسفي', owner: 'tacos@example.com', seller: 's1', price: 1500, status: 'active', at: '2026-12-28', feat: { qr: 'on' }, isNew: true }
+    ],
+    pays: [['c2', 400, '2026-12-21', 'system'], ['c2', 300, '2026-12-28', 'system'], ['c3', 700, '2026-12-24', 'system'], ['c4', 1000, '2026-12-27', 'system'], ['c5', 700, '2026-12-29', 'deposit'], ['c6', 1000, '2026-11-20', 'deposit'], ['c6', 1000, '2026-12-05', 'rest'], ['c7', 2000, '2026-10-12', 'deposit'], ['c7', 1500, '2026-11-14', 'rest'], ['c4', 500, '2026-09-30', 'system'], ['c8', 500, '2026-12-28', 'deposit']]
+      .map(([cl, amt, at, kind], i) => ({ id: 'p' + i, cl, amt, at, kind })),
+    reqs: [{ id: 'q1', cl: 'c3', f: 'wa_auto' }, { id: 'q2', cl: 'c6', f: 'page' }],
+    prices: JSON.parse(JSON.stringify(SAMPLE_PRICES)), flist: { mk: Object.keys(SAMPLE_PRICES.mk), cz: Object.keys(SAMPLE_PRICES.cz) }, live: false
+  };
+};
+
+/* ================= state ================= */
+const CFG = window.HUB_CFG, LIVEM = !!CFG && !new URLSearchParams(location.search).has('demo');
+let L = 0, sb = null, busy = false, S = { view: LIVEM ? 'boot' : 'login', tab: 'home', app: 'all', q: '', owe: false, sheet: null, me: null, D: D0(), pvApp: 'mk', pvRole: 'mgr' };
+const hot = !LIVEM && window.claude?.hot;
+try { L = +localStorage.getItem('hub_lg') || 0; } catch (e) {}
+let SEEN = {}; try { SEEN = JSON.parse(localStorage.getItem('hub_seen') || '{}'); } catch (e) {}
+const t = k => (T[k] || [k])[L];
+const tx = a => Array.isArray(a) ? a[L] : a;
+const fl = k => tx(FL[k]) || k;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => { const v = Math.round(+n || 0); return (v < 0 ? '-' : '') + String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, L === 2 ? ',' : ' '); };
+const dh = n => `<span class="ltr">${fmt(n)}</span> ${t('dh')}`;
+const appOf = id => APPS.find(a => a.id === id);
+const an = a => esc(L ? a.nameL : a.name);
+const ico = (a, s = 40) => `<span class="ico" style="background:${a.c};width:${s}px;height:${s}px"><svg viewBox="0 0 24 24" width="${s * .7}" height="${s * .7}">${a.icon}</svg></span>`;
+const I = {
+  home: '<path d="M3 11 12 4l9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c1.9.7 3.1 2.5 3.5 5.4"/>',
+  build: '<path d="M4 21V6l8-3 8 3v15M9 21v-5h6v5M8 9h1M15 9h1M8 13h1M15 13h1"/>', cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>', eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6 6 18"/>', out: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10"/>', chev: '<path d="m15 6-6 6 6 6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/>'
+};
+const svg = (k, s = 22) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>`;
+const D = () => S.D;
+const paidOf = id => D().pays.filter(p => p.cl === id).reduce((s, p) => s + p.amt, 0);
+const cli = id => D().clients.find(c => c.id === id);
+const sel = id => D().sellers.find(s => s.id === id);
+const sAct = s => Object.values(s.act).some(Boolean);
+const sCodes = s => [...new Set(Object.values(s.codes).filter(Boolean))].join(' · ');
+const commTxt = (s, app) => { const c = s.comm[app]; if (!c) return '—'; const [k, v] = c; return v == null ? t('notSet') : k === 'pct' ? `<span class="ltr">${fmt(v)}%</span>` : dh(v); };
+const commOn = (s, c) => { const x = s.comm[c.app]; if (!x || x[1] == null) return 0; const [k, v] = x, p = paidOf(c.id); return k === 'pct' ? p * v / 100 : (p > 0 ? +v : 0); };
+const earnedOf = s => D().clients.filter(c => c.seller === s.id && !c.test).reduce((a, c) => a + commOn(s, c), 0);
+const dueOf = s => Math.max(0, earnedOf(s) - (s.paidOut || 0));
+const real = () => D().clients.filter(c => !c.test);
+const ym = d => d.slice(0, 7);
+const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+const bar = (v, max, c) => `<div class="bar" style="--c:${c}"><i style="width:${max ? Math.min(100, v / max * 100) : 0}%"></i></div>`;
+const statusPill = c => c.test ? `<span class="pill">${t('test')}</span>` : c.status === 'active' ? `<span class="pill ok">${t('active')}</span>` : `<span class="pill bad">${t('susp')}</span>`;
+const isNew = c => !SEEN[c.id] && (c.isNew || (D().live && c.seller && (Date.now() - new Date(c.at)) < 4 * 864e5));
+let toastT;
+const toast = m => { document.querySelector('.toast')?.remove(); const e = document.createElement('div'); e.className = 'toast'; e.textContent = m; document.body.append(e); clearTimeout(toastT); toastT = setTimeout(() => e.remove(), 2400); };
+const mkCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(8)); return Array.from(b, x => A[x % A.length]).join(''); };
+const rnd = (n, set = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789') => Array.from({ length: n }, () => set[Math.floor(Math.random() * set.length)]).join('');
+
+/* ================= live data (admin) ================= */
+const ok = r => { if (r.error) throw r.error; return r.data; };
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
+async function loadLive() {
+  const [cs, pp, cf, fr, fp, ag, rs, rp, cfr, cfp, csl] = await Promise.all([
+    sb.from('centers').select('id,code,name,city,owner_email,agent_id,price,active,is_test,created_at').order('created_at', { ascending: false }),
+    sb.from('platform_payments').select('id,center_id,amount,paid_on,kind'), sb.from('center_features').select('center_id,feature,enabled'),
+    sb.from('feature_requests').select('id,center_id,feature').eq('status', 'pending'), sb.from('feature_prices').select('feature,price,pct').order('feature'),
+    sb.from('agents').select('id,email,full_name,phone,user_id,active,commission,commission_kind,code').order('created_at'),
+    sb.from('cz_restaurants').select('id,code,name,city,owner_email,seller_id,status,is_test,price,feat,offer,created_at').order('created_at', { ascending: false }),
+    sb.from('cz_rest_payments').select('id,restaurant_id,amount,kind,at'), sb.from('cz_feature_requests').select('id,restaurant_id,feature').eq('status', 'pending'),
+    sb.from('cz_feature_prices').select('feature,price,pct,sort').order('sort'), sb.from('cz_sellers').select('id,email,name,phone,user_id,active,comm_type,comm_value,code').order('created_at')
+  ].map(p => p.then(ok)));
+  const sellers = [], byMail = {}, byTel = {}, agMap = {}, czMap = {}, tel = p => String(p || '').replace(/\D/g, '').slice(-9);
+  ag.forEach(a => { const s = { id: 'mk:' + a.id, name: a.full_name || a.email || a.code, phone: a.phone || '', email: a.email || '', codes: { mk: a.code }, comm: { mk: [a.commission_kind || 'pct', a.commission == null ? null : +a.commission] }, ref: { mk: a.id }, act: { mk: a.active }, linked: !!a.user_id, paidOut: 0 }; sellers.push(s); agMap[a.id] = s.id; if (a.email) byMail[a.email.toLowerCase()] = s; if (tel(a.phone).length === 9) byTel[tel(a.phone)] = s; });
+  csl.forEach(x => { let s0 = (x.email && byMail[x.email.toLowerCase()]) || (tel(x.phone).length === 9 && byTel[tel(x.phone)]); if (s0 && s0.ref.cz) s0 = null;
+    if (s0) { s0.codes.cz = x.code; s0.comm.cz = [x.comm_type, +x.comm_value]; s0.ref.cz = x.id; s0.act.cz = x.active; s0.linked = s0.linked || !!x.user_id; czMap[x.id] = s0.id; }
+    else { const s = { id: 'cz:' + x.id, name: x.name || x.phone || x.code, phone: x.phone || '', email: x.email || '', codes: { cz: x.code }, comm: { cz: [x.comm_type, +x.comm_value] }, ref: { cz: x.id }, act: { cz: x.active }, linked: !!x.user_id, paidOut: 0 }; sellers.push(s); czMap[x.id] = s.id; } });
+  const clients = [
+    ...cs.map(c => ({ id: 'mk:' + c.id, ref: c.id, app: 'mk', code: c.code, name: c.name, city: c.city || '', owner: c.owner_email || '', seller: c.agent_id ? agMap[c.agent_id] || null : null, price: +c.price || 0, test: !!c.is_test, status: c.active === false ? 'suspended' : 'active', at: c.created_at.slice(0, 10),
+      feat: Object.fromEntries(cf.filter(f => f.center_id === c.id && f.enabled).map(f => [f.feature, 'on'])) })),
+    ...rs.map(r => ({ id: 'cz:' + r.id, ref: r.id, app: 'cz', code: r.code, name: r.name, city: r.city || '', owner: r.owner_email || '', seller: r.seller_id ? czMap[r.seller_id] || null : null, price: +r.price || 0, test: !!r.is_test, status: r.status, at: r.created_at.slice(0, 10), raw: { feat: r.feat || {}, offer: r.offer || {} },
+      feat: Object.fromEntries(Object.keys({ ...(r.feat || {}), ...(r.offer || {}) }).map(k => [k, r.feat?.[k] ? 'on' : r.offer?.[k] ? 'shown' : 'hidden'])) }))
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const pays = [...pp.map(p => ({ id: 'mk:' + p.id, cl: 'mk:' + p.center_id, amt: +p.amount, at: p.paid_on, kind: p.kind })), ...rp.map(p => ({ id: 'cz:' + p.id, cl: 'cz:' + p.restaurant_id, amt: +p.amount, at: p.at.slice(0, 10), kind: p.kind }))];
+  const reqs = [...fr.map(q => ({ id: 'mk:' + q.id, ref: q.id, cl: 'mk:' + q.center_id, f: q.feature })), ...cfr.map(q => ({ id: 'cz:' + q.id, ref: q.id, cl: 'cz:' + q.restaurant_id, f: q.feature }))].filter(q => cli2(clients, q.cl));
+  return { live: true, sellers, clients, pays, reqs, prices: { mk: Object.fromEntries(fp.map(f => [f.feature, [+f.price, +f.pct || 0]])), cz: Object.fromEntries(cfp.map(f => [f.feature, [+f.price, +f.pct || 0]])) }, flist: { mk: fp.map(f => f.feature), cz: cfp.map(f => f.feature) } };
+}
+const cli2 = (list, id) => list.find(c => c.id === id);
+function blankData(code, name, ntab) {
+  const pin = rnd(4, '0123456789');
+  return { yday: 0, id: code, name, latin: name, city: '', type: 'snack', style: 'maroc', brand: 'emerald', plan: 'Pro',
+    settings: { qr: true, confirm: false, print: true, payWho: 'both', pos: 'ours', maxPending: 2, net: 'queue' }, cats: [], dishes: [],
+    tables: Array.from({ length: Math.max(1, Math.min(80, ntab || 10)) }, (_, i) => ({ id: 'z' + (i + 1), n: i + 1, zone: 'in', seats: 4, tok: rnd(10, 'abcdefghijkmnopqrstuvwxyz23456789'), seatedAt: null, scan: false, ok: false, call: false, bill: null, waiter: null })),
+    staff: [{ id: 's0', name: 'المدير', role: 'manager', pin, badge: code.slice(0, 2) + '-' + rnd(3), active: true }], log: [], shifts: [], zs: [], seq: 0, reg: { at: Date.now(), float: 0, by: 's0' }, posLink: null };
+}
+const CZ_FEAT0 = { qr: true, cashier: true, pos: true, print: true, stats: true, langs: true, import: true, dlv: false, page: false, shift: true, bar: false, days: true, badge: false };
+
+/* every admin write: the live version goes to the same tables each app already uses (RLS keeps it admin-only) */
+const W = {
+  async pay(c, amt, kind) { if (c.app === 'mk') ok(await sb.from('platform_payments').insert({ center_id: c.ref, amount: amt, paid_on: today, kind })); else ok(await sb.from('cz_rest_payments').insert({ restaurant_id: c.ref, amount: amt, kind })); },
+  async susp(c) { const on = c.status !== 'active'; if (c.app === 'mk') ok(await sb.from('centers').update({ active: on }).eq('id', c.ref)); else ok(await sb.from('cz_restaurants').update({ status: on ? 'active' : 'suspended' }).eq('id', c.ref)); },
+  async feat(c, k, x) {
+    if (c.app === 'mk') {
+      if (x === 'on') { ok(await sb.from('center_features').upsert({ center_id: c.ref, feature: k, enabled: true })); ok(await sb.from('feature_requests').update({ status: 'done' }).eq('center_id', c.ref).eq('feature', k).eq('status', 'pending')); }
+      else ok(await sb.from('center_features').delete().eq('center_id', c.ref).eq('feature', k));
+    } else {
+      const f = { ...c.raw.feat, [k]: x === 'on' }, o = { ...c.raw.offer, [k]: x !== 'hidden' };
+      if (x === 'on' && D().reqs.some(q => q.cl === c.id && q.f === k)) ok(await sb.rpc('cz_grant_feature', { p_rid: c.ref, p_feature: k, p_on: true }));
+      ok(await sb.from('cz_restaurants').update({ feat: f, offer: o }).eq('id', c.ref));
+    }
+  },
+  async reqOk(q) { const c = cli(q.cl); if (c.app === 'mk') { ok(await sb.from('center_features').upsert({ center_id: c.ref, feature: q.f, enabled: true })); ok(await sb.from('feature_requests').update({ status: 'done' }).eq('id', q.ref)); } else { ok(await sb.rpc('cz_grant_feature', { p_rid: c.ref, p_feature: q.f, p_on: true })); ok(await sb.from('cz_restaurants').update({ offer: { ...c.raw.offer, [q.f]: true } }).eq('id', c.ref)); } },
+  async reqNo(q) { const c = cli(q.cl); if (c.app === 'mk') ok(await sb.from('feature_requests').update({ status: 'rejected' }).eq('id', q.ref)); else ok(await sb.from('cz_feature_requests').update({ status: 'no' }).eq('id', q.ref)); },
+  async setSel(c, sid) { const s = sid ? sel(sid) : null, ref = s ? s.ref[c.app] : null; if (s && !ref) throw new Error('notInApp'); if (c.app === 'mk') ok(await sb.from('centers').update({ agent_id: ref }).eq('id', c.ref)); else ok(await sb.from('cz_restaurants').update({ seller_id: ref }).eq('id', c.ref)); },
+  async comm(s, app, k, v) { if (app === 'mk') ok(await sb.from('agents').update({ commission_kind: k, commission: v }).eq('id', s.ref.mk)); else ok(await sb.from('cz_sellers').update({ comm_type: k, comm_value: v ?? 0 }).eq('id', s.ref.cz)); },
+  async newCode(s) { let code = null; if (s.ref.mk) code = ok(await sb.rpc('reset_agent_code', { p_agent: s.ref.mk })); if (s.ref.cz) { code = code || mkCode(); ok(await sb.from('cz_seller_devices').delete().eq('seller_id', s.ref.cz)); ok(await sb.from('cz_sellers').update({ code, user_id: null }).eq('id', s.ref.cz)); } return code; },
+  async selAct(s) { const on = !sAct(s); if (s.ref.mk) ok(await sb.from('agents').update({ active: on }).eq('id', s.ref.mk)); if (s.ref.cz) ok(await sb.from('cz_sellers').update({ active: on }).eq('id', s.ref.cz)); },
+  async addSel(o) { const a = ok(await sb.from('agents').insert({ full_name: o.name, phone: o.phone || null, email: o.email || null }).select('code').single()); ok(await sb.from('cz_sellers').insert({ name: o.name, phone: o.phone || '', email: o.email || null, code: a.code })); },
+  async addCli(o) {
+    const s = o.seller ? sel(o.seller) : null;
+    if (o.app === 'mk') { const id = ok(await sb.rpc('create_center', { p_code: o.code, p_name: o.name, p_owner_email: o.owner, p_city: o.city || null })); ok(await sb.from('centers').update({ price: o.price || null, agent_id: s?.ref.mk || null, owner_email: o.owner.toLowerCase(), members_est: +o.y || null, fee_est: +o.x || null }).eq('id', id)); }
+    else ok(await sb.rpc('cz_add_restaurant', { p_code: o.code, p_name: o.name, p_city: o.city || '', p_owner: o.owner || '', p_price: o.price || 0, p_data: blankData(o.code, o.name, +o.y || 10), p_feat: CZ_FEAT0, p_seller: s?.ref.cz || null }));
+  },
+  async prices(app, rows) { const tb = app === 'mk' ? 'feature_prices' : 'cz_feature_prices'; for (const [k, p, c] of rows) { const [p0, c0] = D().prices[app][k]; if (p !== p0 || c !== c0) ok(await sb.from(tb).update({ price: p, pct: c }).eq('feature', k)); } }
+};
+async function liveDo(fn, okMsg = t('saved')) {
+  if (busy) return; busy = true; toast(t('wait'));
+  try { const r = await fn(); S.D = await loadLive(); render(); toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); return r; }
+  catch (e) { console.error(e); toast(e?.message === 'notInApp' ? t('notInApp') : t('err')); }
+  finally { busy = false; }
+}
+
+/* ================= views ================= */
+function topbar() {
+  const bar2 = S.view === 'login' || S.view === 'boot' || S.view === 'nolink' ? (LIVEM ? '' : `<div class="demo">${t('demo')}</div>`) : D().live ? `<div class="demo live">${t('liveBar')}</div>` : `<div class="demo">${LIVEM ? t('selPrev') : t('demo')}</div>`;
+  return `<header class="top"><div class="brand"><svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#fff" fill-opacity=".12"/><rect x="9" y="9" width="10" height="10" rx="3" fill="#E2B857"/><rect x="21" y="9" width="10" height="10" rx="3" fill="#F5B841" fill-opacity=".7"/><rect x="9" y="21" width="10" height="10" rx="3" fill="#4CD39B"/><rect x="21" y="21" width="10" height="10" rx="3" fill="#F06BA8" fill-opacity=".8"/></svg><div><b>${t('hub')}</b><small>Mouad Systems</small></div></div>
+  <div class="lg">${['ع', 'FR', 'EN'].map((x, i) => `<button class="${i === L ? 'on' : ''}" data-a="lang" data-i="${i}" aria-label="${['العربية', 'Français', 'English'][i]}">${x}</button>`).join('')}</div>
+  ${['admin', 'seller', 'nolink'].includes(S.view) ? `<button class="out" data-a="logout" aria-label="${t('logout')}" title="${t('logout')}">${svg('out', 20)}</button>` : ''}</header>${bar2}`;
+}
+
+function loginView() {
+  return `<div class="login"><div class="lbox">
+   <div class="lhero"><h1>${t('welcome')}</h1><p style="margin:0;opacity:.85">${t('sys')}</p><div class="apps3">${APPS.map(a => `<span>${ico(a, 30)}${an(a)}${a.soon ? ` <small style="opacity:.7">· ${t('soon')}</small>` : ''}</span>`).join('')}</div></div>
+   <form class="card door" data-f="code"><h2>${t('codeT')}</h2><small class="mut">${t('codeH')}</small>
+     <input class="in big ltr" id="code" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="ABCD1234" aria-label="${t('code')}" value="${LIVEM ? '' : 'AHMED123'}">
+     <button class="btn w">${t('enter')}</button>${LIVEM ? '' : `<small class="mut">${t('tryCode')}</small>`}</form>
+   <button class="glink" data-a="google"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>${t('google')}</button>
+  </div></div>`;
+}
+const msgView = (m, retry) => `<div class="login"><div class="lbox"><div class="card" style="display:grid;gap:12px;text-align:center"><p style="margin:0">${m}</p>${retry ? `<button class="btn" data-a="reload">${t('retry')}</button>` : `<button class="btn g" data-a="logout">${t('logout')}</button>`}</div></div></div>`;
+
+function navTabs(list) {
+  return `<nav class="tabs">${list.map(([k, ic]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}">${svg(ic)}<span>${t('t_' + k)}</span></button>`).join('')}</nav>`;
+}
+function appChips(withAll = true) {
+  return `<div class="chips">${withAll ? `<button class="chip ${S.app === 'all' ? 'on' : ''}" data-a="app" data-k="all">${t('all')}</button>` : ''}${LIVE.map(a => `<button class="chip ${S.app === a.id ? 'on' : ''}" data-a="app" data-k="${a.id}"><span class="dot" style="--c:${a.c}"></span>${an(a)}</button>`).join('')}</div>`;
+}
+function clientRow(c, admin = true) {
+  const a = appOf(c.app), p = paidOf(c.id), s = sel(c.seller);
+  return `<button class="li" data-a="cli" data-id="${esc(c.id)}"><span class="av" style="--c:${a.c}">${esc(c.name[0] || '?')}</span><span class="tx"><b>${esc(c.name)}</b>
+   <small class="mut"><span class="tag" style="--c:${a.c}">${an(a)}</span> · <span class="ltr">${esc(c.code)}</span>${c.city ? ' · ' + esc(c.city) : ''}${admin ? ' · ' + esc(s ? s.name : t('noSel')) : ''}</small>
+   ${c.test ? '' : bar(p, c.price, a.c) + `<span class="mon"><span>${t('paid')} ${dh(p)}</span><span>${t('rest')} ${dh(Math.max(0, c.price - p))}</span></span>`}</span>${statusPill(c)}</button>`;
+}
+function monthsBlock(clients) {
+  const ids = new Set(clients.map(c => c.id)), now = new Date(today), ms = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); ms.push([`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`, d.getMonth()]); }
+  const by = ms.map(([k]) => LIVE.map(a => D().pays.filter(p => ids.has(p.cl) && ym(p.at) === k && cli(p.cl)?.app === a.id).reduce((s, p) => s + p.amt, 0)));
+  const max = Math.max(1, ...by.map(r => r.reduce((a, b) => a + b, 0)));
+  return `<div class="card months"><h3>${t('months6')}</h3><div class="leg">${LIVE.map(a => `<span><i class="dot" style="--c:${a.c}"></i>${an(a)}</span>`).join('')}</div>
+   ${ms.map(([k, m], i) => { const tot = by[i].reduce((a, b) => a + b, 0); return `<div class="mrow"><span class="mut">${MON[L][m]}</span><div class="bar">${by[i].map((v, j) => `<i style="width:${v / max * 100}%;background:${LIVE[j].c}"></i>`).join('')}</div><span style="text-align:end">${dh(tot)}</span></div>`; }).join('')}</div>`;
+}
+const reqRow = q => { const c = cli(q.cl), a = appOf(c.app), pr = D().prices[a.id][q.f]?.[0] || 0; return `<div class="alert"><span class="av" style="--c:${a.c}">${esc(c.name[0] || '?')}</span><span class="tx"><b>${esc(c.name)}</b> ${t('reqFeat')}<br><small class="mut">${esc(fl(q.f))} · ${pr ? dh(pr) : t('free')}</small></span><button class="btn s ok" data-a="reqOk" data-id="${esc(q.id)}">${t('approve')}</button><button class="btn s g" data-a="reqNo" data-id="${esc(q.id)}">${t('refuse')}</button></div>`; };
+
+/* ---------- admin ---------- */
+function adminHome() {
+  const R = real(), rid = new Set(R.map(c => c.id)), got = D().pays.filter(p => rid.has(p.cl)).reduce((s, p) => s + p.amt, 0), sold = R.reduce((s, c) => s + c.price, 0), owed = R.reduce((s, c) => s + Math.max(0, c.price - paidOf(c.id)), 0);
+  const commD = D().sellers.reduce((s, x) => s + dueOf(x), 0), thisM = D().pays.filter(p => rid.has(p.cl) && ym(p.at) === ym(today)).reduce((s, p) => s + p.amt, 0);
+  const alerts = [...D().reqs.map(reqRow),
+    ...D().clients.filter(isNew).map(c => { const a = appOf(c.app); return `<div class="alert"><span class="av" style="--c:${a.c}">${esc(c.name[0] || '?')}</span><span class="tx">${t('newBy')} <b>${esc(sel(c.seller)?.name || '')}</b><br><small class="mut">${esc(c.name)} · ${an(a)} · ${dh(c.price)}</small></span><button class="btn s g" data-a="seen" data-id="${esc(c.id)}">${t('seen')}</button></div>`; })];
+  return `<div class="hd"><h1>${t('hello')}</h1></div>
+  <div class="big"><div class="card fig acc"><small>${t('got')}</small><b>${dh(got)}</b><small>${t('month')}: ${dh(thisM)}</small></div>
+   <div class="card fig"><small>${t('left')}</small><b>${dh(owed)}</b><small>${t('sold')}: ${dh(sold)}</small></div>
+   <div class="card fig"><small>${t('commDue')}</small><b>${dh(commD)}</b><small>${D().sellers.filter(sAct).length} ${t('t_sel')}</small></div></div>
+  <div class="grid">${APPS.map(a => a.soon ? `<div class="card soon">${ico(a)}<b>${an(a)} · ${t('soon')}</b><small class="mut">${t('soonH')}</small></div>` : (() => { const cs = R.filter(c => c.app === a.id), g = cs.reduce((s, c) => s + paidOf(c.id), 0), so = cs.reduce((s, c) => s + c.price, 0); return `<button class="card app" style="--c:${a.c};text-align:start" data-a="appGo" data-k="${a.id}"><div class="h">${ico(a)}<b>${an(a)}</b><span class="pill">${cs.length} ${tx(a.units)}</span></div>${bar(g, so, a.c)}<div class="row"><span><small class="mut">${t('got')}</small><br><b>${dh(g)}</b></span><span style="text-align:end"><small class="mut">${t('sold')}</small><br><b>${dh(so)}</b></span></div></button>`; })()).join('')}</div>
+  <div class="card"><h3 style="margin-bottom:6px">${t('alerts')}</h3>${alerts.join('') || `<p class="mut">${t('noAlerts')}</p>`}</div>
+  ${monthsBlock(R)}`;
+}
+function filtered(list) {
+  const q = S.q.trim().toLowerCase();
+  return list.filter(c => (S.app === 'all' || c.app === S.app) && (!S.owe || (!c.test && paidOf(c.id) < c.price)) && (!q || [c.name, c.city, c.code].some(x => String(x).toLowerCase().includes(q))));
+}
+function clientsView(list, admin) {
+  const ls = filtered(list);
+  return `<div class="hd"><h1>${admin ? t('t_cli') : t('myCli')}</h1><button class="btn" data-a="addCli">${svg('plus', 18)}${t('t_add')}</button></div>
+  ${appChips()}
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="in" id="q" style="flex:1 1 220px" placeholder="${t('search')}" aria-label="${t('search')}" value="${esc(S.q)}"><button class="chip ${S.owe ? 'on' : ''}" data-a="owe">${t('onlyOwe')}</button></div>
+  <div class="list">${ls.map(c => clientRow(c, admin)).join('') || `<p class="mut empty">${t('none')}</p>`}</div>`;
+}
+function sellersView() {
+  return `<div class="hd"><h1>${t('t_sel')}</h1><button class="btn" data-a="addSel">${svg('plus', 18)}${t('addSel')}</button></div>
+  <div class="list">${D().sellers.map(s => { const cs = D().clients.filter(c => c.seller === s.id); return `<button class="li" data-a="sel" data-id="${esc(s.id)}"><span class="av">${esc(s.name[0] || '?')}</span><span class="tx"><b>${esc(s.name)}</b><small class="mut"><span class="ltr">${esc(sCodes(s))}</span>${s.phone ? ` · <span class="ltr">${esc(s.phone)}</span>` : ''}</small>
+   <small class="mut">${LIVE.filter(a => s.ref[a.id]).map(a => `<i class="dot" style="--c:${a.c};display:inline-block"></i> ${an(a)}: ${cs.filter(c => c.app === a.id).length} · ${commTxt(s, a.id)}`).join(' &nbsp; ')}</small><small>${t('due')}: <b>${dh(dueOf(s))}</b></small></span>
+   ${!sAct(s) ? `<span class="pill bad">${t('susp')}</span>` : s.linked ? `<span class="pill ok">${t('linked')}</span>` : `<span class="pill warn">${t('notYet')}</span>`}</button>`; }).join('') || `<p class="mut empty">${t('none')}</p>`}</div>`;
+}
+function moneyView() {
+  const R = real(), rid = new Set(R.map(c => c.id)), log = D().pays.filter(p => rid.has(p.cl)).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8);
+  const commE = D().sellers.reduce((s, x) => s + earnedOf(x), 0), got = D().pays.filter(p => rid.has(p.cl)).reduce((s, p) => s + p.amt, 0);
+  return `<div class="hd"><h1>${t('t_money')}</h1></div>
+  <div class="big"><div class="card fig acc"><small>${t('got')}</small><b>${dh(got)}</b></div><div class="card fig"><small>${t('net')}</small><b>${dh(got - commE)}</b></div><div class="card fig"><small>${t('commDue')}</small><b>${dh(D().sellers.reduce((s, x) => s + dueOf(x), 0))}</b></div></div>
+  <div class="card"><h3 style="margin-bottom:10px">${t('byApp')}</h3><div class="kv">${LIVE.map(a => { const cs = R.filter(c => c.app === a.id); const g = cs.reduce((s, c) => s + paidOf(c.id), 0), so = cs.reduce((s, c) => s + c.price, 0); return `<span style="display:flex;gap:8px;align-items:center"><i class="dot" style="--c:${a.c}"></i>${an(a)}</span><b>${dh(g)} <small class="mut">/ ${dh(so)}</small></b>`; }).join('')}</div></div>
+  ${monthsBlock(R)}
+  <div class="card"><h3 style="margin-bottom:6px">${t('toSellers')}</h3>${D().sellers.map(s => `<div class="alert"><span class="av">${esc(s.name[0] || '?')}</span><span class="tx"><b>${esc(s.name)}</b><br><small class="mut">${t('earned')} ${dh(earnedOf(s))}${D().live ? '' : ` · ${t('paidOut')} ${dh(s.paidOut)}`}</small></span><b>${dh(dueOf(s))}</b>${!D().live && dueOf(s) > 0 ? `<button class="btn s" data-a="payOut" data-id="${esc(s.id)}">${t('payOut')}</button>` : ''}</div>`).join('') || `<p class="mut">${t('none')}</p>`}</div>
+  <div class="card"><h3 style="margin-bottom:6px">${t('log')}</h3>${log.map(p => { const c = cli(p.cl), a = appOf(c.app); return `<div class="alert"><span class="av" style="--c:${a.c};width:36px;height:36px;font-size:15px">${esc(c.name[0] || '?')}</span><span class="tx">${esc(c.name)}<br><small class="mut">${t('k_' + p.kind)} · <span class="ltr">${esc(p.at)}</span></small></span><b>${dh(p.amt)}</b></div>`; }).join('') || `<p class="mut">${t('none')}</p>`}</div>`;
+}
+function featView() {
+  const a = appOf(S.app === 'all' ? 'mk' : S.app), cs = D().clients.filter(c => c.app === a.id);
+  return `<div class="hd"><h1>${t('t_feat')}</h1></div>${appChips(false)}
+  <div class="card"><h3>${t('catalog')}</h3><small class="mut">${an(a)}</small>
+   ${D().flist[a.id].map(k => { const [pr, pc] = D().prices[a.id][k], n = cs.filter(c => c.feat[k] === 'on').length; return `<div class="feat"><div class="t"><b>${esc(fl(k))}</b><small class="mut">${t('onAt')} ${n} ${tx(a.units)}</small></div><div class="two"><label class="f"><span>${t('fprice')}</span><input class="in ltr" type="number" inputmode="numeric" id="pr-${a.id}-${k}" value="${pr}"></label><label class="f"><span>${t('share')} %</span><input class="in ltr" type="number" inputmode="numeric" id="pc-${a.id}-${k}" value="${pc}"></label></div></div>`; }).join('')}
+   <button class="btn w" data-a="savePrices" data-k="${a.id}" style="margin-top:8px">${t('save')}</button></div>
+  <div class="card"><h3 style="margin-bottom:6px">${t('reqs')}</h3>${D().reqs.filter(q => cli(q.cl).app === a.id).map(reqRow).join('') || `<p class="mut">${t('noAlerts')}</p>`}</div>
+  <small class="mut">${t('featH')}</small>`;
+}
+const MOCK = {
+  mgr: [['المداخيل هذا الشهر', '12 400'], ['المشتركون', '86'], ['حصص اليوم', '6'], ['عليهم الباقي', '9']], tch: [['الحصة الجاية', '16:00'], ['الحاضرون', '14/18']], sub: [['الحصة الجاية', 'الإثنين 18:00'], ['أداء الشهر', '✓']],
+  cus: [['الطاولة', '7'], ['السلة', '3']], wai: [['طاولات مشغولة', '5'], ['طلبات جاهزة', '2']], kit: [['في الانتظار', '4'], ['قيد التحضير', '3']], tll: [['مبيعات اليوم', '3 860'], ['تذاكر', '41']], own: [['مداخيل اليوم', '3 860'], ['الأطباق', '48']]
+};
+const MOCKR = { mgr: ['الأداءات', 'المشتركون', 'التنبيهات'], tch: ['الحضور', 'إشعار للمشتركين', 'طلب حصة'], sub: ['الوصولات', 'الحضور', 'معلومات المركز'], cus: ['بيتزا مارغريتا', 'طاجين دجاج', 'عصير برتقال'], wai: ['طاولة 3 · جاهز', 'طاولة 7 · جديد', 'طاولة 9 · الحساب'], kit: ['#41 · 2 بيتزا', '#42 · طاجين', '#43 · سلطة'], tll: ['تذكرة جديدة', 'تقرير Z', 'المخزون'], own: ['القائمة', 'العاملون', 'الطاولات و QR'] };
+function prevView() {
+  const a = appOf(S.pvApp), role = a.roles.find(r => r[0] === S.pvRole) || a.roles[0];
+  return `<div class="hd"><h1>${t('t_prev')}</h1></div><small class="mut">${t('prevH')}</small>
+  <div class="chips">${LIVE.map(x => `<button class="chip ${S.pvApp === x.id ? 'on' : ''}" data-a="pvApp" data-k="${x.id}"><span class="dot" style="--c:${x.c}"></span>${an(x)}</button>`).join('')}</div>
+  <div class="seg">${a.roles.map(r => `<button class="${r[0] === role[0] ? 'on' : ''}" data-a="pvRole" data-k="${r[0]}">${esc(tx(r[1]))}</button>`).join('')}</div>
+  <div class="phone" style="--c:${a.c}"><div class="ph">${ico(a, 32)}<b>${esc(tx(role[1]))}</b><small>${an(a)}</small></div><div class="pb">
+   <div class="pt">${MOCK[role[0]].map(([k, v]) => `<div><small class="mut">${k}</small><b>${v}</b></div>`).join('')}</div>${MOCKR[role[0]].map(x => `<div class="pr"><i></i><span>${x}</span>${svg('chev', 16)}</div>`).join('')}</div></div>
+  <small class="mut" style="text-align:center">${t('sample')}</small>`;
+}
+
+/* ---------- seller ---------- */
+function sellerHome() {
+  const me = sel(S.me), cs = D().clients.filter(c => c.seller === me.id);
+  return `<div class="hd"><h1>${t('helloS')} ${esc(me.name)}</h1></div><small class="mut">${t('sellerNote')}</small>
+  <div class="big"><div class="card fig acc"><small>${t('myEarn')}</small><b>${dh(earnedOf(me))}</b><small>${t('paidOut')}: ${dh(me.paidOut)}</small></div><div class="card fig"><small>${t('due')}</small><b>${dh(dueOf(me))}</b></div></div>
+  <div class="grid">${APPS.map(a => a.soon ? `<div class="card soon">${ico(a)}<b>${an(a)} · ${t('soon')}</b></div>` : (() => { const mine = cs.filter(c => c.app === a.id); return `<button class="card app" style="--c:${a.c};text-align:start" data-a="appGo" data-k="${a.id}"><div class="h">${ico(a)}<b>${an(a)}</b><span class="pill">${mine.length} ${tx(a.units)}</span></div><div class="row"><span><small class="mut">${t('comm')}</small><br><b>${commTxt(me, a.id)}</b></span><span style="text-align:end"><small class="mut">${t('earned')}</small><br><b>${dh(mine.reduce((s, c) => s + commOn(me, c), 0))}</b></span></div></button>`; })()).join('')}</div>
+  <div class="two"><button class="btn" data-a="addCli">${svg('plus', 18)}${t('t_add')}</button><button class="btn g" data-a="tab" data-k="prev">${svg('eye', 18)}${t('showClient')}</button></div>
+  ${monthsBlock(cs)}`;
+}
+
+/* ---------- sheets ---------- */
+const xBtn = `<button class="x" data-a="close" aria-label="close">${svg('x', 20)}</button>`;
+function sheetCli(c) {
+  const a = appOf(c.app), p = paidOf(c.id), admin = S.view === 'admin', st = S.sheet.st || 'info';
+  const pays = D().pays.filter(x => x.cl === c.id).sort((x, y) => y.at.localeCompare(x.at));
+  let body;
+  if (st === 'info') body = `<div class="card kv"><span>${t('app')}</span><b>${an(a)}</b><span>${t('city')}</span><b>${esc(c.city || '—')}</b><span>${t('owner')}</span><b class="ltr">${esc(c.owner || '—')}</b><span>${t('seller')}</span><b>${esc(sel(c.seller)?.name || t('noSel'))}</b><span>${t('since')}</span><b class="ltr">${esc(c.at)}</b></div>
+   ${admin ? `<label class="f"><span>${t('seller')}</span><select class="in" id="cs-${esc(c.id)}" data-a2="setSel" data-id="${esc(c.id)}"><option value="">${t('me')}</option>${D().sellers.filter(s => sAct(s) && s.ref[c.app]).map(s => `<option value="${esc(s.id)}" ${s.id === c.seller ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
+   <div class="two">${a.url ? `<a class="btn g" href="${a.url}" target="_blank" rel="noopener">${t('openApp')}</a>` : ''}${c.test ? '' : c.status === 'active' ? `<button class="btn r" data-a="susp" data-id="${esc(c.id)}">${t('suspend')}</button>` : `<button class="btn ok" data-a="susp" data-id="${esc(c.id)}">${t('resume')}</button>`}</div>` : ''}`;
+  else if (st === 'money') body = `<div class="card"><div class="big" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><small>${t('price')}</small><b style="font-size:20px">${dh(c.price)}</b></div><div class="fig"><small>${t('paid')}</small><b style="font-size:20px">${dh(p)}</b></div><div class="fig"><small>${t('rest')}</small><b style="font-size:20px">${dh(Math.max(0, c.price - p))}</b></div></div>${bar(p, c.price, a.c)}</div>
+   ${admin ? `<form class="card" data-f="pay" data-id="${esc(c.id)}" style="display:grid;gap:10px"><b>${t('pay')}</b><div class="two"><label class="f"><span>${t('amount')}</span><input class="in ltr" id="pa" type="number" min="1" inputmode="numeric" value="${Math.max(0, c.price - p) || ''}"></label><label class="f"><span>${t('kind')}</span><select class="in" id="pk">${a.kinds.map((k, i) => `<option value="${k}" ${(a.id === 'cz' ? (p ? i === 1 : i === 0) : i === 0) ? 'selected' : ''}>${t('k_' + k)}</option>`).join('')}</select></label></div><button class="btn w">${t('add')}</button></form>` : ''}
+   <div class="card">${pays.slice(0, 4).map(x => `<div class="alert"><span class="tx">${t('k_' + x.kind)}<br><small class="mut ltr">${esc(x.at)}</small></span><b>${dh(x.amt)}</b></div>`).join('') || `<p class="mut">${t('none')}</p>`}</div>`;
+  else body = `<small class="mut">${t('featH')}</small><div class="card">${D().flist[a.id].map(k => { const v = c.feat[k] || 'hidden', pr = D().prices[a.id][k]?.[0] || 0; const lab = x => t(x === 'hidden' && a.states.length === 2 ? 'f_off' : 'f_' + x); return `<div class="feat"><div class="t"><b>${esc(fl(k))}</b><small class="mut">${pr ? dh(pr) : t('free')}</small></div>${admin ? `<div class="f3">${a.states.map(x => `<button class="${v === x ? 'on' + (x === 'on' ? ' on2' : '') : ''}" data-a="f3" data-id="${esc(c.id)}" data-k="${esc(k)}" data-x="${x}">${lab(x)}</button>`).join('')}</div>` : `<span class="pill ${v === 'on' ? 'ok' : ''}">${lab(v)}</span>`}</div>`; }).join('')}</div>`;
+  return `<div class="sh"><span class="av" style="--c:${a.c}">${esc(c.name[0] || '?')}</span><div class="tx"><h2>${esc(c.name)}</h2><small class="mut"><span class="ltr">${esc(c.code)}</span> · ${statusPill(c)}</small></div>${xBtn}</div>
+   <div class="seg">${['info', 'money', 'feat'].map(k => `<button class="${st === k ? 'on' : ''}" data-a="st" data-k="${k}">${t('d_' + k)}</button>`).join('')}</div>${body}`;
+}
+function sheetSel(s) {
+  const st = S.sheet.st || 'info', cs = D().clients.filter(c => c.seller === s.id);
+  let body;
+  if (st === 'info') body = `<div class="card kv"><span>${t('code')}</span><b class="ltr">${esc(sCodes(s))}</b><span>${t('phone')}</span><b class="ltr">${esc(s.phone || '—')}</b><span>${t('inApps')}</span><b>${LIVE.filter(a => s.ref[a.id]).map(an).join(' · ')}</b><span>${t('earned')}</span><b>${dh(earnedOf(s))}</b><span>${t('due')}</span><b>${dh(dueOf(s))}</b></div>
+   <div class="two"><button class="btn g" data-a="newCode" data-id="${esc(s.id)}">${svg('key', 18)}${t('newCode')}</button>${sAct(s) ? `<button class="btn r" data-a="selAct" data-id="${esc(s.id)}">${t('suspend')}</button>` : `<button class="btn ok" data-a="selAct" data-id="${esc(s.id)}">${t('resume')}</button>`}</div><small class="mut">${t('codeOld')}</small>`;
+  else if (st === 'money') body = `<small class="mut">${t('perApp')}</small><form class="card" data-f="comm" data-id="${esc(s.id)}" style="display:grid;gap:12px">${LIVE.filter(a => s.ref[a.id]).map(a => { const [k, v] = s.comm[a.id] || ['pct', null]; return `<div style="display:grid;gap:6px"><b style="display:flex;gap:8px;align-items:center">${ico(a, 26)}${an(a)}</b><div class="two"><select class="in" id="ck-${a.id}" aria-label="${t('comm')}"><option value="pct" ${k === 'pct' ? 'selected' : ''}>${t('pct')}</option><option value="fixed" ${k === 'fixed' ? 'selected' : ''}>${t('fixed')}</option></select><input class="in ltr" type="number" min="0" inputmode="numeric" id="cv-${a.id}" value="${v ?? ''}" placeholder="${t('notSet')}" aria-label="${t('comm')}"></div></div>`; }).join('')}<button class="btn w">${t('save')}</button></form>`;
+  else body = `<div class="list">${cs.map(c => clientRow(c, false)).join('') || `<p class="mut empty">${t('none')}</p>`}</div>`;
+  return `<div class="sh"><span class="av">${esc(s.name[0] || '?')}</span><div class="tx"><h2>${esc(s.name)}</h2><small class="mut">${cs.length} ${t('clientsN')}</small></div>${xBtn}</div>
+   <div class="seg">${[['info', 'd_info'], ['money', 'comm'], ['cli', 't_cli']].map(([k, l]) => `<button class="${st === k ? 'on' : ''}" data-a="st" data-k="${k}">${t(l)}</button>`).join('')}</div>${body}`;
+}
+const MK_T = [[500, 700, 1500, 3000], [800, 1500, 3000, 5000], [1200, 2500, 5000, 8000]], CZ_T = [[1500, 2500, 4000], [2000, 3500, 5500], [3000, 5000, 8000]];
+function suggestPrice(app, x, y) {
+  if (app === 'mk') { if (y > 500) return null; const r = x <= 150 ? 0 : x <= 450 ? 1 : 2, c = y <= 50 ? 0 : y <= 100 ? 1 : y <= 250 ? 2 : 3; return MK_T[r][c]; }
+  if (y > 50) return null; const r = x <= 40 ? 0 : x <= 100 ? 1 : 2, c = y <= 10 ? 0 : y <= 25 ? 1 : 2; return CZ_T[r][c];
+}
+function sheetAdd() {
+  const f = S.sheet, a = appOf(f.app || 'mk'), x = +f.x || 0, y = +f.y || 0, sg = suggestPrice(a.id, x, y);
+  return `<div class="sh"><div class="tx"><h2>${t('t_add')}</h2></div>${xBtn}</div>
+  <div class="seg">${LIVE.map(z => `<button class="${z.id === a.id ? 'on' : ''}" data-a="addApp" data-k="${z.id}">${an(z)}</button>`).join('')}</div>
+  <form data-f="add" style="display:grid;gap:10px">
+   <div class="two"><label class="f"><span>${t('name')}</span><input class="in" id="nName" required value="${esc(f.name || '')}"></label><label class="f"><span>${t('code2')}</span><input class="in ltr" id="nCode" required pattern="[A-Za-z0-9]{3,16}" value="${esc(f.code || '')}"></label></div>
+   <div class="two"><label class="f"><span>${t('city')}</span><input class="in" id="nCity" value="${esc(f.city ?? 'آسفي')}"></label><label class="f"><span>${t('owner')}</span><input class="in ltr" id="nOwner" type="email" ${a.id === 'mk' ? 'required' : ''} value="${esc(f.owner || '')}"></label></div>
+   <div class="two"><label class="f"><span>${a.id === 'mk' ? t('fee') : t('bill')}</span><input class="in ltr" id="nX" type="number" inputmode="numeric" data-a2="calc" value="${esc(f.x || '')}"></label><label class="f"><span>${a.id === 'mk' ? t('members') : t('tables')}</span><input class="in ltr" id="nY" type="number" inputmode="numeric" data-a2="calc" value="${esc(f.y || '')}"></label></div>
+   <div class="sug"><span>${t('suggest')}<br><small>${a.id === 'mk' ? t('agreed') : t('proposed')}</small></span><b>${x && y ? (sg ? dh(sg) : '—') : '—'}</b></div>
+   <label class="f"><span>${t('price')}</span><input class="in ltr" id="nPrice" type="number" inputmode="numeric" value="${esc(f.price || sg || '')}"></label>
+   ${S.view === 'admin' ? `<label class="f"><span>${t('seller')}</span><select class="in" id="nSel"><option value="">${t('me')}</option>${D().sellers.filter(s => sAct(s) && s.ref[a.id]).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('')}</select></label>` : ''}
+   <button class="btn w">${t('add')}</button></form>`;
+}
+function sheetAddSel() {
+  return `<div class="sh"><div class="tx"><h2>${t('addSel')}</h2></div>${xBtn}</div>
+  <form data-f="addSel" style="display:grid;gap:10px"><label class="f"><span>${t('name')}</span><input class="in" id="sName" required></label><label class="f"><span>${t('phone')}</span><input class="in ltr" id="sPhone" type="tel"></label><label class="f"><span>${t('email')}</span><input class="in ltr" id="sMail" type="email"></label>
+  <small class="mut">${t('codeOld')}</small><button class="btn w">${t('add')}</button></form>`;
+}
+
+/* ================= render ================= */
+function render() {
+  document.documentElement.lang = ['ar', 'fr', 'en'][L]; document.documentElement.dir = L ? 'ltr' : 'rtl'; document.title = t('hub');
+  let main = '', tabs = '';
+  if (S.view === 'boot') main = `<p class="mut empty">${t('wait')}</p>`;
+  else if (S.view === 'login') main = loginView();
+  else if (S.view === 'nolink') main = msgView(t('noLink'));
+  else if (S.view === 'err') main = msgView(t('loadErr'), true);
+  else if (S.view === 'admin') {
+    tabs = navTabs([['home', 'home'], ['cli', 'build'], ['sel', 'users'], ['money', 'cash'], ['feat', 'spark'], ['prev', 'eye']]);
+    main = { home: adminHome, cli: () => clientsView(D().clients, true), sel: sellersView, money: moneyView, feat: featView, prev: prevView }[S.tab]();
+  } else {
+    tabs = navTabs([['home', 'home'], ['cli', 'build'], ['prev', 'eye']]);
+    main = { home: sellerHome, cli: () => clientsView(D().clients.filter(c => c.seller === S.me), false), prev: prevView }[S.tab]();
+  }
+  const inApp = S.view === 'admin' || S.view === 'seller';
+  const sh = S.sheet ? `<div class="veil" data-a="veil"><div class="sheet" role="dialog" aria-modal="true">${S.sheet.k === 'cli' ? sheetCli(cli(S.sheet.id)) : S.sheet.k === 'sel' ? sheetSel(sel(S.sheet.id)) : S.sheet.k === 'add' ? sheetAdd() : sheetAddSel()}</div></div>` : '';
+  const f = document.activeElement?.id; let pos = null; try { pos = document.activeElement?.selectionStart; } catch (e) {}
+  document.getElementById('root').innerHTML = topbar() + (inApp ? `<div class="wrap">${tabs}<main>${main}</main></div>` : main) + sh;
+  if (f) { const e = document.getElementById(f); if (e) { e.focus(); try { if (pos != null) e.setSelectionRange(pos, pos); } catch (x) {} } }
+  hot?.snapshot?.(() => S);
+}
+
+const readAdd = () => { const g = id => document.getElementById(id)?.value ?? ''; Object.assign(S.sheet, { name: g('nName'), code: g('nCode'), city: g('nCity'), owner: g('nOwner'), x: g('nX'), y: g('nY'), price: g('nPrice') }); };
+const live = () => D().live;
+const ACT = {
+  lang: e => { L = +e.dataset.i; try { localStorage.setItem('hub_lg', L); } catch (x) {} render(); },
+  google: async () => {
+    if (!LIVEM) { S.view = 'admin'; S.tab = 'home'; S.app = 'all'; return render(); }
+    const r = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } }); if (r.error) toast(t('err'));
+  },
+  logout: async () => { if (sb) await sb.auth.signOut().catch(() => {}); S = { ...S, view: 'login', sheet: null, me: null, tab: 'home', D: D0() }; render(); },
+  reload: () => location.reload(),
+  tab: e => { S.tab = e.dataset.k; S.sheet = null; window.scrollTo(0, 0); render(); },
+  app: e => { S.app = e.dataset.k; render(); },
+  appGo: e => { S.app = e.dataset.k; S.tab = 'cli'; render(); },
+  owe: () => { S.owe = !S.owe; render(); },
+  cli: e => { S.sheet = { k: 'cli', id: e.dataset.id }; render(); },
+  sel: e => { S.sheet = { k: 'sel', id: e.dataset.id }; render(); },
+  st: e => { S.sheet.st = e.dataset.k; render(); },
+  close: () => { S.sheet = null; render(); },
+  veil: (e, ev) => { if (ev.target === e) ACT.close(); },
+  addCli: () => { S.sheet = { k: 'add', app: S.app !== 'all' ? S.app : 'mk' }; render(); },
+  addApp: e => { readAdd(); S.sheet.app = e.dataset.k; S.sheet.x = S.sheet.y = S.sheet.price = ''; render(); },
+  addSel: () => { S.sheet = { k: 'addSel' }; render(); },
+  f3: e => { const c = cli(e.dataset.id), k = e.dataset.k, x = e.dataset.x; if (live()) return liveDo(() => W.feat(c, k, x)); c.feat[k] = x; if (x === 'on') D().reqs = D().reqs.filter(q => !(q.cl === c.id && q.f === k)); render(); },
+  reqOk: e => { const q = D().reqs.find(x => x.id === e.dataset.id); if (live()) return liveDo(() => W.reqOk(q)); cli(q.cl).feat[q.f] = 'on'; D().reqs = D().reqs.filter(x => x !== q); render(); toast(t('saved')); },
+  reqNo: e => { const q = D().reqs.find(x => x.id === e.dataset.id); if (live()) return liveDo(() => W.reqNo(q)); D().reqs = D().reqs.filter(x => x !== q); render(); },
+  seen: e => { SEEN[e.dataset.id] = 1; try { localStorage.setItem('hub_seen', JSON.stringify(SEEN)); } catch (x) {} const c = cli(e.dataset.id); if (c) c.isNew = false; render(); },
+  susp: e => { const c = cli(e.dataset.id); if (live()) return liveDo(() => W.susp(c)); c.status = c.status === 'active' ? 'suspended' : 'active'; render(); },
+  payOut: e => { const s = sel(e.dataset.id); s.paidOut += dueOf(s); render(); toast(t('saved')); },
+  newCode: e => { const s = sel(e.dataset.id); if (live()) return liveDo(() => W.newCode(s), c => c || t('saved')); const c = mkCode(); s.codes = Object.fromEntries(Object.keys(s.codes).map(k => [k, c])); s.linked = false; render(); toast(c); },
+  selAct: e => { const s = sel(e.dataset.id); if (live()) return liveDo(() => W.selAct(s)); const on = !sAct(s); Object.keys(s.act).forEach(k => s.act[k] = on); render(); },
+  pvApp: e => { S.pvApp = e.dataset.k; S.pvRole = appOf(S.pvApp).roles[0][0]; render(); },
+  pvRole: e => { S.pvRole = e.dataset.k; render(); },
+  savePrices: e => { const a = appOf(e.dataset.k), rows = D().flist[a.id].map(k => [k, +document.getElementById(`pr-${a.id}-${k}`).value || 0, Math.max(0, Math.min(100, +document.getElementById(`pc-${a.id}-${k}`).value || 0))]);
+    if (live()) return liveDo(() => W.prices(a.id, rows)); rows.forEach(([k, p, c]) => D().prices[a.id][k] = [p, c]); render(); toast(t('saved')); }
+};
+const FORMS = {
+  code: async () => { const c = document.getElementById('code').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!c) return;
+    if (LIVEM) { S.D = D0(); S.me = 's1'; S.view = 'seller'; S.tab = 'home'; return render(); } /* reseller side stays a preview for now */
+    const s = D().sellers.find(x => sAct(x) && Object.values(x.codes).includes(c)); if (!s) return toast(t('badCode')); s.linked = true; S.me = s.id; S.view = 'seller'; S.tab = 'home'; S.app = 'all'; render(); },
+  pay: f => { const c = cli(f.dataset.id), amt = +document.getElementById('pa').value || 0, kind = document.getElementById('pk').value; if (amt <= 0) return; if (live()) return liveDo(() => W.pay(c, amt, kind)); D().pays.push({ id: 'p' + Date.now(), cl: c.id, amt, at: today, kind }); render(); toast(t('saved')); },
+  comm: f => { const s = sel(f.dataset.id), rows = LIVE.filter(a => s.ref[a.id]).map(a => { const v = document.getElementById('cv-' + a.id).value; return [a.id, document.getElementById('ck-' + a.id).value, v === '' ? null : Math.max(0, +v)]; });
+    if (live()) return liveDo(async () => { for (const [app, k, v] of rows) await W.comm(s, app, k, v); }); rows.forEach(([app, k, v]) => s.comm[app] = [k, v]); render(); toast(t('saved')); },
+  add: () => { readAdd(); const f = S.sheet, o = { ...f, code: f.code.toUpperCase().replace(/[^A-Z0-9]/g, ''), price: +f.price || 0, seller: S.view === 'admin' ? (document.getElementById('nSel')?.value || null) : S.me };
+    if (o.code.length < 3 || !o.name.trim()) return; if (o.app === 'mk' && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(o.owner)) return toast(t('badMail'));
+    if (live()) return liveDo(async () => { await W.addCli(o); S.sheet = null; S.tab = 'cli'; S.app = o.app; }, t('addedOk'));
+    if (D().clients.some(c => c.code === o.code && c.app === o.app)) return toast(t('badCode'));
+    D().clients.unshift({ id: 'c' + Date.now(), app: o.app, code: o.code, name: o.name, city: o.city, owner: o.owner, seller: o.seller, price: o.price, status: 'active', at: today, feat: {}, isNew: S.view !== 'admin' });
+    S.sheet = null; S.tab = 'cli'; S.app = o.app; render(); toast(t('addedOk')); },
+  addSel: () => { const n = document.getElementById('sName').value.trim(), ph = document.getElementById('sPhone').value.trim(), em = document.getElementById('sMail').value.trim().toLowerCase(); if (!n) return;
+    if (live()) return liveDo(async () => { await W.addSel({ name: n, phone: ph, email: em }); S.sheet = null; });
+    const id = 's' + Date.now(), c = mkCode(); D().sellers.push({ id, name: n, phone: ph, email: em, codes: { mk: c, cz: c }, comm: { mk: ['pct', 20], cz: ['pct', 20] }, ref: { mk: id, cz: id }, act: { mk: true, cz: true }, linked: false, paidOut: 0 }); S.sheet = null; render(); toast(c); }
+};
+document.addEventListener('click', ev => { const e = ev.target.closest('[data-a]'); if (!e) return; const fn = ACT[e.dataset.a]; if (fn) { if (e.dataset.a !== 'veil') ev.preventDefault(); fn(e, ev); } });
+document.addEventListener('submit', ev => { ev.preventDefault(); const f = ev.target; FORMS[f.dataset.f]?.(f); });
+document.addEventListener('input', ev => { const e = ev.target; if (e.id === 'q') { S.q = e.value; render(); } else if (e.dataset.a2 === 'calc') { readAdd(); S.sheet.price = ''; render(); } });
+document.addEventListener('change', ev => { const e = ev.target; if (e.dataset.a2 === 'setSel') { const c = cli(e.dataset.id); if (live()) return liveDo(() => W.setSel(c, e.value || null)); c.seller = e.value || null; render(); } });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && S.sheet) ACT.close(); });
+
+async function enterLive(user) {
+  try {
+    const [pa, me, ag] = await Promise.all([sb.from('platform_admins').select('user_id').eq('user_id', user.id).maybeSingle(), sb.rpc('cz_me'), sb.from('agents').select('id').limit(1)]);
+    if (pa.data || me.data?.admin) { S.D = await loadLive(); S.view = 'admin'; S.tab = 'home'; }
+    else if (me.data?.seller || ag.data?.length) { S.D = D0(); S.me = 's1'; S.view = 'seller'; S.tab = 'home'; }
+    else S.view = 'nolink';
+  } catch (e) { console.error(e); S.view = 'err'; }
+  render();
+}
+async function liveBoot() {
+  render();
+  try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js'); } catch (e) { S.view = 'err'; return render(); }
+  sb = supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, detectSessionInUrl: true, flowType: 'pkce', storageKey: 'hub-auth' } });
+  const { data } = await sb.auth.getSession();
+  if (data.session) await enterLive(data.session.user); else { S.view = 'login'; render(); }
+}
+const start = d => { if (d && d.D) S = { ...S, ...d }; render(); };
+if (LIVEM) liveBoot(); else hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
