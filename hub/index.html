@@ -13,6 +13,7 @@
 --hub:#191B3D;--hub2:#2D2A6B;--gold:#E9B949;--goldS:light-dark(#FBF1D6,#3A2F14);
 --ok:light-dark(#137A52,#4CD39B);--okS:light-dark(#DFF4EA,#10291F);--bad:light-dark(#C0341F,#FF7A66);--badS:light-dark(#FDE5E0,#331512);--warn:light-dark(#8A5D00,#F0C35A);--warnS:light-dark(#FCF0D3,#2E2510);
 --mk:#1B2A55;--mk2:#2C4A9A;--mkA:#E2B857;--cz:#0D5A4D;--cz2:#137565;--czA:#F5B841;--jw:#5A2A82;--jwA:#F06BA8;
+--got:light-dark(#0E9F6E,#34D399);--gotS:light-dark(#DDF6EC,#0F2C22);--owe:light-dark(#E04F3A,#FF8A75);--oweS:light-dark(#FDE7E2,#3A1A15);--com:light-dark(#7354E8,#A996FF);--comS:light-dark(#EDE8FF,#241D45);--req:light-dark(#D98A00,#F5B94A);--reqS:light-dark(#FFF2D6,#33280F);--blu:light-dark(#2F6BDE,#6FA0FF);--bluS:light-dark(#E3ECFF,#16233F);--tea:light-dark(#0B9488,#3FD3C4);--teaS:light-dark(#DDF5F2,#0E2A28);
 --r:22px;--sh:0 1px 2px rgb(18 22 41/.05),0 12px 28px -16px rgb(18 22 41/.28);
 --zel:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23F5B841' stroke-opacity='.22' stroke-width='1.3'%3E%3Cpath d='M28 6l7 15 15 7-15 7-7 15-7-15-15-7 15-7z'/%3E%3Ccircle cx='28' cy='28' r='5'/%3E%3C/g%3E%3C/svg%3E");
 --dots:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Ccircle cx='20' cy='20' r='1.6' fill='%23E2B857' fill-opacity='.28'/%3E%3C/svg%3E")}
@@ -174,6 +175,26 @@ label.f{display:grid;gap:6px;font-size:14px}label.f>span{color:var(--mut)}
 .toast{position:fixed;bottom:100px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--hub);color:#fff;padding:10px 16px;border-radius:14px;z-index:20;font-size:14px}
 @media(min-width:900px){.toast{bottom:30px}}
 .empty{padding:20px;text-align:center}
+
+/* colour meaning: green = money in, red = still owed, violet = commission, amber = needs you, blue = clients, teal = resellers */
+.hero .row3 .k-m b{color:var(--gold)}.hero .row3 .k-o b{color:#FF9C8A}.hero .row3 .k-c b{color:#C4B5FF}.hero .row3 .k-n b{color:#7CE7B7}
+.hero .row3 small::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px;background:currentColor;opacity:.9}
+.hero .row3 .k-m small::before{background:var(--gold)}.hero .row3 .k-o small::before{background:#FF9C8A}.hero .row3 .k-c small::before{background:#C4B5FF}.hero .row3 .k-n small::before{background:#7CE7B7}
+.tile{background:var(--c2);box-shadow:none}.tile .ic{background:var(--c);color:#fff}.tile b{color:var(--c)}
+.notice{background:var(--reqS);border-color:var(--req)}.notice .nh{color:var(--req);border-color:color-mix(in srgb,var(--req) 35%,transparent)}
+.notice .alert{border-color:color-mix(in srgb,var(--req) 22%,transparent)}
+.st-full{--c:var(--got)}.st-part{--c:var(--req)}.st-none{--c:var(--owe)}
+.v-got{color:var(--got)}.v-owe{color:var(--owe)}.v-com{color:var(--com)}.v-req{color:var(--req)}.v-blu{color:var(--blu)}
+.mon b{font-weight:600}
+.pill.paid{background:var(--gotS);color:var(--got)}.pill.owe{background:var(--oweS);color:var(--owe)}
+.money3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mfig{border-radius:20px;padding:14px;background:var(--c2)}.mfig small{color:var(--mut);display:block}.mfig b{display:block;font-size:22px;color:var(--c);margin-top:4px}
+.h3i{display:flex;align-items:center;gap:8px}.h3i i{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--c2);color:var(--c)}
+nav.tabs button.on .ti{background:var(--tc,var(--hub));color:#fff}
+nav.tabs button.on{color:var(--tc,var(--ink))}
+.app{border-top:5px solid var(--c)}
+.due{color:var(--com);font-weight:600}
+.role .ri{background:var(--c);color:#fff}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}}
 </style>
 </head>
@@ -224,7 +245,7 @@ const T = {
   all: ['الكل', 'Tous', 'All'], search: ['ابحث بالاسم أو المدينة أو الرمز', 'Nom, ville ou code', 'Name, city or code'], onlyOwe: ['عليهم الباقي', 'Avec reste', 'Still owing'],
   none: ['لا يوجد', 'Aucun', 'None'], seller: ['البائع', 'Revendeur', 'Reseller'], me: ['بدون بائع (أنا)', 'Sans revendeur (moi)', 'No reseller (me)'],
   d_info: ['المعلومات', 'Infos', 'Details'], d_money: ['الأموال', 'Argent', 'Money'], d_feat: ['الميزات', 'Fonctions', 'Features'],
-  city: ['المدينة', 'Ville', 'City'], owner: ['بريد المالك', 'E-mail du propriétaire', 'Owner e-mail'], since: ['منذ', 'Depuis', 'Since'], price: ['الثمن المتفق عليه', 'Prix convenu', 'Agreed price'], fprice: ['الثمن', 'Prix', 'Price'],
+  city: ['المدينة', 'Ville', 'City'], owner: ['بريد المالك', 'E-mail du propriétaire', 'Owner e-mail'], since: ['منذ', 'Depuis', 'Since'], price: ['الثمن المتفق عليه', 'Prix convenu', 'Agreed price'], fprice: ['الثمن', 'Prix', 'Price'], fullPaid: ['خالص', 'Payé', 'Paid in full'],
   paid: ['المدفوع', 'Payé', 'Paid'], rest: ['الباقي', 'Reste', 'Left'], amount: ['المبلغ', 'Montant', 'Amount'], kind: ['النوع', 'Type', 'Type'],
   k_deposit: ['تسبيق', 'Acompte', 'Deposit'], k_rest: ['الباقي', 'Solde', 'Balance'], k_maint: ['الصيانة', 'Maintenance', 'Maintenance'], k_system: ['ثمن النظام', 'Système', 'System'], k_addon: ['ميزة إضافية', 'Option', 'Add-on'], k_other: ['أخرى', 'Autre', 'Other'],
   openApp: ['فتح التطبيق', 'Ouvrir l’appli', 'Open the app'], suspend: ['إيقاف', 'Suspendre', 'Suspend'], resume: ['إعادة التشغيل', 'Réactiver', 'Resume'],
@@ -412,8 +433,9 @@ function loginView() {
 }
 const msgView = (m, retry) => `<div class="login"><div class="lbox"><div class="card" style="display:grid;gap:12px;text-align:center"><p style="margin:0">${m}</p>${retry ? `<button class="btn" data-a="reload">${t('retry')}</button>` : `<button class="btn g" data-a="logout">${t('logout')}</button>`}</div></div></div>`;
 
+const TABC = { home: 'var(--hub2)', cli: 'var(--blu)', sel: 'var(--tea)', money: 'var(--got)', feat: 'var(--req)', prev: 'var(--com)' };
 function navTabs(list) {
-  return `<nav class="tabs">${list.map(([k, ic, n]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-k="${k}"><span class="ti">${svg(ic, 21)}</span><span>${t('t_' + k)}</span>${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav>`;
+  return `<nav class="tabs">${list.map(([k, ic, n]) => `<button class="${S.tab === k ? 'on' : ''}" style="--tc:${TABC[k]}" data-a="tab" data-k="${k}"><span class="ti">${svg(ic, 21)}</span><span>${t('t_' + k)}</span>${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</nav>`;
 }
 const chipsIn = () => `<button class="chip ${S.app === 'all' ? 'on' : ''}" data-a="app" data-k="all">${t('all')}</button>` + LIVE.map(a => `<button class="chip ${S.app === a.id ? 'on' : ''}" data-a="app" data-k="${a.id}"><span class="dot" style="--c:${a.c}"></span>${an(a)}</button>`).join('');
 function appChips(withAll = true) {
@@ -423,7 +445,7 @@ function clientRow(c, admin = true) {
   const a = appOf(c.app), p = paidOf(c.id), s = sel(c.seller);
   return `<button class="li" data-a="cli" data-id="${esc(c.id)}"><span class="av" style="--c:${a.c}">${esc(c.name[0] || '?')}</span><span class="tx"><b>${esc(c.name)}</b>
    <small class="mut"><span class="tag" style="--c:${a.c}">${an(a)}</span> · <span class="ltr">${esc(c.code)}</span>${c.city ? ' · ' + esc(c.city) : ''}${admin ? ' · ' + esc(s ? s.name : t('noSel')) : ''}</small>
-   ${c.test ? '' : bar(p, c.price, 'var(--ok)') + `<span class="mon"><span>${dh(p)} / ${dh(c.price)}</span></span>`}</span>${statusPill(c)}</button>`;
+   ${c.test ? '' : `<span class="${p >= c.price ? 'st-full' : p > 0 ? 'st-part' : 'st-none'}">${bar(p, c.price, 'var(--c)')}</span><span class="mon"><span class="v-got">${t('paid')} <b>${dh(p)}</b></span>${p >= c.price ? `<span class="pill paid">${t('fullPaid')}</span>` : `<span class="v-owe">${t('rest')} <b>${dh(c.price - p)}</b></span>`}</span>`}</span>${statusPill(c)}</button>`;
 }
 function monthsBlock(clients) {
   const ids = new Set(clients.map(c => c.id)), now = new Date(today), ms = [];
@@ -447,10 +469,10 @@ function adminHome() {
   const alerts = [...D().reqs.map(reqRow), ...D().clients.filter(isNew).map(newRow)];
   return `<div class="hd"><h1>${t('hello')}<span class="sub">${t('sys')}</span></h1></div>
   <div class="hero"><small>${t('got')}</small><div class="num">${dh(got)}</div>${bar(got, sold, 'var(--gold)')}${appSplit(perApp)}
-   <div class="row3"><span><small>${t('month')}</small><b>${dh(thisM)}</b></span><span><small>${t('left')}</small><b>${dh(owed)}</b></span><span><small>${t('commDue')}</small><b>${dh(commD)}</b></span></div></div>
-  <div class="tiles">${tile('build', 'var(--mk2)', 'color-mix(in srgb,var(--mk2) 14%,var(--card))', R.length, t('t_cli'), `${R.filter(c => c.status === 'active').length} ${t('active')}`)}${tile('users', 'var(--cz2)', 'color-mix(in srgb,var(--cz2) 14%,var(--card))', D().sellers.filter(sAct).length, t('t_sel'), '')}${tile('spark', 'var(--warn)', 'var(--warnS)', D().reqs.length, t('reqs'), '')}</div>
+   <div class="row3"><span class="k-m"><small>${t('month')}</small><b>${dh(thisM)}</b></span><span class="k-o"><small>${t('left')}</small><b>${dh(owed)}</b></span><span class="k-c"><small>${t('commDue')}</small><b>${dh(commD)}</b></span></div></div>
+  <div class="tiles">${tile('build', 'var(--blu)', 'var(--bluS)', R.length, t('t_cli'), `${R.filter(c => c.status === 'active').length} ${t('active')}`)}${tile('users', 'var(--tea)', 'var(--teaS)', D().sellers.filter(sAct).length, t('t_sel'), '')}${tile('bell', 'var(--req)', 'var(--reqS)', D().reqs.length + D().clients.filter(isNew).length, t('alerts'), '')}</div>
   ${alerts.length ? `<div class="card notice"><div class="nh">${svg('bell', 20)}${t('alerts')} · ${alerts.length}</div>${alerts.join('')}</div>` : ''}
-  <div class="grid">${APPS.map(a => a.soon ? `<div class="card soon">${ico(a)}<b>${an(a)} · ${t('soon')}</b><small class="mut">${t('soonH')}</small></div>` : (() => { const cs = R.filter(c => c.app === a.id), g = cs.reduce((s, c) => s + paidOf(c.id), 0), so = cs.reduce((s, c) => s + c.price, 0); return `<button class="card app" data-a="appGo" data-k="${a.id}"><div class="h">${ico(a)}<b>${an(a)}</b><span class="pill">${cs.length} ${tx(a.units)}</span></div>${bar(g, so, a.c)}<div class="row"><span><small class="mut">${t('got')}</small><br><b>${dh(g)}</b></span><span style="text-align:end"><small class="mut">${t('sold')}</small><br><b>${dh(so)}</b></span></div></button>`; })()).join('')}</div>
+  <div class="grid">${APPS.map(a => a.soon ? `<div class="card soon">${ico(a)}<b>${an(a)} · ${t('soon')}</b><small class="mut">${t('soonH')}</small></div>` : (() => { const cs = R.filter(c => c.app === a.id), g = cs.reduce((s, c) => s + paidOf(c.id), 0), so = cs.reduce((s, c) => s + c.price, 0); return `<button class="card app" data-a="appGo" data-k="${a.id}"><div class="h">${ico(a)}<b>${an(a)}</b><span class="pill">${cs.length} ${tx(a.units)}</span></div>${bar(g, so, a.c)}<div class="row"><span><small class="mut">${t('got')}</small><br><b class="v-got">${dh(g)}</b></span><span style="text-align:end"><small class="mut">${t('rest')}</small><br><b class="v-owe">${dh(Math.max(0, so - g))}</b></span></div></button>`; })()).join('')}</div>
   ${monthsBlock(R)}`;
 }
 function filtered(list) {
@@ -467,7 +489,7 @@ function clientsView(list, admin) {
 function sellersView() {
   return `<div class="hd"><h1>${t('t_sel')}<span class="sub">${t('perApp')}</span></h1><button class="btn" data-a="addSel">${svg('plus', 18)}${t('addSel')}</button></div>
   <div class="list">${D().sellers.map(s => { const cs = D().clients.filter(c => c.seller === s.id); return `<button class="li" data-a="sel" data-id="${esc(s.id)}"><span class="av">${esc(s.name[0] || '?')}</span><span class="tx"><b>${esc(s.name)}</b><small class="mut ltr" style="text-align:start">${esc(sCodes(s))}</small>
-   <small class="mut">${LIVE.filter(a => s.ref[a.id]).map(a => `<i class="dot" style="--c:${a.c}"></i> ${an(a)}: ${cs.filter(c => c.app === a.id).length} · ${commTxt(s, a.id)}`).join(' &nbsp; ')}</small><small>${t('due')}: <b>${dh(dueOf(s))}</b></small></span>
+   <small class="mut">${LIVE.filter(a => s.ref[a.id]).map(a => `<i class="dot" style="--c:${a.c}"></i> ${an(a)}: ${cs.filter(c => c.app === a.id).length} · ${commTxt(s, a.id)}`).join(' &nbsp; ')}</small><small class="due">${t('due')}: ${dh(dueOf(s))}</small></span>
    ${!sAct(s) ? `<span class="pill bad">${t('susp')}</span>` : s.linked ? `<span class="pill ok">${t('linked')}</span>` : `<span class="pill warn">${t('notYet')}</span>`}</button>`; }).join('') || `<p class="mut empty">${t('none')}</p>`}</div>`;
 }
 function moneyView() {
@@ -475,10 +497,10 @@ function moneyView() {
   const commE = D().sellers.reduce((s, x) => s + earnedOf(x), 0), got = P.reduce((s, p) => s + p.amt, 0), sold = R.reduce((s, c) => s + c.price, 0);
   return `<div class="hd"><h1>${t('t_money')}</h1></div>
   <div class="hero"><small>${t('got')}</small><div class="num">${dh(got)}</div>${bar(got, sold, 'var(--gold)')}${appSplit(LIVE.map(a => P.filter(p => cli(p.cl).app === a.id).reduce((s, p) => s + p.amt, 0)))}
-   <div class="row3"><span><small>${t('net')}</small><b>${dh(got - commE)}</b></span><span><small>${t('commDue')}</small><b>${dh(D().sellers.reduce((s, x) => s + dueOf(x), 0))}</b></span><span><small>${t('sold')}</small><b>${dh(sold)}</b></span></div></div>
+   <div class="row3"><span class="k-n"><small>${t('net')}</small><b>${dh(got - commE)}</b></span><span class="k-c"><small>${t('commDue')}</small><b>${dh(D().sellers.reduce((s, x) => s + dueOf(x), 0))}</b></span><span class="k-o"><small>${t('left')}</small><b>${dh(R.reduce((s, c) => s + Math.max(0, c.price - paidOf(c.id)), 0))}</b></span></div></div>
   ${monthsBlock(R)}
-  <div class="card"><h3 style="margin-bottom:6px">${t('toSellers')}</h3>${D().sellers.map(s => `<div class="alert"><span class="av" style="width:40px;height:40px;font-size:16px">${esc(s.name[0] || '?')}</span><span class="tx"><b>${esc(s.name)}</b><br><small class="mut">${t('earned')} ${dh(earnedOf(s))}${D().live ? '' : ` · ${t('paidOut')} ${dh(s.paidOut)}`}</small></span><b>${dh(dueOf(s))}</b>${!D().live && dueOf(s) > 0 ? `<button class="btn s" data-a="payOut" data-id="${esc(s.id)}">${t('payOut')}</button>` : ''}</div>`).join('') || `<p class="mut">${t('none')}</p>`}</div>
-  <div class="card"><h3 style="margin-bottom:6px">${t('log')}</h3>${log.map(p => { const c = cli(p.cl), a = appOf(c.app); return `<div class="alert"><span class="av" style="--c:${a.c};width:40px;height:40px;font-size:16px">${esc(c.name[0] || '?')}</span><span class="tx">${esc(c.name)}<br><small class="mut">${t('k_' + p.kind)} · <span class="ltr">${esc(p.at)}</span></small></span><b>${dh(p.amt)}</b></div>`; }).join('') || `<p class="mut">${t('none')}</p>`}</div>`;
+  <div class="card"><h3 class="h3i" style="margin-bottom:6px;--c:var(--com);--c2:var(--comS)"><i>${svg('users', 18)}</i>${t('toSellers')}</h3>${D().sellers.map(s => `<div class="alert"><span class="av" style="width:40px;height:40px;font-size:16px">${esc(s.name[0] || '?')}</span><span class="tx"><b>${esc(s.name)}</b><br><small class="mut">${t('earned')} ${dh(earnedOf(s))}${D().live ? '' : ` · ${t('paidOut')} ${dh(s.paidOut)}`}</small></span><b class="v-com">${dh(dueOf(s))}</b>${!D().live && dueOf(s) > 0 ? `<button class="btn s" data-a="payOut" data-id="${esc(s.id)}">${t('payOut')}</button>` : ''}</div>`).join('') || `<p class="mut">${t('none')}</p>`}</div>
+  <div class="card"><h3 class="h3i" style="margin-bottom:6px;--c:var(--got);--c2:var(--gotS)"><i>${svg('cash', 18)}</i>${t('log')}</h3>${log.map(p => { const c = cli(p.cl), a = appOf(c.app); return `<div class="alert"><span class="av" style="--c:${a.c};width:40px;height:40px;font-size:16px">${esc(c.name[0] || '?')}</span><span class="tx">${esc(c.name)}<br><small class="mut">${t('k_' + p.kind)} · <span class="ltr">${esc(p.at)}</span></small></span><b class="v-got">+${dh(p.amt)}</b></div>`; }).join('') || `<p class="mut">${t('none')}</p>`}</div>`;
 }
 function featView() {
   const a = appOf(S.app === 'all' ? 'mk' : S.app), cs = D().clients.filter(c => c.app === a.id), rq = D().reqs.filter(q => cli(q.cl).app === a.id);
@@ -521,9 +543,9 @@ function sellerHome() {
   const me = sel(S.me), cs = D().clients.filter(c => c.seller === me.id);
   return `<div class="hd"><h1>${t('helloS')} ${esc(me.name)}<span class="sub">${t('sellerNote')}</span></h1></div>
   <div class="hero"><small>${t('myEarn')}</small><div class="num">${dh(earnedOf(me))}</div>${appSplit(LIVE.map(a => cs.filter(c => c.app === a.id).reduce((s, c) => s + commOn(me, c), 0)))}
-   <div class="row3"><span><small>${t('due')}</small><b>${dh(dueOf(me))}</b></span><span><small>${t('paidOut')}</small><b>${dh(me.paidOut)}</b></span><span><small>${t('myCli')}</small><b>${cs.length}</b></span></div></div>
+   <div class="row3"><span class="k-c"><small>${t('due')}</small><b>${dh(dueOf(me))}</b></span><span class="k-n"><small>${t('paidOut')}</small><b>${dh(me.paidOut)}</b></span><span class="k-m"><small>${t('myCli')}</small><b>${cs.length}</b></span></div></div>
   <div class="two"><button class="btn big" data-a="addCli">${svg('plus', 20)}${t('t_add')}</button><button class="btn big g" data-a="tab" data-k="prev">${svg('eye', 20)}${t('showClient')}</button></div>
-  <div class="grid">${APPS.map(a => a.soon ? `<div class="card soon">${ico(a)}<b>${an(a)} · ${t('soon')}</b></div>` : (() => { const mine = cs.filter(c => c.app === a.id); return `<button class="card app" data-a="appGo" data-k="${a.id}"><div class="h">${ico(a)}<b>${an(a)}</b><span class="pill">${mine.length} ${tx(a.units)}</span></div><div class="row"><span><small class="mut">${t('comm')}</small><br><b>${commTxt(me, a.id)}</b></span><span style="text-align:end"><small class="mut">${t('earned')}</small><br><b>${dh(mine.reduce((s, c) => s + commOn(me, c), 0))}</b></span></div></button>`; })()).join('')}</div>
+  <div class="grid">${APPS.map(a => a.soon ? `<div class="card soon">${ico(a)}<b>${an(a)} · ${t('soon')}</b></div>` : (() => { const mine = cs.filter(c => c.app === a.id); return `<button class="card app" data-a="appGo" data-k="${a.id}"><div class="h">${ico(a)}<b>${an(a)}</b><span class="pill">${mine.length} ${tx(a.units)}</span></div><div class="row"><span><small class="mut">${t('comm')}</small><br><b class="v-com">${commTxt(me, a.id)}</b></span><span style="text-align:end"><small class="mut">${t('earned')}</small><br><b class="v-got">${dh(mine.reduce((s, c) => s + commOn(me, c), 0))}</b></span></div></button>`; })()).join('')}</div>
   ${monthsBlock(cs)}`;
 }
 
@@ -536,9 +558,9 @@ function sheetCli(c) {
   if (st === 'info') body = `<div class="card kv"><span>${t('app')}</span><b>${an(a)}</b><span>${t('city')}</span><b>${esc(c.city || '—')}</b><span>${t('owner')}</span><b class="ltr">${esc(c.owner || '—')}</b><span>${t('seller')}</span><b>${esc(sel(c.seller)?.name || t('noSel'))}</b><span>${t('since')}</span><b class="ltr">${esc(c.at)}</b></div>
    ${admin ? `<label class="f"><span>${t('seller')}</span><select class="in" id="cs-${esc(c.id)}" data-a2="setSel" data-id="${esc(c.id)}"><option value="">${t('me')}</option>${D().sellers.filter(s => sAct(s) && s.ref[c.app]).map(s => `<option value="${esc(s.id)}" ${s.id === c.seller ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
    <div class="two">${a.url ? `<a class="btn g" href="${a.url}" target="_blank" rel="noopener">${t('openApp')}</a>` : ''}${c.test ? '' : c.status === 'active' ? `<button class="btn r" data-a="susp" data-id="${esc(c.id)}">${t('suspend')}</button>` : `<button class="btn ok" data-a="susp" data-id="${esc(c.id)}">${t('resume')}</button>`}</div>` : ''}`;
-  else if (st === 'money') body = `<div class="card"><div class="big" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><small>${t('price')}</small><b style="font-size:20px">${dh(c.price)}</b></div><div class="fig"><small>${t('paid')}</small><b style="font-size:20px">${dh(p)}</b></div><div class="fig"><small>${t('rest')}</small><b style="font-size:20px">${dh(Math.max(0, c.price - p))}</b></div></div>${bar(p, c.price, a.c)}</div>
+  else if (st === 'money') body = `<div class="card"><div class="big" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="fig"><small>${t('price')}</small><b style="font-size:20px">${dh(c.price)}</b></div><div class="fig"><small>${t('paid')}</small><b style="font-size:20px" class="v-got">${dh(p)}</b></div><div class="fig"><small>${t('rest')}</small><b style="font-size:20px" class="v-owe">${dh(Math.max(0, c.price - p))}</b></div></div>${bar(p, c.price, p >= c.price ? 'var(--got)' : 'var(--req)')}</div>
    ${admin ? `<form class="card" data-f="pay" data-id="${esc(c.id)}" style="display:grid;gap:10px"><b>${t('pay')}</b><div class="two"><label class="f"><span>${t('amount')}</span><input class="in ltr" id="pa" type="number" min="1" inputmode="numeric" value="${Math.max(0, c.price - p) || ''}"></label><label class="f"><span>${t('kind')}</span><select class="in" id="pk">${a.kinds.map((k, i) => `<option value="${k}" ${(a.id === 'cz' ? (p ? i === 1 : i === 0) : i === 0) ? 'selected' : ''}>${t('k_' + k)}</option>`).join('')}</select></label></div><button class="btn w">${t('add')}</button></form>` : ''}
-   <div class="card">${pays.slice(0, 4).map(x => `<div class="alert"><span class="tx">${t('k_' + x.kind)}<br><small class="mut ltr">${esc(x.at)}</small></span><b>${dh(x.amt)}</b></div>`).join('') || `<p class="mut">${t('none')}</p>`}</div>`;
+   <div class="card">${pays.slice(0, 4).map(x => `<div class="alert"><span class="tx">${t('k_' + x.kind)}<br><small class="mut ltr">${esc(x.at)}</small></span><b class="v-got">+${dh(x.amt)}</b></div>`).join('') || `<p class="mut">${t('none')}</p>`}</div>`;
   else body = `<small class="mut">${t('featH')}</small><div class="card">${D().flist[a.id].map(k => { const v = c.feat[k] || 'hidden', pr = D().prices[a.id][k]?.[0] || 0; const lab = x => t(x === 'hidden' && a.states.length === 2 ? 'f_off' : 'f_' + x); return `<div class="feat"><div class="t"><b>${esc(fl(k))}</b><small class="mut">${pr ? dh(pr) : t('free')}</small></div>${admin ? `<div class="f3">${a.states.map(x => `<button class="${v === x ? 'on x-' + x : ''}" data-a="f3" data-id="${esc(c.id)}" data-k="${esc(k)}" data-x="${x}">${lab(x)}</button>`).join('')}</div>` : `<span class="pill ${v === 'on' ? 'ok' : ''}">${lab(v)}</span>`}</div>`; }).join('')}</div>`;
   return `<div class="sh"><span class="av" style="--c:${a.c}">${esc(c.name[0] || '?')}</span><div class="tx"><h2>${esc(c.name)}</h2><small class="mut"><span class="ltr">${esc(c.code)}</span> · ${statusPill(c)}</small></div>${xBtn}</div>
    <div class="seg">${['info', 'money', 'feat'].map(k => `<button class="${st === k ? 'on' : ''}" data-a="st" data-k="${k}">${t('d_' + k)}</button>`).join('')}</div>${body}`;
