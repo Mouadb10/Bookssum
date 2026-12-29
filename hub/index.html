@@ -191,7 +191,7 @@ const APPS = [
   { id: 'cz', name: 'Caisify', nameL: 'Caisify', c: 'var(--cz)', units: ['مطاعم', 'Restaurants', 'Restaurants'], states: ['hidden', 'shown', 'on'], url: 'https://caisify.vercel.app',
     icon: '<path d="M4.5 15.5Q4.5 8 12 7.6q7.5.4 7.5 7.9z" fill="#F5B841"/><circle cx="12" cy="6.2" r="1.4" fill="#F5B841"/><rect x="3" y="16.4" width="18" height="1.8" rx=".9" fill="#E08A2A"/>',
     kinds: ['deposit', 'rest', 'maint'], pricing: 'cz',
-    roles: [['cus', ['الزبون', 'Client', 'Customer']], ['wai', ['النادل', 'Serveur', 'Waiter']], ['kit', ['المطبخ', 'Cuisine', 'Kitchen']], ['tll', ['الصندوق', 'Caisse', 'Till']], ['own', ['المالك', 'Propriétaire', 'Owner']]] },
+    roles: [['cus', ['الزبون', 'Client', 'Customer']], ['wai', ['السرباي', 'Serveur', 'Waiter']], ['kit', ['المطبخ', 'Cuisine', 'Kitchen']], ['tll', ['الصندوق', 'Caisse', 'Till']], ['own', ['المالك', 'Propriétaire', 'Owner']]] },
   { id: 'jw', name: 'جولة', nameL: 'Jawla', soon: true, c: 'var(--jw)', units: ['صالات ألعاب', 'Salles de jeux', 'Game lounges'], states: [], kinds: [], roles: [],
     icon: '<rect x="4" y="8" width="16" height="9" rx="4.5" fill="#F06BA8"/><path d="M8 11v3M6.5 12.5h3" stroke="#5A2A82" stroke-width="1.5" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1" fill="#5A2A82"/><circle cx="17" cy="13.5" r="1" fill="#5A2A82"/>' }
 ];
@@ -500,7 +500,7 @@ const MOCK = {
   cus: [['الطاولة', '7'], ['السلة', '3']], wai: [['طاولات مشغولة', '5'], ['طلبات جاهزة', '2']], kit: [['في الانتظار', '4'], ['قيد التحضير', '3']], tll: [['مبيعات اليوم', '3 860'], ['تذاكر', '41']], own: [['مداخيل اليوم', '3 860'], ['الأطباق', '48']]
 };
 const MOCKR = { mgr: ['الأداءات', 'المشتركون', 'التنبيهات'], tch: ['الحضور', 'إشعار للمشتركين', 'طلب حصة'], sub: ['الوصولات', 'الحضور', 'معلومات المركز'], cus: ['بيتزا مارغريتا', 'طاجين دجاج', 'عصير برتقال'], wai: ['طاولة 3 · جاهز', 'طاولة 7 · جديد', 'طاولة 9 · الحساب'], kit: ['#41 · 2 بيتزا', '#42 · طاجين', '#43 · سلطة'], tll: ['تذكرة جديدة', 'تقرير Z', 'المخزون'], own: ['القائمة', 'العاملون', 'الطاولات و QR'] };
-const SVC = { mk: ['نظام كامل لمراكز الدعم: المشتركون، الأداءات، الحضور والأساتذة', 'Le système des centres de soutien', 'The full system for tutoring centers'], cz: ['نظام كامل للمطاعم: قائمة QR، النادل، المطبخ والصندوق', 'Le système des restaurants', 'The full system for restaurants'], jw: ['نظام صالات الألعاب', 'Salles de jeux', 'Game lounges'] };
+const SVC = { mk: ['نظام كامل لمراكز الدعم: المشتركون، الأداءات، الحضور والأساتذة', 'Le système des centres de soutien', 'The full system for tutoring centers'], cz: ['نظام كامل للمطاعم: قائمة QR، السرباي، المطبخ والصندوق', 'Le système des restaurants', 'The full system for restaurants'], jw: ['نظام صالات الألعاب', 'Salles de jeux', 'Game lounges'] };
 function prevView() {
   if (!S.pvApp) return `<div class="hd"><h1>${t('t_prev')}<span class="sub">${t('svcH')}</span></h1></div>
    <div class="grid">${APPS.map(a => `<button class="svc ${a.id}" ${a.soon ? 'disabled' : `data-a="pvApp" data-k="${a.id}"`}><span class="cnt">${a.soon ? t('soon') : `${a.roles.length} ${t('screens')}`}</span><span class="big-logo"><svg viewBox="0 0 24 24" width="66" height="66">${a.icon}</svg></span><h2>${an(a)}</h2><p>${esc(tx(SVC[a.id]))}</p>${a.soon ? '' : `<span class="go">${svg('eye', 18)}${t('seeScreens')}</span>`}</button>`).join('')}</div>`;
